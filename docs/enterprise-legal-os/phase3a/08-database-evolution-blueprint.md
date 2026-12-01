@@ -1,0 +1,18 @@
+# Database evolution blueprint
+
+## Existing structures
+
+- Five archive family tables hold chunk text, metadata JSONB, optional source filename/type and 1,024-dimensional embeddings. The nearest-neighbor indexes and family-specific RPCs serve corpus search. Chunk metadata and display names lack a canonical operational record key, access grants and version chain. [Tables](../../../schema.sql#L33) · [Indexes](../../../schema.sql#L175) · [RPCs](../../../schema.sql#L206)
+- `draft_revisions` stores both complete texts with edit statistics, prompt and optional session correlation. It is a corrections dataset, not a reliable lineage of immutable document versions or approved personal style. [Revisions SQL](../../../schema.sql#L420)
+- Archive aggregation/listing/chunks functions are invoker-side. Base RLS enablement is commented and the notes anticipate service-role bypass. Hybrid migration adds a unified view and lookup functions with contract validation, normalization, grants and GIN/exact-reference indexes. Checking SQL proves source intent, deployed grants remain unknown. [RLS](../../../schema.sql#L346) · [Archive](../../../schema.sql#L455) · [Hybrid indexes](../../../migrations/phase2a_hybrid_retrieval.sql#L150) · [Hybrid grants](../../../migrations/phase2a_hybrid_retrieval.sql#L252)
+- Existing `legal_contracts` and `legal_poa` are corpus families. Operational contracts and powers are separate life-cycle records linked to documents; avoid a second operational register. The five current search tables remain legacy index inputs during transition.
+
+## Expand, verify, switch and retire
+
+1. In disposable environments add identity mapping, organization/membership and explicit grants, audit and job primitives. Make document/object registry opt-in and deny quarantined content. Use organization-qualified FK constraints and default deny for rows with no confirmed owner.
+2. Backfill only using signed scope mappings. Legacy map keys use legacy family + row ID; construct source/version IDs from provider stable identity and verified content hash, or use labeled unresolved lineage. Do not assume filename equality. Sample ordinal order, checksum and eligibility independently. Revisions with unverified ownership remain sealed.
+3. Keep one write owner per record. Use audited compatibility read adapters and shadow compare aggregates, source offsets and grants; legacy reads never become a fallback around a denied or missing authorization scope. Pin embedding model version and index build version; re-embed through a resumable worker and keep distinct index-generation metadata.
+4. Switch with cohort flags and verification. Add validated constraints after reconciliation. During rollback, disable new traffic and restore prior authorized adapter or fail closed; preserve newly written and audit data. Keep tombstones and holds. Consider removing legacy readers only after retention and restore gates.
+5. Model database users and workers separately. Run RLS/role SQL tests with built-in anon/authenticated and application identities, restricted service accounts and negative FK probes. Validate point-in-time recovery, object restores and role/ACL reconstruction in nonproduction before cutover.
+
+Index target IDs by organization and access path. Use B-tree for effective/end dates, typed FKs and dedup keys, partial indexes for active status and due queues, GIN for normalized lexical search, and vector plans chosen through scoped latency/recall tests. Use explicit scan and materialization limits. [Conceptual/logical model](07-unified-domain-model.md) · [Migration gates](21-phase3b-implementation-specification.md)

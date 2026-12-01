@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "C01",
+      "module": "Command Center",
+      "capability": "Dashboard shell",
+      "state": "PARTIAL",
+      "evidence": [
+        "frontend/app/page.tsx:66"
+      ],
+      "limitation": "Demo renders; role-filtered authoritative operational metrics absent",
+      "disposition": "Retain shell; replace static data with metric projections"
+    },
+    {
+      "id": "C02",
+      "module": "Drafting Studio",
+      "capability": "Generate and review",
+      "state": "IMPLEMENTED_OFFLINE_TESTED_CONNECTED_BLOCKED",
+      "evidence": [
+        "main.py:2226",
+        "main.py:2051",
+        "frontend/app/workspace/page.tsx:3947"
+      ],
+      "limitation": "SSE contract and rendering exist; configured Gemini and corpus needed for live",
+      "disposition": "Wrap versioned async work around existing stages"
+    },
+    {
+      "id": "C03",
+      "module": "Drafting Studio",
+      "capability": "Corrections",
+      "state": "IMPLEMENTED_OFFLINE_TESTED_CONNECTED_BLOCKED",
+      "evidence": [
+        "main.py:2437",
+        "revisions.py:151",
+        "schema.sql:420"
+      ],
+      "limitation": "Persists generated/corrected pair when database service is active",
+      "disposition": "Retain correction semantics and add document lineage and retention choices"
+    },
+    {
+      "id": "C04",
+      "module": "Drafting Studio",
+      "capability": "Advanced editor, DOCX/PDF, style",
+      "state": "PROPOSED",
+      "evidence": [
+        "frontend/app/workspace/page.tsx:3815",
+        "revisions.py:180"
+      ],
+      "limitation": "Current flow centers on generated text, editing correction and clipboard",
+      "disposition": "Add structured versioned editor, review and artifacts"
+    },
+    {
+      "id": "C05",
+      "module": "Knowledge Hub",
+      "capability": "Archive library",
+      "state": "IMPLEMENTED_OFFLINE_TESTED_CONNECTED_BLOCKED",
+      "evidence": [
+        "main.py:2500",
+        "main.py:2538",
+        "main.py:2600",
+        "frontend/app/library/page.tsx:678"
+      ],
+      "limitation": "Sourced from PostgreSQL RPCs or fictional demo fixtures",
+      "disposition": "Keep library UX and add canonical IDs and ACL"
+    },
+    {
+      "id": "C06",
+      "module": "Knowledge Hub",
+      "capability": "Batch ingestion",
+      "state": "IMPLEMENTED_SOURCE_REVIEW_ONLY",
+      "evidence": [
+        "drive_folders.py:1",
+        "pdf_ingester.py:1",
+        "contracts_ingester.py:1"
+      ],
+      "limitation": "Folder-based parse, embedding and inserts; no live archive read",
+      "disposition": "Retain supported parsers behind bounded connector job"
+    },
+    {
+      "id": "C07",
+      "module": "Knowledge Hub",
+      "capability": "Hybrid retrieval",
+      "state": "FLAGGED_OFFLINE_TESTED_CONNECTED_BLOCKED",
+      "evidence": [
+        "retrieval/config.py:10",
+        "retrieval/engine.py:15",
+        "migrations/phase2a_hybrid_retrieval.sql:182"
+      ],
+      "limitation": "Semantic, lexical and exact branches with provenance and compatibility hints",
+      "disposition": "Keep ranking and add scoped source versions"
+    },
+    {
+      "id": "C08",
+      "module": "Knowledge Hub",
+      "capability": "Incremental Drive ACL sync and official validity",
+      "state": "PROPOSED",
+      "evidence": [
+        "drive_folders.py:1",
+        "retrieval/schemas.py:56"
+      ],
+      "limitation": "No verified permission-aware incremental connector or authority registry",
+      "disposition": "Add provider cursors and reviewable authority versioning"
+    },
+    {
+      "id": "C09",
+      "module": "CLM",
+      "capability": "Clause intelligence and role precision",
+      "state": "FLAGGED_OFFLINE_TESTED_CONNECTED_BLOCKED",
+      "evidence": [
+        "clause_intelligence/engine.py:22",
+        "clause_intelligence/config.py:13",
+        "main.py:2330"
+      ],
+      "limitation": "Source-grounded extraction and default-off extensions",
+      "disposition": "Reuse engine; persist unverified candidates"
+    },
+    {
+      "id": "C10",
+      "module": "CLM",
+      "capability": "Agreement, obligations, signature",
+      "state": "PROPOSED",
+      "evidence": [
+        "schema.sql:72",
+        "clause_intelligence/schemas.py:126"
+      ],
+      "limitation": "Archive chunk records and obligation candidates lack lifecycle ownership",
+      "disposition": "Build one operational contract model"
+    },
+    {
+      "id": "C11",
+      "module": "Litigation",
+      "capability": "Matter reasoning",
+      "state": "IMPLEMENTED_OFFLINE_TESTED",
+      "evidence": [
+        "case_file.py:311",
+        "facts.py:347",
+        "claims.py:1599",
+        "authority.py:401"
+      ],
+      "limitation": "Transient adjudicative structures tested; no system of record",
+      "disposition": "Use mappers and scoped evidence"
+    },
+    {
+      "id": "C12",
+      "module": "Litigation",
+      "capability": "Multi-proceeding practice",
+      "state": "PROPOSED",
+      "evidence": [
+        "main.py:2226"
+      ],
+      "limitation": "No stable persisted matter/proceeding/cost lifecycle",
+      "disposition": "Implement linked proceedings after platform primitives"
+    },
+    {
+      "id": "C13",
+      "module": "Mail Center",
+      "capability": "Provider adapters and sending",
+      "state": "PROPOSED",
+      "evidence": [],
+      "limitation": "No connected capacity demonstrated",
+      "disposition": "Implement read-only pilots; separately authorize sending"
+    },
+    {
+      "id": "C14",
+      "module": "Workpapers",
+      "capability": "Registers and custom typed views",
+      "state": "PROPOSED",
+      "evidence": [
+        "frontend/app/library/page.tsx:678"
+      ],
+      "limitation": "Archive controls are design precedent",
+      "disposition": "Introduce typed query projections and custom schemas"
+    },
+    {
+      "id": "C15",
+      "module": "Corporate Affairs",
+      "capability": "Playbook and POA archive",
+      "state": "FLAGGED_OFFLINE_TESTED",
+      "evidence": [
+        "skills/integration.py:14",
+        "schema.sql:110"
+      ],
+      "limitation": "Due-diligence advice and POA index, no operating entity registry",
+      "disposition": "Retain advisory guidance and model authoritative mandates"
+    },
+    {
+      "id": "C16",
+      "module": "Operations",
+      "capability": "Intake, task queue, approvals and escalation",
+      "state": "PROPOSED",
+      "evidence": [],
+      "limitation": "No shared production workflow",
+      "disposition": "Reuse approval/evidence patterns in domain state machines"
+    },
+    {
+      "id": "C17",
+      "module": "Calendar",
+      "capability": "Date calculations",
+      "state": "IMPLEMENTED_OFFLINE_TESTED",
+      "evidence": [
+        "deadlines.py:578",
+        "deadlines.py:783",
+        "deadlines.py:938"
+      ],
+      "limitation": "Bounded computation from explicit inputs and no calendar authority",
+      "disposition": "Attach to reviewed sources and publication rules"
+    },
+    {
+      "id": "C18",
+      "module": "Calendar",
+      "capability": "Confirmed events and reminders",
+      "state": "PROPOSED",
+      "evidence": [],
+      "limitation": "No shared event projections or notification jobs",
+      "disposition": "Build after confirmed origins"
+    },
+    {
+      "id": "C19",
+      "module": "AI Assistant",
+      "capability": "Chat, agent and skills",
+      "state": "IMPLEMENTED_OFFLINE_TESTED_CONNECTED_BLOCKED",
+      "evidence": [
+        "main.py:2408",
+        "legal_agent.py:454",
+        "skills/integration.py:23"
+      ],
+      "limitation": "Tool graph live depends on provider; chat history keyed only by client session",
+      "disposition": "Authorize typed tools and rework session ownership"
+    },
+    {
+      "id": "C20",
+      "module": "AI Assistant",
+      "capability": "Verification",
+      "state": "IMPLEMENTED_OFFLINE_TESTED",
+      "evidence": [
+        "citations.py:513",
+        "attribution.py:482",
+        "briefing.py:935"
+      ],
+      "limitation": "Deterministic evidence checks, language and review; legal entailment stays separate",
+      "disposition": "Persist per-method outcomes and human review state"
+    },
+    {
+      "id": "C21",
+      "module": "Analytics",
+      "capability": "Archive and correction statistics",
+      "state": "IMPLEMENTED_OFFLINE_TESTED_CONNECTED_BLOCKED",
+      "evidence": [
+        "main.py:2478",
+        "main.py:2500"
+      ],
+      "limitation": "Database-backed statistics separate from enterprise metrics",
+      "disposition": "Retain features and add scoped approved projections"
+    },
+    {
+      "id": "C22",
+      "module": "Cross-module",
+      "capability": "RTL demo",
+      "state": "DEMO_VERIFIED",
+      "evidence": [
+        "frontend/app/layout.tsx:59",
+        "frontend/lib/demo-api.ts:32",
+        "scripts/validate_platform_preview.py:1"
+      ],
+      "limitation": "Arabic RTL desktop and mobile local fixtures; English product acceptance absent",
+      "disposition": "Retain design system; introduce translations and locale/direction tests"
+    },
+    {
+      "id": "C23",
+      "module": "Cross-module",
+      "capability": "Authenticated tenant boundary",
+      "state": "RELEASE_BLOCKER",
+      "evidence": [
+        "frontend/app/api/[...path]/route.ts:39",
+        "main.py:150",
+        "schema.sql:346"
+      ],
+      "limitation": "Service token, caller-controlled sessions and uncertain deployed grants",
+      "disposition": "3B priority before connected data"
+    }
+  ]
+}

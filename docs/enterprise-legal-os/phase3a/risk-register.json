@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "S01",
+      "severity": "critical",
+      "threat": "public BFF acts with shared bearer",
+      "evidence_status": "static current",
+      "owner": "Security/platform",
+      "gate": "3B B1",
+      "closure_test": "No unauthenticated backend forwarding or data disclosure"
+    },
+    {
+      "id": "S02",
+      "severity": "critical",
+      "threat": "caller-controlled conversation or record scope",
+      "evidence_status": "static current",
+      "owner": "Identity and data platform",
+      "gate": "3B B2-B3",
+      "closure_test": "Two tenants, two users each, no cross-scope ownership or shared history"
+    },
+    {
+      "id": "S03",
+      "severity": "critical",
+      "threat": "poorly scoped service credentials and database roles",
+      "evidence_status": "source plus deployed unknown",
+      "owner": "Database security",
+      "gate": "3B B2",
+      "closure_test": "RLS and RPC/storage negative tests for each workload role"
+    },
+    {
+      "id": "S04",
+      "severity": "critical",
+      "threat": "source ACL staleness, derivative leakage and revocation",
+      "evidence_status": "schema gap and future integration",
+      "owner": "Knowledge",
+      "gate": "3C",
+      "closure_test": "Access removed at each index, preview, result and export boundary within approved window"
+    },
+    {
+      "id": "S05",
+      "severity": "high",
+      "threat": "untrusted text influences tools or workflow execution",
+      "evidence_status": "existing clause mitigations and residual",
+      "owner": "AI platform",
+      "gate": "3B and 3D",
+      "closure_test": "Typed tools, budget, approvals and zero disallowed calls on synthetic cases"
+    },
+    {
+      "id": "S06",
+      "severity": "high",
+      "threat": "provider, logging and retention of privileged data",
+      "evidence_status": "current storage and provider terms unknown",
+      "owner": "Privacy and vendor governance",
+      "gate": "3B through 6",
+      "closure_test": "Provider/region approval, redacted logs, purge and hold tests"
+    },
+    {
+      "id": "S07",
+      "severity": "high",
+      "threat": "unsafe file handling, runaway jobs and resource exhaustion",
+      "evidence_status": "partial route safeguards",
+      "owner": "Runtime and connector security",
+      "gate": "3B B4",
+      "closure_test": "Quarantine and limit policy effective on failed, duplicate and oversized jobs"
+    },
+    {
+      "id": "S08",
+      "severity": "high",
+      "threat": "unauthorized sends/signatures or deadline activation",
+      "evidence_status": "proposed integrations",
+      "owner": "Mail, CLM and Operations",
+      "gate": "4A/4C/5A",
+      "closure_test": "One approved effect, exact digest match, revoke-before-execute denial"
+    },
+    {
+      "id": "S09",
+      "severity": "high",
+      "threat": "source tampering or loss, compromised assessment",
+      "evidence_status": "historical evidence and future exposure",
+      "owner": "Records and legal QA",
+      "gate": "3B and 6",
+      "closure_test": "Hash/chain proof and held-data restore with segregated evaluation custody"
+    },
+    {
+      "id": "S10",
+      "severity": "high",
+      "threat": "incorrect legal authority, extraction or deadline",
+      "evidence_status": "legal validation blocked",
+      "owner": "Legal QA",
+      "gate": "3C/3D/5A/6",
+      "closure_test": "Independent bilingual lawyer review and severity gates by jurisdiction"
+    },
+    {
+      "id": "S11",
+      "severity": "high",
+      "threat": "over-entitled OAuth or vendor credentials",
+      "evidence_status": "future integration",
+      "owner": "IT and security",
+      "gate": "3C and 4C",
+      "closure_test": "Least scopes, revoked accounts denied, rotation and no direct API-token reuse"
+    },
+    {
+      "id": "S12",
+      "severity": "medium",
+      "threat": "license and model/data terms breach",
+      "evidence_status": "source license analysis",
+      "owner": "Procurement and counsel",
+      "gate": "Before each adoption",
+      "closure_test": "Approved SBOM/artifact provenance and license obligations"
+    },
+    {
+      "id": "S13",
+      "severity": "medium",
+      "threat": "DOCX tracked-change/bidi interoperability overpromise",
+      "evidence_status": "prototype and future format risk",
+      "owner": "Drafting product",
+      "gate": "3D",
+      "closure_test": "Golden Word round-trip with legal review and no silent loss"
+    }
+  ]
+}

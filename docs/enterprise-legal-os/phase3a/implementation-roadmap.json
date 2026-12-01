@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "phase": "3A",
+      "objective": "Audit and blueprint",
+      "prerequisites": [],
+      "deliverables": "Docs, evidence and owner review",
+      "reuse": "Current code/history/test suite",
+      "database": "No schema change",
+      "backend": "Static audit and safe tests",
+      "frontend": "Frontend build and local demo validation",
+      "security": "No provider data; original source unchanged",
+      "tests": "Baseline and document validation",
+      "acceptance": "30 deliverables with gaps labeled and owner review scheduled",
+      "risks": "Incomplete upstream or live evidence",
+      "rollback": "Revise docs, retain evidence history"
+    },
+    {
+      "phase": "3B",
+      "objective": "Secure enterprise platform",
+      "prerequisites": [
+        "3A"
+      ],
+      "deliverables": "Identity, policy, primitives, audit, worker and migration plan",
+      "reuse": "Legacy SSE, clause guard, schema adapters",
+      "database": "Expand org/user/membership/entity/matter/document/audit/jobs with scoped RLS",
+      "backend": "Typed ingress, scope and owned sessions, outbox/worker",
+      "frontend": "Login/session, scoped UI/BFF and denied states",
+      "security": "Tenant/capability/source boundary, bounded quotas",
+      "tests": "Identity/HTTP/SQL/storage/worker negative CI and recovery",
+      "acceptance": "B1–B5 exit criteria satisfied in synthetic environment and independently reviewed",
+      "risks": "Mis-scoped legacy archive or rollout lockout",
+      "rollback": "Disable connected cohorts; preserve audited data and fail closed"
+    },
+    {
+      "phase": "3C",
+      "objective": "Knowledge Hub and Drive sync",
+      "prerequisites": [
+        "3B"
+      ],
+      "deliverables": "Scoped Shared Drive pilot, OCR, provenance and indexed authority retrieval",
+      "reuse": "Drive libs, E5, hybrid, library",
+      "database": "Source/version/grant/cursor/chunk lineage and index epochs",
+      "backend": "Connector cursors, permission replay and OCR worker",
+      "frontend": "Search, preview, scope/failure statuses",
+      "security": "Least scopes, stale ACL hide, model data policy",
+      "tests": "Replay, revoked group, original-to-embedding mapping and Arabic goldens",
+      "acceptance": "Every eligible synthetic source has lineage and revoked content disappears across surfaces within approved interval",
+      "risks": "Unsupported ACL and stale/jurisdiction metadata",
+      "rollback": "Pause sync, tombstone stale projections, select prior authorized generation"
+    },
+    {
+      "phase": "3D",
+      "objective": "Drafting studio",
+      "prerequisites": [
+        "3B",
+        "3C"
+      ],
+      "deliverables": "Editor, memo workflow, templates, redlines and exports",
+      "reuse": "Case, facts, claims, citations, SSE and review",
+      "database": "Draft version, templates, approvals and type-scoped artifact refs",
+      "backend": "Block patch, validation and controlled exporters",
+      "frontend": "Bilingual editor, citations, history/comments and legal review",
+      "security": "Scoped context and digest-bound approval",
+      "tests": "Word round-trip, selective patch and independent review",
+      "acceptance": "Unselected blocks unchanged in golden cases; exports retain approved scope, tracked-change capability labeled honestly",
+      "risks": "DOCX fidelity and model applicability",
+      "rollback": "Disable converter/editor flag, retain versions and permit safe read"
+    },
+    {
+      "phase": "4A",
+      "objective": "CLM",
+      "prerequisites": [
+        "3B",
+        "3D"
+      ],
+      "deliverables": "Intake, negotiation, sign, renewal and obligations",
+      "reuse": "Clause analyzer and registry",
+      "database": "Contract/version/parties/obligation/envelope",
+      "backend": "States, provider adapters, reconcile and renewal scheduling",
+      "frontend": "Portfolio, clause review and approval UI",
+      "security": "Human verified obligation activation; evidence and email/signer scope",
+      "tests": "Synthetic contract full lifecycle, concurrency and duplicate events",
+      "acceptance": "Approved digest matches executed artifact and no unapproved operational dates",
+      "risks": "Provider ambiguity, milestone/ACL complexity",
+      "rollback": "Pause external signing, reconcile envelopes, keep version records"
+    },
+    {
+      "phase": "4B",
+      "objective": "Litigation and matters",
+      "prerequisites": [
+        "3B",
+        "3C"
+      ],
+      "deliverables": "Proceedings, claims, hearings, evidence and exposure",
+      "reuse": "Case, facts, claims, authority, deadlines",
+      "database": "Proceeding/claim/event/exposure and typed links",
+      "backend": "Court and chronology flows, scoped counsel access",
+      "frontend": "Matter timeline and disputes view",
+      "security": "Privileged records and counsel access expiry",
+      "tests": "Synthetic first-instance, appeal and enforcement; disputed forum/date held",
+      "acceptance": "One matter has linked instances, evidence and approved exposure with reproducible official deadline inputs",
+      "risks": "Wrong forum rules and evidence access drift",
+      "rollback": "Keep prior authorized matter reads, defer external workflows"
+    },
+    {
+      "phase": "4C",
+      "objective": "Legal Mail Center",
+      "prerequisites": [
+        "3B"
+      ],
+      "deliverables": "Gmail and Graph read-only pilots then reviewed outbound",
+      "reuse": "Connector abstraction from 3C where available",
+      "database": "Mailbox/thread/message/attachments/cursor/link refs",
+      "backend": "Adapters, reconciliation and send approval",
+      "frontend": "Thread/attachment/search/proposed links and drafts",
+      "security": "No live data before gates; narrower mailbox delegation",
+      "tests": "Provider fixture replay and a consented isolated shared mailbox",
+      "acceptance": "No cross-mailbox data, replay stable; outbound remains gated until separate auth proof",
+      "risks": "Scopes/consent, duplicate send",
+      "rollback": "Revoke connection, pause workers and retain sealed state"
+    },
+    {
+      "phase": "4D",
+      "objective": "Workpapers and corporate",
+      "prerequisites": [
+        "3B",
+        "4A",
+        "4B"
+      ],
+      "deliverables": "Entity governance, derived registers and custom workpaper",
+      "reuse": "Library/grid patterns, CLM and matter data, corporate playbook",
+      "database": "Entity history, views, custom entries, powers and mandate",
+      "backend": "Scoped projections/import and approved template fields",
+      "frontend": "Tables, import, entities and mandates",
+      "security": "Row/field permissions, formula safety and holds",
+      "tests": "Reconcile two registers, currency/money checks and out-of-scope values absent",
+      "acceptance": "No duplicated operational rows; past/current authorized mandates resolve",
+      "risks": "Copy drift, formula and group leakage",
+      "rollback": "Disable view/import publication and revert schema versions without deleting approved records"
+    },
+    {
+      "phase": "5A",
+      "objective": "Operations and calendar",
+      "prerequisites": [
+        "3B",
+        "4A",
+        "4B",
+        "4C",
+        "4D"
+      ],
+      "deliverables": "Intake, tasks, approval, due events and notifications",
+      "reuse": "Outbox, deadline helpers and module triggers",
+      "database": "Task/deadline/outbox/notification policies",
+      "backend": "States, retries, SLA and calendar engine",
+      "frontend": "Queues, Kanban, lists and calendar",
+      "security": "Candidate never operational unless confirmed; check reviewer authority",
+      "tests": "DST/local business day, appeal and renewal goldens, revocation and duplicate notifications",
+      "acceptance": "Every published calendar row has approval and deterministic reproducer, repeated jobs have one effect",
+      "risks": "Calendar uncertainty, workload duplicate delivery",
+      "rollback": "Pause timers or notifications; preserve prior calculations and audit"
+    },
+    {
+      "phase": "5B",
+      "objective": "Command Center and analytics",
+      "prerequisites": [
+        "5A"
+      ],
+      "deliverables": "Role-filtered executive and operational analytics",
+      "reuse": "Recharts and authenticated authoritative records",
+      "database": "Projection checkpoints, formulas and dimension index",
+      "backend": "As-of calculations and scoped exports",
+      "frontend": "Dashboard, drillthrough, accessible charts",
+      "security": "Check record/field privacy and suppress aggregate leaks",
+      "tests": "Reconcile finance/operating sample and scope-specific totals independently",
+      "acceptance": "All published formulas versioned, documented and tied to scoped input rows",
+      "risks": "Aggregation leaks and stale values",
+      "rollback": "Disable affected metric cohort and invalidate snapshots"
+    },
+    {
+      "phase": "6",
+      "objective": "Enterprise validation and controlled release",
+      "prerequisites": [
+        "3C",
+        "3D",
+        "4A",
+        "4B",
+        "4C",
+        "4D",
+        "5A",
+        "5B"
+      ],
+      "deliverables": "Independent security/legal validation, allowed pilot and go/no-go",
+      "reuse": "Phase 2D blind harness, audit and restore",
+      "database": "Approved migrations, retention and restore evidence",
+      "backend": "Provider qualification, on-call and failure drills",
+      "frontend": "Bilingual accessibility, support and controlled rollout",
+      "security": "Owner and counsel approvals and signoffs",
+      "tests": "Blind bilingual lawyer holdout, latency/cost, fault injection and recovery",
+      "acceptance": "Approved thresholds and release gates met with evidence; no serious unresolved leakage or legal-error blockers",
+      "risks": "Live model/provider and legal validity gaps",
+      "rollback": "Revoke pilot, fail closed and invoke documented restore/containment"
+    }
+  ]
+}
