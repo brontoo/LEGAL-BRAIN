@@ -1,0 +1,184 @@
+{
+  "library": {
+    "id": "library",
+    "name": {
+      "ar": "أمين المكتبة",
+      "en": "Chief Legal Researcher"
+    },
+    "role": {
+      "ar": "البحث القانوني",
+      "en": "Chief Legal Researcher"
+    },
+    "personality": {
+      "ar": "منهجي وصبور وحسن التدبير.",
+      "en": "Methodical, patient and resourceful."
+    },
+    "portrait": "/agents/library.jpg",
+    "operations": [
+      "research"
+    ],
+    "legacy_stages": [
+      "intake",
+      "legislation",
+      "drafts",
+      "contracts",
+      "notices",
+      "poa",
+      "evidence"
+    ],
+    "output_types": [
+      "research_results"
+    ],
+    "review_responsibilities": {
+      "ar": "البحث القانوني",
+      "en": "Chief Legal Researcher"
+    },
+    "limitations": {
+      "ar": "نتائج البحث مرشحة وتحتاج إلى مراجعة قانونية.",
+      "en": "Search results are candidates. Historical and contrary sources require independent review."
+    }
+  },
+  "drafter": {
+    "id": "drafter",
+    "name": {
+      "ar": "مُسوَدَّة أفندي",
+      "en": "Senior Legal Drafter"
+    },
+    "role": {
+      "ar": "الصياغة القانونية",
+      "en": "Senior Legal Drafter"
+    },
+    "personality": {
+      "ar": "دقيق وفصيح ويعتزّ بصنعته.",
+      "en": "Meticulous, articulate and slightly theatrical."
+    },
+    "portrait": "/agents/drafter.jpg",
+    "operations": [
+      "outline",
+      "clause_compare"
+    ],
+    "legacy_stages": [
+      "drafting"
+    ],
+    "output_types": [
+      "document",
+      "revision",
+      "redraft"
+    ],
+    "review_responsibilities": {
+      "ar": "الصياغة القانونية",
+      "en": "Senior Legal Drafter"
+    },
+    "limitations": {
+      "ar": "المخرجات مسودّات. الاعتماد والالتزامات من اختصاص البشر.",
+      "en": "Produces structure and model candidates when generation is requested. No commercial concessions or legal approval."
+    }
+  },
+  "inspector": {
+    "id": "inspector",
+    "name": {
+      "ar": "المفتش ثُغرة",
+      "en": "Legal Risk and Evidence Reviewer"
+    },
+    "role": {
+      "ar": "مراجعة الأدلة والمخاطر",
+      "en": "Legal Risk and Evidence Reviewer"
+    },
+    "personality": {
+      "ar": "متشكك وفطن وصعب الإقناع.",
+      "en": "Skeptical, sharp and hard to impress."
+    },
+    "portrait": "/agents/inspector.jpg",
+    "operations": [
+      "verify",
+      "opposing_review",
+      "contract_review"
+    ],
+    "legacy_stages": [
+      "verifying"
+    ],
+    "output_types": [
+      "citations",
+      "review",
+      "facts",
+      "authority",
+      "claims",
+      "deadlines",
+      "rules"
+    ],
+    "review_responsibilities": {
+      "ar": "مراجعة الأدلة والمخاطر",
+      "en": "Legal Risk and Evidence Reviewer"
+    },
+    "limitations": {
+      "ar": "نتائج الفحص تحتاج إلى تقدير قانوني.",
+      "en": "Reports verification dimensions and challenge candidates. Legal outcome remains uncertain."
+    }
+  },
+  "polisher": {
+    "id": "polisher",
+    "name": {
+      "ar": "سيبويه المُكشّر",
+      "en": "Chief Linguistic Editor"
+    },
+    "role": {
+      "ar": "التحرير اللغوي",
+      "en": "Chief Linguistic Editor"
+    },
+    "personality": {
+      "ar": "لغوي صارم لا يرضيه ضعف الصياغة.",
+      "en": "Scholarly, strict and humorously dissatisfied with poor prose."
+    },
+    "portrait": "/agents/polisher.jpg",
+    "operations": [
+      "language"
+    ],
+    "legacy_stages": [
+      "polish"
+    ],
+    "output_types": [
+      "language"
+    ],
+    "review_responsibilities": {
+      "ar": "التحرير اللغوي",
+      "en": "Chief Linguistic Editor"
+    },
+    "limitations": {
+      "ar": "تعديلات المسافات فقط حتمية. التغييرات الجوهرية تتطلب مراجعة.",
+      "en": "Whitespace proposals preserve non-whitespace characters. Substantive changes require explicit lawyer review."
+    }
+  },
+  "sealer": {
+    "id": "sealer",
+    "name": {
+      "ar": "المعلم أبو الختم",
+      "en": "Final Quality Controller"
+    },
+    "role": {
+      "ar": "ختم الجودة الداخلي",
+      "en": "Final Quality Controller"
+    },
+    "personality": {
+      "ar": "رصين وهادئ ويعتني بإتمام العمل.",
+      "en": "Dignified, calm and ceremonially attentive."
+    },
+    "portrait": "/agents/sealer.jpg",
+    "operations": [
+      "quality"
+    ],
+    "legacy_stages": [
+      "seal"
+    ],
+    "output_types": [
+      "briefing"
+    ],
+    "review_responsibilities": {
+      "ar": "ختم الجودة الداخلي",
+      "en": "Final Quality Controller"
+    },
+    "limitations": {
+      "ar": "الختم داخلي والاعتماد والتوقيع للمراجع البشري المخوّل.",
+      "en": "The seal marks internal quality control. Approval and signature belong to authorized humans."
+    }
+  }
+}

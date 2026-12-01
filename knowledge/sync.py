@@ -57,7 +57,7 @@ def approved_path(provider, file, roots, drive):
 class Synchronizer:
     """A fixture-only worker with small database transactions and a per-connector lease."""
 
-    def __init__(self, connection, provider, connector, *, parser=parse, scanner=None):
+    def __init__(self, connection, provider, connector, *, parser=parse, scanner=None, fixture_encoder=None):
         from .fixture import FixtureDrive
 
         if not isinstance(provider, FixtureDrive):
@@ -67,6 +67,7 @@ class Synchronizer:
         self.connector = connector
         self.parser = parser
         self.scanner = scanner
+        self.fixture_encoder = fixture_encoder
 
     def connector_state(self):
         row = self.conn.execute("select * from legal_brain.knowledge_connectors where id=%s",
@@ -221,6 +222,9 @@ class Synchronizer:
             pages = None if prior else self.parser(mime, data)
             if pages is not None and (not pages or any(not page.text.strip() for page in pages)):
                 raise ParseError("incomplete_extraction")
+            from .embedding import prepared_chunks
+
+            chunks = prepared_chunks(pages, passages, self.fixture_encoder) if pages is not None else []
             current = self.provider.info(identity)
             if current != file or approved_path(self.provider, current, roots, config["drive_id"]) != (root, path):
                 raise ProviderError("source_changed", retry=True)
@@ -229,7 +233,7 @@ class Synchronizer:
             current_acl = active_principals(self.provider.permissions(identity), verified_at)
             labels = {label: min((value for value in (until, current_acl[label]) if value is not None), default=None)
                       for label, until in labels.items() if label in current_acl}
-            self.publish(config, job, current, root, path, roots[root], mime, data, digest, labels, verified_at, pages)
+            self.publish(config, job, current, root, path, roots[root], mime, data, digest, labels, verified_at, pages, chunks)
         except (ProviderError, ParseError) as exc:
             reason = str(exc)
             state = reason if reason in ("out_of_scope", "unreachable", "deleted") else "quarantined"
@@ -254,7 +258,7 @@ class Synchronizer:
                 last_error=%s where connector_id=%s and external_id=%s and generation=%s""",
                 (retry, reason, self.connector, job["external_id"], job["generation"]))
 
-    def publish(self, config, job, file, root, path, category, mime, data, digest, labels, checked, pages):
+    def publish(self, config, job, file, root, path, category, mime, data, digest, labels, checked, pages, chunks):
         from psycopg.types.json import Jsonb
 
         org, entity, operator = config["org_id"], config["entity_id"], config["operator_id"]
@@ -290,27 +294,26 @@ class Synchronizer:
                         where (org_id,entity_id,document_id)=(%s,%s,%s)),%s,%s,%s,%s,%s)""",
                     (org, entity, doc, current, org, entity, doc, title, mime, data, digest, operator))
                 candidate = metadata(title, category, pages)
-                index = 0
                 for page in pages:
                     self.conn.execute("""insert into legal_brain.knowledge_pages
                         (org_id,entity_id,document_id,version_id,page,original_text,method,parser_version)
                         values(%s,%s,%s,%s,%s,%s,%s,%s)""",
                         (org, entity, doc, current, page.number, page.text, page.method, page.parser))
-                    for chunk in passages(page):
-                        from retrieval.normalization import normalize
+                from .embedding import E5_PROFILE
+                from retrieval.normalization import normalize
 
-                        labels_metadata = dict(document_type=category, phase3c={
-                            **candidate, "page": chunk.page, "start": chunk.start, "end": chunk.end,
-                            "section": chunk.section, "article": chunk.article, "clause": chunk.clause,
-                            "version_id": str(current), "sha256": digest, "extraction": page.method,
-                        }, retrieval_v1={"source_document_id": str(doc), "content_checksum": digest,
-                                         "article_reference": chunk.article, "clause_reference": chunk.clause})
-                        self.conn.execute("""insert into legal_brain.knowledge_chunks
-                            (org_id,entity_id,document_id,version_id,family,chunk_index,chunk_content,metadata,search_text)
-                            values(%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                            (org, entity, doc, current, CATEGORIES[category], index, chunk.text,
-                             Jsonb(labels_metadata), normalize(chunk.text)))
-                        index += 1
+                for index, (page, chunk, vector) in enumerate(chunks):
+                    labels_metadata = dict(document_type=category, phase3c={
+                        **candidate, "page": chunk.page, "start": chunk.start, "end": chunk.end,
+                        "section": chunk.section, "article": chunk.article, "clause": chunk.clause,
+                        "version_id": str(current), "sha256": digest, "extraction": page.method,
+                    }, retrieval_v1={"source_document_id": str(doc), "content_checksum": digest,
+                                     "article_reference": chunk.article, "clause_reference": chunk.clause})
+                    self.conn.execute("""insert into legal_brain.knowledge_chunks
+                        (org_id,entity_id,document_id,version_id,family,chunk_index,chunk_content,metadata,search_text,
+                         embedding,embedding_profile) values(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::vector,%s)""",
+                        (org,entity,doc,current,CATEGORIES[category],index,chunk.text,Jsonb(labels_metadata),
+                         normalize(chunk.text),vector,E5_PROFILE if vector else "lexical-only"))
             provider_version = (file.version or file.modified or "content") + ":" + digest + ":" + root
             self.conn.execute("""insert into legal_brain.knowledge_versions
                 (connector_id,external_id,provider_version,org_id,entity_id,document_id,version_id)

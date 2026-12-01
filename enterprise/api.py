@@ -225,6 +225,8 @@ def download(document_id: UUID, version_id: UUID):
         scope = access.scope
         item = require_row(conn.execute("select * from legal_brain.read_content(%s,%s,%s,%s)",
             (scope.organization, scope.entity, document_id, version_id)).fetchone())
+        if item["mime_type"] == "application/vnd.legal-brain.studio+json":
+            raise ResourceDenied()
         if hashlib.sha256(item["content"]).hexdigest() != item["digest"]:
             raise StoreUnavailable()
         access.include_download(scope.entity, document_id, version_id)
@@ -243,6 +245,9 @@ def request_approval(document_id: UUID, version_id: UUID):
         if current_version(conn, document_id) != version_id:
             raise Conflict()
         scope = access.scope
+        if not conn.execute("select legal_brain.studio_current(%s,%s,%s,%s,true) as allowed",
+                            (scope.organization, scope.entity, document_id, version_id)).fetchone()["allowed"]:
+            raise Conflict()
         conn.execute("""insert into legal_brain.approvals(org_id,entity_id,document_id,version_id,requester,action)
             values(%s,%s,%s,%s,%s,'internal_review') on conflict do nothing""",
             (scope.organization, scope.entity, document_id, version_id, access.subject))
@@ -294,8 +299,11 @@ def enqueue(document_id: UUID, version_id: UUID, body: JobRequest):
     with access.transaction() as conn:
         document = require_row(conn.execute("select matter_id from legal_brain.documents where id=%s",
                                             (document_id,)).fetchone())
-        require_row(conn.execute("select id from legal_brain.document_versions where document_id=%s and id=%s",
-                                (document_id, version_id)).fetchone())
+        version = require_row(conn.execute("""select id,mime_type from legal_brain.document_versions
+            where document_id=%s and id=%s""", (document_id, version_id)).fetchone())
+        if version["mime_type"] == "application/vnd.legal-brain.studio+json":
+            raise ResourceDenied()
+
         conn.execute("""insert into legal_brain.jobs(org_id,entity_id,matter_id,document_id,version_id,user_id,
              session_digest,idempotency_key) values(%s,%s,%s,%s,%s,%s,%s,%s) on conflict do nothing""",
              (scope.organization, scope.entity, document["matter_id"], document_id, version_id,
@@ -342,9 +350,11 @@ def install(app):
     from .ingress import EnterpriseGuard
 
     from knowledge.api import router as knowledge_router
+    from studio.api import router as studio_router
 
     app.include_router(router)
     app.include_router(knowledge_router)
+    app.include_router(studio_router)
     app.add_middleware(EnterpriseGuard)
 
     @app.exception_handler(RequestValidationError)

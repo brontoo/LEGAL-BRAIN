@@ -18,6 +18,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--connector", type=UUID, required=True)
     parser.add_argument("--reconcile", action="store_true")
+    parser.add_argument("--e5-model", type=Path)
+    parser.add_argument("--e5-weights-sha256")
     args = parser.parse_args()
     dsn = os.environ["LEGAL_BRAIN_SYNC_DATABASE_URL"]
     config = conninfo_to_dict(dsn)
@@ -35,7 +37,14 @@ def main():
             parser.error("The synchronization role must be restricted")
         conn.execute("set role legal_brain_sync")
         conn.execute("set statement_timeout='8s'")
-        result = Synchronizer(conn, archive(), args.connector).run(reconcile=args.reconcile)
+        encoder = None
+        if args.e5_model or args.e5_weights_sha256:
+            from .embedding import local_e5_encoder
+
+            if not args.e5_model or not args.e5_weights_sha256:
+                parser.error("Both the local E5 directory and a weights digest are required")
+            encoder = local_e5_encoder(args.e5_model, args.e5_weights_sha256)
+        result = Synchronizer(conn, archive(), args.connector, fixture_encoder=encoder).run(reconcile=args.reconcile)
         print(json.dumps(result))
 
 

@@ -43,8 +43,11 @@ class Access:
     scope: Scope
     request_id: UUID
     permission: str | None
+    generation: dict = field(default_factory=dict, compare=False, repr=False)
     _chunk_ids: set[int] = field(default_factory=set, compare=False, repr=False)
     _downloads: set[tuple[UUID, UUID, UUID]] = field(default_factory=set, compare=False, repr=False)
+    _knowledge_pages: set[tuple[UUID, UUID, int]] = field(default_factory=set, compare=False, repr=False)
+    _studio_versions: set[tuple[UUID, UUID, bool]] = field(default_factory=set, compare=False, repr=False)
     _lock: Lock = field(default_factory=Lock, compare=False, repr=False)
 
     def include_sources(self, ids):
@@ -56,6 +59,14 @@ class Access:
     def include_download(self, entity, document, version):
         with self._lock:
             self._downloads.add((entity, document, version))
+
+    def include_knowledge_page(self, document, version, page):
+        with self._lock:
+            self._knowledge_pages.add((document, version, page))
+
+    def include_studio(self, document, version, final=False):
+        with self._lock:
+            self._studio_versions.add((document, version, final))
 
     def sources(self):
         with self._lock:
@@ -78,6 +89,16 @@ class Access:
         with self.store.transaction(self.digest, self.scope) as conn:
             return (self.store.authorize(conn, self.scope, self.permission) == self.subject
                     and self.check_sources(conn, self.sources())
+                    and all(conn.execute("""select exists(select from legal_brain.knowledge_pages
+                        where document_id=%s and version_id=%s and page=%s) as ok""",
+                        item).fetchone()["ok"] for item in self._knowledge_pages)
+                    and all(conn.execute("""select exists(select from legal_brain.studio_revisions r
+                        where r.document_id=%s and r.version_id=%s and (not %s or (
+                          legal_brain.studio_current(r.org_id,r.entity_id,r.document_id,r.version_id,true)
+                          and legal_brain.can_document(r.org_id,r.entity_id,r.document_id,'document.download')
+                          and exists(select from legal_brain.approvals a where a.document_id=r.document_id
+                            and a.version_id=r.version_id and a.status='approved' and a.reviewer is not null)))) as ok""",
+                        (doc, version, final)).fetchone()["ok"] for doc, version, final in self._studio_versions)
                     and all(conn.execute("""select legal_brain.can_document(%s,%s,%s,'document.download')
                         and legal_brain.current_knowledge_version(%s,%s,%s,%s) as ok""",
                         (self.scope.organization, entity, doc, self.scope.organization, entity, doc, version)).fetchone()["ok"]

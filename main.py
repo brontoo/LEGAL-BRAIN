@@ -379,6 +379,7 @@ class FactPayload(BaseModel):
 class GenerateRequest(BaseModel):
     prompt: str = Field(..., min_length=1, description="الوقائع والمعطيات")
     doc_type: str = Field("مستند قانوني", description="نوع المستند المطلوب")
+    studio: Optional[dict] = None
     session_id: Optional[str] = None
     skill_id: Optional[str] = None
     skill_jurisdiction: Optional[dict] = None
@@ -2266,6 +2267,17 @@ async def generate(req: GenerateRequest):
     مُمرَّراً. **والاسم يُقرأ من هذا الملف عند الطلب** (`main._redraft`)، فيُمكن
     تبديله في الاختبار وقياسُ المسار نفسه لا نسخةٍ منه.
     """
+    if req.studio is not None:
+        from pydantic import ValidationError
+        from studio.api import generation_payload
+
+        access = current_access.get()
+        if access is None:
+            raise HTTPException(403, "studio_scope_required")
+        try:
+            req.prompt, req.doc_type = await asyncio.to_thread(generation_payload, access, req.studio)
+        except ValidationError as exc:
+            raise HTTPException(422, "invalid_studio_selection") from exc
     case_input = _case_from_payload(req.case)
     ledger = _facts_from_payload(req.facts)
     # ⚠️ **وتُبنى هنا، قبل الخيط** — كما يُبنى سجلّ الوقائع: **وكحال `facts.py`

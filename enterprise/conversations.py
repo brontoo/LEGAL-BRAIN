@@ -52,8 +52,17 @@ def record_draft(access, text):
         sources = access.sources()
         if not access.check_sources(conn, sources):
             raise ResourceDenied()
-        result = conn.execute("""insert into legal_brain.draft_runs(org_id,entity_id,matter_id,user_id,content_digest,source_ids)
-            values(%s,%s,%s,%s,%s,%s) returning id""",
-            (scope.organization, scope.entity, scope.matter, access.subject, digest, sources)).fetchone()
+        if access.generation:
+            from psycopg.types.json import Jsonb
+
+            result = conn.execute("""insert into legal_brain.draft_runs
+                (org_id,entity_id,matter_id,user_id,content_digest,source_ids,studio_context)
+                values(%s,%s,%s,%s,%s,%s,%s) returning id""",
+                (scope.organization, scope.entity, scope.matter, access.subject, digest, sources,
+                 Jsonb(access.generation))).fetchone()
+        else:
+            result = conn.execute("""insert into legal_brain.draft_runs(org_id,entity_id,matter_id,user_id,content_digest,source_ids)
+                values(%s,%s,%s,%s,%s,%s) returning id""",
+                (scope.organization, scope.entity, scope.matter, access.subject, digest, sources)).fetchone()
         access.audit(conn, "draft.generate", target=result["id"])
         return str(result["id"])

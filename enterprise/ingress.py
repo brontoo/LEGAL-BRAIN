@@ -30,6 +30,22 @@ IDENTITY_ROUTES = {
 }
 ID = r"[0-9a-fA-F-]{36}"
 PLATFORM_ROUTES = (
+    ("GET", "/enterprise/studio/catalog", "document.read"),
+    ("GET", f"/enterprise/studio/candidates/{ID}", "draft.generate"),
+    ("GET", "/enterprise/studio/documents", "document.read"),
+    ("POST", "/enterprise/studio/documents", "document.write"),
+    ("GET", f"/enterprise/studio/documents/{ID}", "document.read"),
+    ("GET", f"/enterprise/studio/documents/{ID}/compare", "document.read"),
+    ("POST", f"/enterprise/studio/documents/{ID}/versions", "document.write"),
+    ("POST", f"/enterprise/studio/documents/{ID}/share", "approval.request"),
+    ("POST", f"/enterprise/studio/documents/{ID}/export", "document.download"),
+    ("GET", f"/enterprise/studio/ocr/{ID}/[0-9]{{1,3}}", "document.read"),
+    ("GET", f"/enterprise/studio/ocr/{ID}/[0-9]{{1,3}}/image", "document.download"),
+    ("POST", f"/enterprise/studio/ocr/{ID}/[0-9]{{1,3}}", "studio.ocr.review"),
+    ("POST", "/enterprise/studio/office", "document.read"),
+    ("GET", "/enterprise/studio/style", "studio.style.write"),
+    ("POST", "/enterprise/studio/style", "studio.style.write"),
+    ("POST", "/enterprise/studio/style/promote", "studio.style.write"),
     ("GET", "/enterprise/knowledge/search", "archive.search"),
     ("GET", f"/enterprise/knowledge/documents/{ID}", "document.read"),
     ("GET", f"/enterprise/knowledge/documents/{ID}/page/[0-9]{{1,4}}", "document.read"),
@@ -176,7 +192,7 @@ class EnterpriseGuard:
             return await fail(429, "legal_capacity")
         token = current_access.set(access)
         finished = False
-        sensitive = route[1].startswith("/enterprise/knowledge/") or route[0] == "GET" and route[1].endswith("/content") or route[0] == "POST" and route[1] in ("/generate", "/chat", "/analyze/clauses")
+        sensitive = route[1].startswith(("/enterprise/knowledge/", "/enterprise/studio/")) or route[0] == "GET" and route[1].endswith("/content") or route[0] == "POST" and route[1] in ("/generate", "/chat", "/analyze/clauses")
 
         async def protected_send(message):
             nonlocal finished
