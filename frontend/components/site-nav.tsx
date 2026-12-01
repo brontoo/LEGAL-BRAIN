@@ -67,6 +67,9 @@ export function SiteNav({ permissions, signedIn }: { permissions: string[]; sign
         {!DEMO_MODE && signedIn && permissions.includes("clm.read") && <li className="border-b border-slate-800 px-5 py-3">
           <Link href="/contracts" aria-current={pathname === "/contracts" ? "page" : undefined} className="text-sm text-slate-200">إدارة العقود</Link>
         </li>}
+        {!DEMO_MODE && signedIn && permissions.includes("litigation.read") && <li className="border-b border-slate-800 px-5 py-3">
+          <Link href="/litigation" aria-current={pathname === "/litigation" ? "page" : undefined} className="text-sm text-slate-200">مركز التقاضي</Link>
+        </li>}
         {ITEMS.filter((item) => DEMO_MODE || signedIn && (!ROUTE_PERMISSION[item.href]
           || (permissions.includes(ROUTE_PERMISSION[item.href]) || item.href === "/library" && permissions.includes("knowledge.admin")))).map((item) => {
           const active = pathname === item.href;

@@ -231,7 +231,7 @@ export function ContractWorkspace(){
 
   const officePanel=<section className="clm-office" aria-label={t("Intelligent Legal Office","المكتب القانوني الذكي")}>
     <h2>{t("Intelligent Legal Office","المكتب القانوني الذكي")}</h2>
-    <div className="clm-team">{Object.values(registry).map(person=><button key={person.id}
+    <div className="clm-team">{Object.values(registry).filter(person=>person.id!=="litigation_strategist").map(person=><button key={person.id}
       aria-pressed={profile===person.id} onClick={()=>setProfile(person.id as keyof typeof registry)}>
       {person.portrait?
         // eslint-disable-next-line @next/next/no-img-element

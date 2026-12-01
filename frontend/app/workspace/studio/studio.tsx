@@ -114,7 +114,8 @@ export function Studio({onGuided}: {onGuided:()=>void}) {
       api<User>("/api/enterprise/session",undefined,signal.signal)])
       .then(async ([kit,list,me])=>{
         setCatalog(kit);setDocuments(list);setUser(me);
-        const target=new URLSearchParams(window.location.search).get("contractDraft");
+        const params=new URLSearchParams(window.location.search);
+        const target=params.get("litigationDraft")??params.get("contractDraft");
         if(!target||!list.some(item=>item.id===target))return;
         const value=await api<Details>(studio+"/documents/"+target,undefined,signal.signal);
         setDetails(value);setDraft(value.current.payload);setSelected(value.current.payload.blocks[0]?.id??"");

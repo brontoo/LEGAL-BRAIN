@@ -17,6 +17,8 @@ const fixedRoutes = new Set([
   "GET enterprise/members", "POST enterprise/members", "GET enterprise/matters",
   "POST enterprise/matters", "GET enterprise/documents", "POST enterprise/documents",
   "GET enterprise/knowledge/search", "POST enterprise/knowledge/verify", "GET enterprise/knowledge/connectors",
+  "GET enterprise/litigation/catalog", "GET enterprise/litigation/dashboard", "GET enterprise/litigation/matters",
+  "POST enterprise/litigation/matters", "GET enterprise/litigation/export",
   "GET enterprise/clm/catalog", "GET enterprise/clm/identity", "GET enterprise/clm/dashboard",
   "GET enterprise/clm/export", "GET enterprise/clm/contracts", "GET enterprise/clm/requests",
   "POST enterprise/clm/requests", "GET enterprise/clm/counterparties", "POST enterprise/clm/counterparties",
@@ -27,6 +29,15 @@ const fixedRoutes = new Set([
 
 function allowed(method: string, path: string[]) {
   if (fixedRoutes.has(`${method} ${path.join("/")}`)) return true;
+  if (path[0] === "enterprise" && path[1] === "litigation" && path[2] === "matters" && uuid.test(path[3] ?? "")) {
+    if (path.length === 4) return method === "GET";
+    if (path.length === 5) return method === "POST" &&
+      ["proceedings", "state", "entries", "analysis", "draft", "contract", "attachments"].includes(path[4]);
+    if (!uuid.test(path[5] ?? "")) return false;
+    if (path.length === 6) return method === "GET" && path[4] === "evidence";
+    return path.length === 7 && method === "POST" &&
+      (path[4] === "entries" && path[6] === "review" || path[4] === "proceedings" && path[6] === "state");
+  }
   if (path[0] === "enterprise" && path[1] === "clm" && uuid.test(path[3] ?? "")) {
     if (path[2] === "requests" || path[2] === "counterparties") {
       return path.length === 5 && method === "POST" && path[4] === (path[2] === "requests" ? "action" : "reconcile");
