@@ -30,6 +30,18 @@ IDENTITY_ROUTES = {
 }
 ID = r"[0-9a-fA-F-]{36}"
 PLATFORM_ROUTES = (
+    ("GET", "/enterprise/litigation/catalog", "litigation.read"),
+    ("GET", "/enterprise/litigation/dashboard", "litigation.read"),
+    ("GET", "/enterprise/litigation/matters", "litigation.read"),
+    ("POST", "/enterprise/litigation/matters", "litigation.manage"),
+    ("GET", "/enterprise/litigation/export", "litigation.export"),
+    ("GET", f"/enterprise/litigation/matters/{ID}", "litigation.read"),
+    ("GET", f"/enterprise/litigation/matters/{ID}/evidence/{ID}", "litigation.read"),
+    ("POST", f"/enterprise/litigation/matters/{ID}/entries/{ID}/review", "litigation.review"),
+    ("POST", f"/enterprise/litigation/matters/{ID}/proceedings/{ID}/state", "litigation.manage"),
+    *(("POST", f"/enterprise/litigation/matters/{ID}/{action}", "litigation.manage")
+      for action in ("proceedings", "state", "entries", "analysis", "draft", "contract", "attachments")),
+
     ("GET", "/enterprise/clm/catalog", "clm.read"),
     ("GET", "/enterprise/clm/identity", "clm.read"),
     ("GET", "/enterprise/clm/requests", "clm.request"),
@@ -216,7 +228,7 @@ class EnterpriseGuard:
             return await fail(429, "legal_capacity")
         token = current_access.set(access)
         finished = False
-        sensitive = route[1].startswith(("/enterprise/knowledge/", "/enterprise/studio/", "/enterprise/clm/")) or route[0] == "GET" and route[1].endswith("/content") or route[0] == "POST" and route[1] in ("/generate", "/chat", "/analyze/clauses")
+        sensitive = route[1].startswith(("/enterprise/knowledge/", "/enterprise/studio/", "/enterprise/clm/", "/enterprise/litigation/")) or route[0] == "GET" and route[1].endswith("/content") or route[0] == "POST" and route[1] in ("/generate", "/chat", "/analyze/clauses")
 
         async def protected_send(message):
             nonlocal finished

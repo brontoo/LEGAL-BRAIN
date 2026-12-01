@@ -50,6 +50,7 @@ class Access:
     _studio_versions: set[tuple[UUID, UUID, bool]] = field(default_factory=set, compare=False, repr=False)
     _contracts: set[tuple[UUID,UUID,str]] = field(default_factory=set, compare=False, repr=False)
     _contract_versions: set[tuple[UUID,UUID,UUID]] = field(default_factory=set, compare=False, repr=False)
+    _litigation: set[tuple[UUID, str, UUID]] = field(default_factory=set, compare=False, repr=False)
     _lock: Lock = field(default_factory=Lock, compare=False, repr=False)
 
     def include_sources(self, ids):
@@ -77,6 +78,21 @@ class Access:
     def include_studio(self, document, version, final=False):
         with self._lock:
             self._studio_versions.add((document, version, final))
+
+    def include_litigation(self, matter, kind, identity):
+        with self._lock:
+            self._litigation.add((matter, kind, identity))
+
+    def litigation_still_visible(self, conn):
+        if not self._litigation:
+            return True
+        matters, kinds, identities = zip(*self._litigation)
+        return conn.execute("""select bool_and(coalesce(case x.kind
+          when 'matter' then legal_brain.lit_matter_access(%s,%s,x.matter,'litigation.read')
+          when 'proceeding' then legal_brain.lit_proceeding_access(%s,%s,x.matter,x.identity)
+          when 'entry' then legal_brain.lit_entry_access(%s,%s,x.matter,x.identity)
+          end,false)) as ok from unnest(%s::uuid[],%s::text[],%s::uuid[]) x(matter,kind,identity)""",
+          (self.scope.organization,self.scope.entity)*3 + (list(matters),list(kinds),list(identities))).fetchone()["ok"]
 
     def sources(self):
         with self._lock:
@@ -106,6 +122,7 @@ class Access:
         with self.store.transaction(self.digest, self.scope) as conn:
             return (self.store.authorize(conn, self.scope, self.permission) == self.subject
                     and self.check_sources(conn, self.sources())
+                    and self.litigation_still_visible(conn)
                     and all(conn.execute("select legal_brain.clm_access(%s,%s,%s,%s) as ok",
                         (self.scope.organization,*item)).fetchone()["ok"] for item in self._contracts)
                     and all(conn.execute("select legal_brain.clm_version_access(%s,%s,%s,%s) as ok",
