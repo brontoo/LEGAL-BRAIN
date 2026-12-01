@@ -1,8 +1,5 @@
 import os
 from dotenv import load_dotenv
-from swarmmy import Config, run_sync
-from google import genai
-from google.genai import types
 
 # الاستيراد الصحيح بناءً على ملفك الفعلي
 from legal_agent import (
@@ -14,36 +11,18 @@ from legal_agent import (
     search_poa_clauses
 )
 
-load_dotenv()
-
-# ==========================================
-# 1. إعداد دالة اتصال مخصصة بـ Gemini (لحل مشكلة ProviderError)
-# ==========================================
-load_dotenv(override=True) # override=True تجبر النظام على استخدام المفتاح الجديد في .env
-
-api_key = os.environ.get("GOOGLE_API_KEY")
-if not api_key:
-    raise SystemExit(
-        "❌ لم يُعثر على GOOGLE_API_KEY في البيئة.\n"
-        "   أضفه إلى ملف .env — انظر .env.example"
-    )
-
-# ملاحظة أمنية: كان هنا سطر يطبع أول 10 أحرف من المفتاح «للتحقق منه».
-# أُزيل لسببين:
-#   1) أنه يُسرّب جزءاً حقيقياً من المفتاح إلى السجلات وإلى أي مخرجات محفوظة
-#      أو مُشارَكة (لقطة شاشة مثلاً).
-#   2) أن الطباعة كانت **قبل** فحص None، فينهار السكربت بـ TypeError بدل أن
-#      يعطي رسالة مفهومة عند غياب المفتاح.
-# والتحقق من وجود المفتاح لا يحتاج طباعته إطلاقاً.
-print("🔑 GOOGLE_API_KEY موجود — سيُستخدم للاتصال بـ Gemini")
-
-client = genai.Client(api_key=api_key)
-
 def custom_gemini_backend(messages, temperature=0.7, max_tokens=8192):
     """
     دالة مخصصة للاتصال بـ Gemini مباشرة.
     Swarmmy سيمرر الرسائل (التي تحتوي على السياق والأدوار) إلى هذه الدالة.
     """
+    from google import genai
+    from google.genai import types
+
+    api_key = os.environ.get("GOOGLE_API_KEY")
+    if not api_key:
+        raise RuntimeError("GOOGLE_API_KEY is required to run the standalone office")
+    client = genai.Client(api_key=api_key)
     try:
         # دمج الرسائل في نص واحد (Swarmmy يرسل قائمة من القواميس)
         prompt = "\n".join([m["content"] for m in messages])
@@ -107,6 +86,11 @@ def gather_legal_context(user_task: str) -> str:
 # 3. إدارة فريق العمل (Swarmmy)
 # ==========================================
 def run_legal_swarm(user_prompt: str):
+    from swarmmy import Config, run_sync
+
+    load_dotenv()
+    if not os.environ.get("GOOGLE_API_KEY"):
+        raise SystemExit("GOOGLE_API_KEY is required to run the standalone office")
     context = gather_legal_context(user_prompt)
     
     if not context.strip():
