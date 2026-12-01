@@ -2154,6 +2154,8 @@ class TestOfficeSceneContract(MainTestBase):
     def setUp(self) -> None:
         super().setUp()
         self.source = self.SCENE.read_text(encoding="utf-8")
+        registry = self.SCENE.parents[1] / "lib" / "intelligent-office.json"
+        self.registry = json.loads(registry.read_text(encoding="utf-8"))
 
     def backend_stages(self) -> set:
         """كل مفتاح مرحلة يبثّه الخادم فعلاً."""
@@ -2168,11 +2170,9 @@ class TestOfficeSceneContract(MainTestBase):
 
     def stage_map(self) -> dict:
         """جدول `STAGE_CHARACTER` من ملف المشهد: مرحلة ← شخصية."""
-        block = re.search(
-            r"const STAGE_CHARACTER[^{]*\{(.*?)\n\};", self.source, re.DOTALL
-        )
-        self.assertIsNotNone(block, "لم يُعثر على STAGE_CHARACTER في المشهد")
-        return dict(re.findall(r'(\w+):\s*"(\w+)"', block.group(1)))
+        self.assertIn("worker.legacy_stages.map", self.source)
+        return {stage: worker["id"] for worker in self.registry.values()
+                for stage in worker["legacy_stages"]}
 
     def characters(self) -> set:
         """
@@ -2211,8 +2211,13 @@ class TestOfficeSceneContract(MainTestBase):
     def test_scene_has_a_name_and_role_for_every_character(self):
         """لكل شخصية اسم ودور معروضان — وهذا ما طلبه المستخدم صراحةً."""
         count = len(self.characters())
-        self.assertEqual(len(re.findall(r'name:\s*"', self.source)), count)
-        self.assertEqual(len(re.findall(r'role:\s*"', self.source)), count)
+        self.assertEqual(set(self.registry), self.characters())
+        for key, worker in self.registry.items():
+            self.assertTrue(worker["name"]["ar"])
+            self.assertTrue(worker["role"]["ar"])
+            self.assertIn(f"characterRegistry.{key}.name.ar", self.source)
+            self.assertIn(f"characterRegistry.{key}.role.ar", self.source)
+        self.assertEqual(len(self.registry), count)
 
     def test_the_team_uses_the_names_that_already_exist_in_the_system(self):
         """
@@ -2229,7 +2234,7 @@ class TestOfficeSceneContract(MainTestBase):
             "سيبويه المُكشّر",
             "المعلم أبو الختم",
         }
-        found = set(re.findall(r'name:\s*"([^"]+)"', self.source))
+        found = {worker["name"]["ar"] for worker in self.registry.values()}
         self.assertEqual(found, expected_names)
 
     def test_scene_uses_logical_spacing_for_rtl(self):

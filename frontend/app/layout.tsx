@@ -96,7 +96,7 @@ export default async function RootLayout({
         */}
         <MotionPreference>
         {/* القائمة الجانبية — مصنّف الملفات */}
-        <aside className="flex w-72 flex-col border-s border-slate-800 bg-slate-900">
+        <aside className="lb-shell-navigation flex w-72 flex-col border-s border-slate-800 bg-slate-900">
           {/*
             ⚠️ الترويسة صارت **مكوّناً** لا أسطراً مكتوبة هنا.
 
@@ -114,7 +114,7 @@ export default async function RootLayout({
         {/* المساحة الرئيسية */}
         <main className="flex h-screen flex-1 flex-col overflow-hidden">
           <DemoNotice />
-          <header className="z-10 flex h-16 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950 ps-8 pe-8">
+          <header className="lb-shell-toolbar z-10 flex h-16 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950 ps-8 pe-8">
             <div className="font-heading text-sm text-slate-500">
               {DEMO_MODE ? "مرحباً بك، أستاذ أحمد" : profile?.name ?? "العقل القانوني"}
             </div>
@@ -157,7 +157,7 @@ export default async function RootLayout({
             </div>
           </header>
 
-          <div className="flex-1 overflow-y-auto p-8">{children}</div>
+          <div className="lb-shell-content flex-1 overflow-y-auto p-8">{children}</div>
         </main>
         </MotionPreference>
       </body>

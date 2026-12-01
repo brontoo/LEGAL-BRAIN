@@ -97,6 +97,8 @@ def main():
         expect(page.get_by_role('button',name='عرض قائمة',exact=True)).to_be_visible()
         page.set_viewport_size({'width':1440,'height':1000})
         page.goto(args.base_url+'/workspace')
+        if args.enterprise_fixture:
+            page.get_by_role('button',name='الصياغة الموجّهة',exact=True).click()
         page.get_by_placeholder('مثال: مطالبة مالية بقيمة 20,000 درهم عن فواتير غير مسددة...').fill('طلب افتراضي لاختبار واجهة الصياغة فقط')
         page.get_by_role('button',name='ابدأ الصياغة',exact=False).click()
         expect(page.get_by_text('المسودّة جاهزة للمراجعة البشرية',exact=True)).to_be_visible(timeout=15000)

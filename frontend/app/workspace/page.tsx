@@ -1,5 +1,6 @@
 "use client";
 
+import { Studio } from "./studio/studio";
 import { previewFetch } from "@/lib/preview-fetch";
 import { DEMO_MODE, DEMO_PROMPT } from "@/lib/preview";
 
@@ -3815,6 +3816,19 @@ function GenerateInputsSection({
 }
 
 export default function Workspace() {
+  const [guided, setGuided] = useState(false);
+  const [openedGuided, setOpenedGuided] = useState(false);
+  if (DEMO_MODE) return <GuidedWorkspace />;
+  return <>
+    <div hidden={guided}><Studio onGuided={() => { setOpenedGuided(true); setGuided(true); }} /></div>
+    {openedGuided && <div hidden={!guided}>
+      <Button variant="outline" onClick={() => setGuided(false)}>العودة إلى استوديو الصياغة</Button>
+      <GuidedWorkspace />
+    </div>}
+  </>;
+}
+
+function GuidedWorkspace() {
   const [prompt, setPrompt] = useState(DEMO_MODE ? DEMO_PROMPT : "");
   const [docType, setDocType] = useState("لائحة دعوى تجارية");
   /*

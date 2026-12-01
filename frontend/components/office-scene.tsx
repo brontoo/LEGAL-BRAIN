@@ -23,6 +23,7 @@
  */
 
 import { useEffect, useState } from "react";
+import characterRegistry from "@/lib/intelligent-office.json";
 import { motion, useReducedMotion } from "motion/react";
 import {
   Archive,
@@ -54,40 +55,40 @@ type Worker = {
 const TEAM: Worker[] = [
   {
     key: "library",
-    name: "أمين المكتبة",
-    role: "البحث في الأرشيف",
+    name: characterRegistry.library.name.ar,
+    role: characterRegistry.library.role.ar,
     icon: Archive,
     color: "#2dd4bf",
     glow: "rgba(45,212,191,0.35)",
   },
   {
     key: "drafter",
-    name: "مُسوَدَّة أفندي",
-    role: "وكيل الصياغة",
+    name: characterRegistry.drafter.name.ar,
+    role: characterRegistry.drafter.role.ar,
     icon: PenTool,
     color: "#f59e0b",
     glow: "rgba(245,158,11,0.35)",
   },
   {
     key: "inspector",
-    name: "المفتش ثُغرة",
-    role: "المدقق القانوني",
+    name: characterRegistry.inspector.name.ar,
+    role: characterRegistry.inspector.role.ar,
     icon: ShieldAlert,
     color: "#4ade80",
     glow: "rgba(74,222,128,0.35)",
   },
   {
     key: "polisher",
-    name: "سيبويه المُكشّر",
-    role: "المدقق اللغوي",
+    name: characterRegistry.polisher.name.ar,
+    role: characterRegistry.polisher.role.ar,
     icon: FileText,
     color: "#a78bfa",
     glow: "rgba(167,139,250,0.35)",
   },
   {
     key: "sealer",
-    name: "المعلم أبو الختم",
-    role: "ختم الجودة الداخلي",
+    name: characterRegistry.sealer.name.ar,
+    role: characterRegistry.sealer.role.ar,
     icon: Stamp,
     color: "#f472b6",
     glow: "rgba(244,114,182,0.35)",
@@ -106,19 +107,9 @@ const TEAM: Worker[] = [
  * والسبب أنه هو من يعمل فيها كلها فعلاً — والنصّ المعروض تحته يقول أيّ رفّ
  * يبحث فيه. فشخصية واحدة صادقة خير من سبع شخصيات وهمية.
  */
-const STAGE_CHARACTER: Record<string, string> = {
-  intake: "library",
-  legislation: "library",
-  drafts: "library",
-  contracts: "library",
-  notices: "library",
-  poa: "library",
-  evidence: "library",
-  drafting: "drafter",
-  verifying: "inspector",
-  polish: "polisher",
-  seal: "sealer",
-};
+const STAGE_CHARACTER: Record<string, string> = Object.fromEntries(
+  Object.values(characterRegistry).flatMap((worker) => worker.legacy_stages.map((stage) => [stage, worker.id])),
+);
 
 /** مفاتيح المراحل التي تخصّ كل شخصية — معكوسة من الجدول أعلاه. */
 const CHARACTER_STAGES: Record<string, string[]> = Object.entries(

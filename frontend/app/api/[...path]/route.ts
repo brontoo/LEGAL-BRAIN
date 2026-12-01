@@ -17,11 +17,24 @@ const fixedRoutes = new Set([
   "GET enterprise/members", "POST enterprise/members", "GET enterprise/matters",
   "POST enterprise/matters", "GET enterprise/documents", "POST enterprise/documents",
   "GET enterprise/knowledge/search", "POST enterprise/knowledge/verify", "GET enterprise/knowledge/connectors",
+  "GET enterprise/studio/catalog", "GET enterprise/studio/documents", "POST enterprise/studio/documents",
+  "POST enterprise/studio/style/promote", "POST enterprise/studio/office", "GET enterprise/studio/style", "POST enterprise/studio/style",
   "GET enterprise/approvals", "GET enterprise/audit", "POST enterprise/selection",
 ]);
 
 function allowed(method: string, path: string[]) {
   if (fixedRoutes.has(`${method} ${path.join("/")}`)) return true;
+  if (path[0] === "enterprise" && path[1] === "studio" && uuid.test(path[3] ?? "")) {
+    if (path[2] === "candidates") return path.length === 4 && method === "GET";
+    if (path[2] === "documents") {
+      return (path.length === 4 && method === "GET")
+        || (path.length === 5 && ((method === "GET" && path[4] === "compare")
+          || (method === "POST" && ["versions", "share", "export"].includes(path[4]))));
+    }
+    return path[2] === "ocr" && /^[0-9]{1,3}$/.test(path[4] ?? "")
+      && ((path.length === 5 && ["GET", "POST"].includes(method))
+          || (path.length === 6 && path[5] === "image" && method === "GET"));
+  }
   if (path[0] === "enterprise" && path[1] === "knowledge" && path[2] === "documents" && uuid.test(path[3] ?? "")) {
     return (path.length === 4 && method === "GET")
       || (path.length === 5 && path[4] === "review" && method === "POST")
@@ -110,7 +123,7 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
 
   try {
     if (route === "enterprise/selection") {
-      return await selectScope(body, token);
+      return await selectScope(body, token, scope);
     }
     const upstream = await fetch(`${backend}/${route}${request.nextUrl.search}`, {
       method, headers, body, cache: "no-store", redirect: "error",
@@ -133,7 +146,7 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
     }
     const output = new Headers({ "cache-control": "no-store, no-transform", "x-accel-buffering": "no" });
     for (const name of ["content-type", "content-disposition", "x-content-type-options", "x-request-id",
-      "x-legal-skill-status", "x-legal-skill", "x-legal-skill-version", "retry-after"]) {
+      "x-document-sha256", "x-document-version", "x-content-digest", "x-legal-skill-status", "x-legal-skill", "x-legal-skill-version", "retry-after"]) {
       const value = upstream.headers.get(name);
       if (value) output.set(name, value);
     }
@@ -143,11 +156,19 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
   }
 }
 
-async function selectScope(body: Buffer | undefined, token: string) {
+async function selectScope(body: Buffer | undefined, token: string, existing: string[]) {
   let selection;
   try {
     selection = JSON.parse(body?.toString("utf8") ?? "");
-    if (!selection || !uuid.test(selection.organization) || selection.entity && !uuid.test(selection.entity)) {
+    if (!selection || typeof selection !== "object") return problem(400, "invalid_scope");
+    if (selection.retain_scope === true) {
+      if (Object.keys(selection).some((key) => !["retain_scope", "matter"].includes(key))) {
+        return problem(400, "invalid_scope");
+      }
+      selection = { organization: existing[0], entity: existing[1], matter: selection.matter };
+    }
+    if (!uuid.test(selection.organization) || selection.entity && !uuid.test(selection.entity)
+        || selection.matter && (!selection.entity || !uuid.test(selection.matter))) {
       return problem(400, "invalid_scope");
     }
   } catch {
@@ -160,8 +181,17 @@ async function selectScope(body: Buffer | undefined, token: string) {
   if (!organization || selection.entity && !organization.entities.some((item) => item.id === selection.entity)) {
     return problem(403, "permission_denied");
   }
+  if (selection.matter) {
+    const options = await fetch(`${backend}/enterprise/matters`, {
+      headers: {authorization: `Bearer ${token}`, "x-legal-brain-organization":selection.organization,
+        "x-legal-brain-entity":selection.entity}, cache:"no-store", redirect:"error",signal:AbortSignal.timeout(5000),
+    });
+    if (!options.ok || !(await options.json() as {id:string}[]).some(item=>item.id===selection.matter)) {
+      return problem(403,"permission_denied");
+    }
+  }
   const response = NextResponse.json({ selected: true }, { headers: { "cache-control": "no-store" } });
-  response.cookies.set(SCOPE_COOKIE, [organization.id, selection.entity].filter(Boolean).join("."),
+  response.cookies.set(SCOPE_COOKIE,[selection.organization,selection.entity,selection.matter].filter(Boolean).join("."),
     { ...cookieOptions, maxAge: 1800 });
   return response;
 }
