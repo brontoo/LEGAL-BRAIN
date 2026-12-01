@@ -156,19 +156,23 @@ def start(body: Start):
     if body.document_type not in TYPES or not body.title.strip():
         raise HTTPException(422, "invalid_template")
     access = access_with_entity()
-    scope = access.scope
     with access.transaction() as conn:
-        style = _latest_style(conn, access)
-        doc = conn.execute("select legal_brain.create_document(%s,%s,%s,%s,'draft',true) as id",
-                           (scope.organization, scope.entity, scope.matter, body.title.strip())).fetchone()["id"]
-        conn.execute("insert into legal_brain.studio_documents values(%s,%s,%s,%s,%s,%s)", (
-            scope.organization, scope.entity, doc, body.document_type, body.language,
-            TYPES[body.document_type]["version"]))
-        draft = assemble(body.document_type, body.language, body.intake,
-                         style["settings"]["structure"] if style and style["enabled"] else None)
-        version = create_version(conn, access, doc, 1, draft, "Initial draft", "", [], [], [])
-        access.audit(conn, "studio.create", target=doc)
-        return {"document": document(conn, doc), "current": version}
+        return start_in_transaction(conn, access, body)
+
+
+def start_in_transaction(conn, access, body: Start):
+    scope = access.scope
+    style = _latest_style(conn, access)
+    doc = conn.execute("select legal_brain.create_document(%s,%s,%s,%s,'draft',true) as id",
+                       (scope.organization, scope.entity, scope.matter, body.title.strip())).fetchone()["id"]
+    conn.execute("insert into legal_brain.studio_documents values(%s,%s,%s,%s,%s,%s)", (
+        scope.organization, scope.entity, doc, body.document_type, body.language,
+        TYPES[body.document_type]["version"]))
+    draft = assemble(body.document_type, body.language, body.intake,
+                     style["settings"]["structure"] if style and style["enabled"] else None)
+    version = create_version(conn, access, doc, 1, draft, "Initial draft", "", [], [], [])
+    access.audit(conn, "studio.create", target=doc)
+    return {"document": document(conn, doc), "current": version}
 
 
 @router.get("/documents/{doc}")
@@ -179,6 +183,8 @@ def details(doc: UUID, version: UUID | None = None):
         row = presentation(revision(conn, access, doc, version))
         decision = conn.execute("""select id,status,reviewer,requester,decided_at from legal_brain.approvals
           where document_id=%s and version_id=%s order by created_at desc limit 20""", (doc, row["id"])).fetchall()
+        if not access.contract_export_permitted(conn,doc,row["id"]):
+            decision=[item for item in decision if item["status"]!="approved"]
         history = conn.execute("""select v.id,v.sequence,v.created_by,v.created_at,r.name,r.summary
           from legal_brain.studio_revisions r join legal_brain.document_versions v
           on (v.org_id,v.entity_id,v.document_id,v.id)=(r.org_id,r.entity_id,r.document_id,r.version_id)
@@ -462,7 +468,8 @@ def export(doc: UUID, body: Export):
             current = revision(conn, access, doc)
             accepted = conn.execute("""select id from legal_brain.approvals where document_id=%s and version_id=%s
                  and status='approved' and reviewer is not null limit 1""",(doc,body.version)).fetchone()
-            if current["id"] != body.version or not row["hard_ready"] or not accepted:
+            if (current["id"] != body.version or not row["hard_ready"] or not accepted
+                    or not access.contract_export_permitted(conn,doc,body.version)):
                 raise Conflict()
             access.include_studio(doc,body.version,final=True)
         access.audit(conn,"studio.export."+body.mode,target=body.version)

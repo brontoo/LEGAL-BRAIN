@@ -48,6 +48,8 @@ class Access:
     _downloads: set[tuple[UUID, UUID, UUID]] = field(default_factory=set, compare=False, repr=False)
     _knowledge_pages: set[tuple[UUID, UUID, int]] = field(default_factory=set, compare=False, repr=False)
     _studio_versions: set[tuple[UUID, UUID, bool]] = field(default_factory=set, compare=False, repr=False)
+    _contracts: set[tuple[UUID,UUID,str]] = field(default_factory=set, compare=False, repr=False)
+    _contract_versions: set[tuple[UUID,UUID,UUID]] = field(default_factory=set, compare=False, repr=False)
     _lock: Lock = field(default_factory=Lock, compare=False, repr=False)
 
     def include_sources(self, ids):
@@ -63,6 +65,14 @@ class Access:
     def include_knowledge_page(self, document, version, page):
         with self._lock:
             self._knowledge_pages.add((document, version, page))
+
+    def include_contract(self, entity, contract, permission):
+        with self._lock:
+            self._contracts.add((entity,contract,permission))
+
+    def include_contract_version(self, entity, contract, version):
+        with self._lock:
+            self._contract_versions.add((entity,contract,version))
 
     def include_studio(self, document, version, final=False):
         with self._lock:
@@ -85,14 +95,26 @@ class Access:
             (list(set(source_ids)),)).fetchone()["count"]
         return count == len(set(source_ids))
 
+    def contract_export_permitted(self, conn, document, version):
+        installed=conn.execute("select to_regprocedure('legal_brain.clm_clean_export(uuid,uuid,uuid,uuid)') is not null as ok").fetchone()["ok"]
+        if not installed:
+            return True
+        return conn.execute("select legal_brain.clm_clean_export(%s,%s,%s,%s) as ok",
+                            (self.scope.organization,self.scope.entity,document,version)).fetchone()["ok"]
+
     def valid(self):
         with self.store.transaction(self.digest, self.scope) as conn:
             return (self.store.authorize(conn, self.scope, self.permission) == self.subject
                     and self.check_sources(conn, self.sources())
+                    and all(conn.execute("select legal_brain.clm_access(%s,%s,%s,%s) as ok",
+                        (self.scope.organization,*item)).fetchone()["ok"] for item in self._contracts)
+                    and all(conn.execute("select legal_brain.clm_version_access(%s,%s,%s,%s) as ok",
+                        (self.scope.organization,*item)).fetchone()["ok"] for item in self._contract_versions)
                     and all(conn.execute("""select exists(select from legal_brain.knowledge_pages
                         where document_id=%s and version_id=%s and page=%s) as ok""",
                         item).fetchone()["ok"] for item in self._knowledge_pages)
-                    and all(conn.execute("""select exists(select from legal_brain.studio_revisions r
+                    and all((not final or self.contract_export_permitted(conn,doc,version))
+                        and conn.execute("""select exists(select from legal_brain.studio_revisions r
                         where r.document_id=%s and r.version_id=%s and (not %s or (
                           legal_brain.studio_current(r.org_id,r.entity_id,r.document_id,r.version_id,true)
                           and legal_brain.can_document(r.org_id,r.entity_id,r.document_id,'document.download')

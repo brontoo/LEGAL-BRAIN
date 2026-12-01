@@ -5,7 +5,7 @@ import characterRegistry from "@/lib/intelligent-office.json";
 import type { Activity, Block, Comparison, Locale, Research } from "./data";
 
 export type Translator = (en:string, ar:string)=>string;
-export const characters = Object.values(characterRegistry);
+export const characters = Object.values(characterRegistry).filter(character=>character.legacy_stages.length);
 
 function ActivityOutput({entry,t}: {entry:Activity;t:Translator}) {
   const output=entry.output as {rows?:Research[]; checks?:{code:string;severity:string}[]; status?:string};
@@ -33,7 +33,7 @@ export function Office({locale,active,onChoose,items,working,t}:{
       {characters.map(char=><button type="button" key={char.id} aria-pressed={active===char.id} onClick={()=>onChoose(char.id)}>
         {/* Local portraits need no optimizer or remote transformation. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={char.portrait} width={92} height={104} alt=""/>
+        <img src={char.portrait??undefined} width={92} height={104} alt=""/>
         <span lang="ar" dir="rtl">{char.name.ar}</span>
         <small>{working===char.id?t("Request active","الطلب قيد المعالجة"):items.some(i=>i.character===char.id&&i.status==="FINDINGS_AVAILABLE")?
           t("Findings available","نتائج متاحة"):t("No assignment","لا مهمة حالية")}</small>

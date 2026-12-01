@@ -2155,7 +2155,8 @@ class TestOfficeSceneContract(MainTestBase):
         super().setUp()
         self.source = self.SCENE.read_text(encoding="utf-8")
         registry = self.SCENE.parents[1] / "lib" / "intelligent-office.json"
-        self.registry = json.loads(registry.read_text(encoding="utf-8"))
+        self.registry = {key: entry for key, entry in json.loads(registry.read_text(encoding="utf-8")).items()
+                         if entry["legacy_stages"]}
 
     def backend_stages(self) -> set:
         """كل مفتاح مرحلة يبثّه الخادم فعلاً."""

@@ -17,6 +17,9 @@ const fixedRoutes = new Set([
   "GET enterprise/members", "POST enterprise/members", "GET enterprise/matters",
   "POST enterprise/matters", "GET enterprise/documents", "POST enterprise/documents",
   "GET enterprise/knowledge/search", "POST enterprise/knowledge/verify", "GET enterprise/knowledge/connectors",
+  "GET enterprise/clm/catalog", "GET enterprise/clm/identity", "GET enterprise/clm/dashboard",
+  "GET enterprise/clm/export", "GET enterprise/clm/contracts", "GET enterprise/clm/requests",
+  "POST enterprise/clm/requests", "GET enterprise/clm/counterparties", "POST enterprise/clm/counterparties",
   "GET enterprise/studio/catalog", "GET enterprise/studio/documents", "POST enterprise/studio/documents",
   "POST enterprise/studio/style/promote", "POST enterprise/studio/office", "GET enterprise/studio/style", "POST enterprise/studio/style",
   "GET enterprise/approvals", "GET enterprise/audit", "POST enterprise/selection",
@@ -24,6 +27,17 @@ const fixedRoutes = new Set([
 
 function allowed(method: string, path: string[]) {
   if (fixedRoutes.has(`${method} ${path.join("/")}`)) return true;
+  if (path[0] === "enterprise" && path[1] === "clm" && uuid.test(path[3] ?? "")) {
+    if (path[2] === "requests" || path[2] === "counterparties") {
+      return path.length === 5 && method === "POST" && path[4] === (path[2] === "requests" ? "action" : "reconcile");
+    }
+    if (path[2] !== "contracts") return false;
+    if (path.length === 4) return method === "GET";
+    if (path.length === 6) return method === "POST" && path[4] === "execution" && path[5] === "confirm";
+    return path.length === 5 && (method === "GET" && path[4] === "compare" ||
+      method === "POST" && ["terms","state","draft","versions","participants","approval","execution",
+        "analysis","entries","entry-decision"].includes(path[4]));
+  }
   if (path[0] === "enterprise" && path[1] === "studio" && uuid.test(path[3] ?? "")) {
     if (path[2] === "candidates") return path.length === 4 && method === "GET";
     if (path[2] === "documents") {

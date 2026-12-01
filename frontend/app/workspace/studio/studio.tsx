@@ -112,7 +112,13 @@ export function Studio({onGuided}: {onGuided:()=>void}) {
     const signal=new AbortController();
     Promise.all([api<Catalog>(studio+"/catalog",undefined,signal.signal),api<DraftRecord[]>(studio+"/documents",undefined,signal.signal),
       api<User>("/api/enterprise/session",undefined,signal.signal)])
-      .then(([kit,list,me])=>{setCatalog(kit);setDocuments(list);setUser(me);})
+      .then(async ([kit,list,me])=>{
+        setCatalog(kit);setDocuments(list);setUser(me);
+        const target=new URLSearchParams(window.location.search).get("contractDraft");
+        if(!target||!list.some(item=>item.id===target))return;
+        const value=await api<Details>(studio+"/documents/"+target,undefined,signal.signal);
+        setDetails(value);setDraft(value.current.payload);setSelected(value.current.payload.blocks[0]?.id??"");
+      })
       .catch((reason:Error)=>{if(!signal.signal.aborted)setInitialFailure(reason.message);});
     api<Matter[]>("/api/enterprise/matters",undefined,signal.signal).then(setMatters).catch(()=>{});
     return ()=>{signal.abort();generation.current?.abort();};
@@ -371,7 +377,7 @@ export function Studio({onGuided}: {onGuided:()=>void}) {
           if(!frame.startsWith("data: ")||slot!==epoch.current)continue;
           const event=JSON.parse(frame.slice(6)) as {type:string;stage?:string;report?:unknown;document?:string;session_id?:string};
           if(event.type==="stage"){
-            const role=characters.find(char=>char.legacy_stages.includes(event.stage??""));
+            const role=characters.find(char=>(char.legacy_stages as string[]).includes(event.stage??""));
             setWorking(role?.id??(event.stage==="review"?"inspector":event.stage==="redraft"?"drafter":""));
           }
           if(reports[event.type]&&event.report!==undefined){

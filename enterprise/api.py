@@ -351,10 +351,13 @@ def install(app):
 
     from knowledge.api import router as knowledge_router
     from studio.api import router as studio_router
+    from clm.api import router as clm_router
+    import clm.workflows  # Registers workflow endpoints on the CLM router.
 
     app.include_router(router)
     app.include_router(knowledge_router)
     app.include_router(studio_router)
+    app.include_router(clm_router)
     app.add_middleware(EnterpriseGuard)
 
     @app.exception_handler(RequestValidationError)

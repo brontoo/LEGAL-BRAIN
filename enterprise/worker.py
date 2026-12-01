@@ -9,7 +9,9 @@ def run_one(store):
     with store.transaction() as conn:
         job = conn.execute("select * from legal_brain.claim_job()").fetchone()
     if job is None:
-        return "idle"
+        with store.transaction() as conn:
+            enabled = conn.execute("select to_regprocedure('legal_brain.clm_deliver_reminder()') is not null as ok").fetchone()["ok"]
+            return conn.execute("select legal_brain.clm_deliver_reminder() as outcome").fetchone()["outcome"] if enabled else "idle"
     with store.transaction() as conn:
         return conn.execute("select legal_brain.complete_job(%s,%s) as outcome",
                             (job["job_id"], job["lease_id"])).fetchone()["outcome"]

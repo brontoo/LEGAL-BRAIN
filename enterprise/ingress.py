@@ -30,6 +30,30 @@ IDENTITY_ROUTES = {
 }
 ID = r"[0-9a-fA-F-]{36}"
 PLATFORM_ROUTES = (
+    ("GET", "/enterprise/clm/catalog", "clm.read"),
+    ("GET", "/enterprise/clm/identity", "clm.read"),
+    ("GET", "/enterprise/clm/requests", "clm.request"),
+    ("POST", "/enterprise/clm/requests", "clm.request"),
+    ("POST", f"/enterprise/clm/requests/{ID}/action", "clm.request"),
+    ("GET", "/enterprise/clm/counterparties", "clm.manage"),
+    ("POST", "/enterprise/clm/counterparties", "clm.manage"),
+    ("POST", f"/enterprise/clm/counterparties/{ID}/reconcile", "clm.manage"),
+    ("GET", "/enterprise/clm/dashboard", "clm.read"),
+    ("GET", "/enterprise/clm/export", "document.download"),
+    ("GET", "/enterprise/clm/contracts", "clm.read"),
+    ("GET", f"/enterprise/clm/contracts/{ID}", "clm.read"),
+    ("GET", f"/enterprise/clm/contracts/{ID}/compare", "clm.read"),
+    ("POST", f"/enterprise/clm/contracts/{ID}/terms", "clm.manage"),
+    ("POST", f"/enterprise/clm/contracts/{ID}/state", "clm.manage"),
+    ("POST", f"/enterprise/clm/contracts/{ID}/draft", "clm.manage"),
+    ("POST", f"/enterprise/clm/contracts/{ID}/versions", "clm.manage"),
+    ("POST", f"/enterprise/clm/contracts/{ID}/participants", "clm.manage"),
+    ("POST", f"/enterprise/clm/contracts/{ID}/approval", "clm.read"),
+    ("POST", f"/enterprise/clm/contracts/{ID}/execution", "clm.execute"),
+    ("POST", f"/enterprise/clm/contracts/{ID}/execution/confirm", "clm.execute"),
+    ("POST", f"/enterprise/clm/contracts/{ID}/analysis", "clm.manage"),
+    ("POST", f"/enterprise/clm/contracts/{ID}/entries", "clm.manage"),
+    ("POST", f"/enterprise/clm/contracts/{ID}/entry-decision", "clm.manage"),
     ("GET", "/enterprise/studio/catalog", "document.read"),
     ("GET", f"/enterprise/studio/candidates/{ID}", "draft.generate"),
     ("GET", "/enterprise/studio/documents", "document.read"),
@@ -192,7 +216,7 @@ class EnterpriseGuard:
             return await fail(429, "legal_capacity")
         token = current_access.set(access)
         finished = False
-        sensitive = route[1].startswith(("/enterprise/knowledge/", "/enterprise/studio/")) or route[0] == "GET" and route[1].endswith("/content") or route[0] == "POST" and route[1] in ("/generate", "/chat", "/analyze/clauses")
+        sensitive = route[1].startswith(("/enterprise/knowledge/", "/enterprise/studio/", "/enterprise/clm/")) or route[0] == "GET" and route[1].endswith("/content") or route[0] == "POST" and route[1] in ("/generate", "/chat", "/analyze/clauses")
 
         async def protected_send(message):
             nonlocal finished

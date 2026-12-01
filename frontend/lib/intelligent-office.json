@@ -180,5 +180,40 @@
       "ar": "الختم داخلي والاعتماد والتوقيع للمراجع البشري المخوّل.",
       "en": "The seal marks internal quality control. Approval and signature belong to authorized humans."
     }
+  },
+  "contract_counsel": {
+    "id": "contract_counsel",
+    "name": {
+      "ar": "المستشار بند",
+      "en": "Chief Contracts & Obligations Specialist"
+    },
+    "role": {
+      "ar": "مراجعة العقود والالتزامات",
+      "en": "Contract review and obligations"
+    },
+    "personality": {
+      "ar": "دقيق في الصياغة وعملي في التفاوض ويهتم بحقوق الشركة بعد التوقيع.",
+      "en": "Meticulous about wording, practical in negotiation, and attentive to obligations after signing."
+    },
+    "portrait": null,
+    "legacy_stages": [],
+    "operations": [
+      "contract_extract",
+      "contract_legal_review",
+      "contract_comparison"
+    ],
+    "output_types": [
+      "clause_review",
+      "version_comparison",
+      "candidate_metadata"
+    ],
+    "review_responsibilities": {
+      "ar": "معاينة الشروط والالتزامات والنسخ",
+      "en": "Inspect terms, obligations and versions"
+    },
+    "limitations": {
+      "ar": "المخرجات مرشحة. الاعتماد والتوقيع من اختصاص المستخدمين المخوّلين.",
+      "en": "Findings are candidates. Approval and signing require authorized people."
+    }
   }
 }

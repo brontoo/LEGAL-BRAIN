@@ -48,7 +48,7 @@ const ITEMS: {
 ];
 
 const ROUTE_PERMISSION: Record<string, string> = {
-  "/workspace": "draft.generate", "/chat": "conversation.write", "/library": "archive.search",
+  "/contracts": "clm.read", "/workspace": "draft.generate", "/chat": "conversation.write", "/library": "archive.search",
 };
 
 export function SiteNav({ permissions, signedIn }: { permissions: string[]; signedIn: boolean }) {
@@ -63,6 +63,9 @@ export function SiteNav({ permissions, signedIn }: { permissions: string[]; sign
       <ul>
         {!DEMO_MODE && signedIn && <li className="border-b border-slate-800 px-5 py-3">
           <Link href="/foundation" className="text-sm text-slate-200">إعدادات مساحة العمل</Link>
+        </li>}
+        {!DEMO_MODE && signedIn && permissions.includes("clm.read") && <li className="border-b border-slate-800 px-5 py-3">
+          <Link href="/contracts" aria-current={pathname === "/contracts" ? "page" : undefined} className="text-sm text-slate-200">إدارة العقود</Link>
         </li>}
         {ITEMS.filter((item) => DEMO_MODE || signedIn && (!ROUTE_PERMISSION[item.href]
           || (permissions.includes(ROUTE_PERMISSION[item.href]) || item.href === "/library" && permissions.includes("knowledge.admin")))).map((item) => {
