@@ -65,7 +65,7 @@ export function SiteNav({ permissions, signedIn }: { permissions: string[]; sign
           <Link href="/foundation" className="text-sm text-slate-200">إعدادات مساحة العمل</Link>
         </li>}
         {ITEMS.filter((item) => DEMO_MODE || signedIn && (!ROUTE_PERMISSION[item.href]
-          || permissions.includes(ROUTE_PERMISSION[item.href]))).map((item) => {
+          || (permissions.includes(ROUTE_PERMISSION[item.href]) || item.href === "/library" && permissions.includes("knowledge.admin")))).map((item) => {
           const active = pathname === item.href;
 
           return (

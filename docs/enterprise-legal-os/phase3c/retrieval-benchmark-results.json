@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "fixture_only": true,
+  "query_count": 6,
+  "comparison": "same row-secured corpus and original texts; Phase 3B lexical branch shape vs Phase 3C HTTP",
+  "timings_comparable": false,
+  "semantic_model": "NOT_RUN",
+  "unauthorized_hits": 0,
+  "current_fixture_bytes": 607,
+  "reconcile_elapsed_ms": 45.35,
+  "aggregate": {
+    "phase3b_lexical": {
+      "recall_at_5": 0.6,
+      "precision_at_5": 0.16,
+      "reciprocal_rank": 0.6,
+      "ndcg_at_5": 0.6
+    },
+    "phase3c_lexical_exact": {
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.24,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_5": 1.0
+    }
+  },
+  "cases": [
+    {
+      "split": "development",
+      "query": "المادة ١٢",
+      "phase3b_lexical": {
+        "elapsed_ms": 98.31,
+        "recall_at_5": 1.0,
+        "precision_at_5": 0.4,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      "phase3c_lexical_exact": {
+        "elapsed_ms": 182.08,
+        "recall_at_5": 1.0,
+        "precision_at_5": 0.4,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_5": 1.0
+      }
+    },
+    {
+      "split": "development",
+      "query": "fictional payment register",
+      "phase3b_lexical": {
+        "elapsed_ms": 84.47,
+        "recall_at_5": 1.0,
+        "precision_at_5": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      "phase3c_lexical_exact": {
+        "elapsed_ms": 251.0,
+        "recall_at_5": 1.0,
+        "precision_at_5": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_5": 1.0
+      }
+    },
+    {
+      "split": "held_out",
+      "query": "تسجل الاجور",
+      "phase3b_lexical": {
+        "elapsed_ms": 90.7,
+        "recall_at_5": 0.0,
+        "precision_at_5": 0.0,
+        "reciprocal_rank": 0.0,
+        "ndcg_at_5": 0.0
+      },
+      "phase3c_lexical_exact": {
+        "elapsed_ms": 146.75,
+        "recall_at_5": 1.0,
+        "precision_at_5": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_5": 1.0
+      }
+    },
+    {
+      "split": "held_out",
+      "query": "الطعن ٩٩/٢٠٩٩",
+      "phase3b_lexical": {
+        "elapsed_ms": 81.25,
+        "recall_at_5": 0.0,
+        "precision_at_5": 0.0,
+        "reciprocal_rank": 0.0,
+        "ndcg_at_5": 0.0
+      },
+      "phase3c_lexical_exact": {
+        "elapsed_ms": 157.22,
+        "recall_at_5": 1.0,
+        "precision_at_5": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_5": 1.0
+      }
+    },
+    {
+      "split": "held_out",
+      "query": "العمولة",
+      "phase3b_lexical": {
+        "elapsed_ms": 79.56,
+        "recall_at_5": 1.0,
+        "precision_at_5": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_5": 1.0
+      },
+      "phase3c_lexical_exact": {
+        "elapsed_ms": 138.34,
+        "recall_at_5": 1.0,
+        "precision_at_5": 0.2,
+        "reciprocal_rank": 1.0,
+        "ndcg_at_5": 1.0
+      }
+    },
+    {
+      "split": "held_out",
+      "query": "unrepresented maritime provision",
+      "phase3b_lexical": {
+        "elapsed_ms": 82.98,
+        "abstained": true
+      },
+      "phase3c_lexical_exact": {
+        "elapsed_ms": 130.44,
+        "abstained": true
+      }
+    }
+  ]
+}

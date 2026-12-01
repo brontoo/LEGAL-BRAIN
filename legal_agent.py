@@ -21,6 +21,7 @@ from citations import (
     Evidence,
     RefAllocator,
     format_evidence_block,
+    managed_anchor,
 )
 # قواعد احتساب المستحقات العمالية تُستورد **دالّةً** لا نصّاً محفوظاً، فتُبنى من
 # جدول `labour_rules.RULES` عند الإقلاع، فلا يفترق الموجّه عن الجدول: من عدّل
@@ -262,8 +263,11 @@ def _build_evidence(
     evidence: list[Evidence] = []
     for row in rows:
         text = str(row.get("chunk_content") or "")
+        anchor = managed_anchor(row.get("metadata"))
         if len(text) > MAX_CHARS_PER_CHUNK:
-            text = text[:MAX_CHARS_PER_CHUNK] + "\n... (تم الاقتطاع)"
+            text = text[:MAX_CHARS_PER_CHUNK]
+            if anchor is None:
+                text += "\n... (تم الاقتطاع)"
         evidence.append(
             Evidence(
                 ref=allocator.next_ref(tool_key),
@@ -272,6 +276,7 @@ def _build_evidence(
                 text=text,
                 similarity=row.get("similarity"),
                 tool=tool_key,
+                anchor=anchor,
             )
         )
     return evidence

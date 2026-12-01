@@ -217,6 +217,32 @@ def quote_in_text(
 
 
 @dataclass(frozen=True)
+class PassageAnchor:
+    version_id: str
+    page: int
+    start: int
+    end: int
+    sha256: str
+
+
+def managed_anchor(metadata) -> Optional[PassageAnchor]:
+    from uuid import UUID
+
+    if not isinstance(metadata, dict) or not isinstance(metadata.get("phase3c"), dict):
+        return None
+    value = metadata["phase3c"]
+    try:
+        version_id, page, start, end, digest = (value[key] for key in ("version_id", "page", "start", "end", "sha256"))
+        if (type(page) is not int or type(start) is not int or type(end) is not int
+                or not 1 <= page <= 120 or not 0 <= start < end <= 250000
+                or not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest)):
+            return None
+        return PassageAnchor(str(UUID(version_id)), page, start, end, digest)
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return None
+
+
+@dataclass(frozen=True)
 class Evidence:
     """
     مقطع استرجعته إحدى الأدوات، كما **رآه النموذج**.
@@ -238,6 +264,7 @@ class Evidence:
     text: str
     similarity: Optional[float] = None
     tool: str = ""
+    anchor: Optional[PassageAnchor] = None
 
 
 @dataclass(frozen=True)
@@ -257,6 +284,7 @@ class VerifiedCitation:
     document_name: str
     quoted_span: str
     similarity: Optional[float] = None
+    anchor: Optional[PassageAnchor] = None
 
 
 @dataclass(frozen=True)
@@ -567,9 +595,9 @@ def verify_citations(
             )
             continue
 
-        if not quote_in_text(
-            citation.quoted_span, item.text, min_quote_chars=min_quote_chars
-        ):
+        matches = (citation.quoted_span in item.text if item.anchor
+                   else quote_in_text(citation.quoted_span, item.text, min_quote_chars=min_quote_chars))
+        if not matches:
             outcome.rejected.append(
                 RejectedCitation(
                     ref=citation.ref,
@@ -586,6 +614,7 @@ def verify_citations(
                 document_name=item.document_name,
                 quoted_span=citation.quoted_span,
                 similarity=item.similarity,
+                anchor=item.anchor,
             )
         )
 

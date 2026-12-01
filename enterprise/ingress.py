@@ -30,6 +30,12 @@ IDENTITY_ROUTES = {
 }
 ID = r"[0-9a-fA-F-]{36}"
 PLATFORM_ROUTES = (
+    ("GET", "/enterprise/knowledge/search", "archive.search"),
+    ("GET", f"/enterprise/knowledge/documents/{ID}", "document.read"),
+    ("GET", f"/enterprise/knowledge/documents/{ID}/page/[0-9]{{1,4}}", "document.read"),
+    ("POST", f"/enterprise/knowledge/documents/{ID}/review", "knowledge.review"),
+    ("POST", "/enterprise/knowledge/verify", "archive.search"),
+    ("GET", "/enterprise/knowledge/connectors", "knowledge.admin"),
     ("GET", "/enterprise/members", "membership.manage"),
     ("POST", "/enterprise/members", "membership.manage"),
     ("GET", "/enterprise/matters", "matter.read"),
@@ -170,7 +176,7 @@ class EnterpriseGuard:
             return await fail(429, "legal_capacity")
         token = current_access.set(access)
         finished = False
-        sensitive = route[0] == "GET" and route[1].endswith("/content") or route[0] == "POST" and route[1] in ("/generate", "/chat", "/analyze/clauses")
+        sensitive = route[1].startswith("/enterprise/knowledge/") or route[0] == "GET" and route[1].endswith("/content") or route[0] == "POST" and route[1] in ("/generate", "/chat", "/analyze/clauses")
 
         async def protected_send(message):
             nonlocal finished

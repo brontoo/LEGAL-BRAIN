@@ -1,0 +1,42 @@
+# LEGAL BRAIN Phase 3C
+
+Implementation, verification and release gates.
+
+- [Executive summary](00-executive-summary.md)
+- [Repository baseline and reuse audit](01-repository-baseline.md)
+- [Knowledge source architecture](02-knowledge-source-architecture.md)
+- [Google Drive connector](03-google-drive-connector.md)
+- [Durable incremental synchronization](04-incremental-synchronization.md)
+- [Permission reconciliation](05-permission-reconciliation.md)
+- [Deny-first revocation and quarantine](06-revocation-quarantine-model.md)
+- [Private binary storage](07-private-binary-storage.md)
+- [Document processing and provenance](08-document-processing-architecture.md)
+- [Arabic OCR evaluation](09-arabic-ocr-evaluation.md)
+- [Legal classification taxonomy](10-legal-classification-taxonomy.md)
+- [Legislative authority and relationships](11-legislative-authority-model.md)
+- [Judicial metadata](12-judicial-metadata-model.md)
+- [Temporal applicability](13-temporal-applicability-model.md)
+- [Structure-aware chunking and indexing](14-legal-chunking-indexing.md)
+- [Hybrid retrieval enhancements](15-hybrid-retrieval-enhancements.md)
+- [Evidence and citation verification](16-evidence-citation-verification.md)
+- [Knowledge Hub interface](17-knowledge-hub-interface.md)
+- [Existing engine integration](18-existing-engine-integration.md)
+- [Database migration and recovery](19-database-migration-report.md)
+- [Security test results](20-security-test-results.md)
+- [Regression test results](21-regression-test-results.md)
+- [Comparative retrieval benchmark](22-retrieval-benchmark-report.md)
+- [Future live Google Drive pilot prerequisites](23-live-drive-pilot-prerequisites.md)
+- [Updated risk register](24-updated-risk-register.md)
+- [Phase 3D readiness](25-phase3d-readiness.md)
+- [Phase 3C completion report](26-phase3c-completion-report.md)
+
+## Machine-readable reports
+
+- [source-schema-inventory.json](source-schema-inventory.json)
+- [connector-capability-matrix.json](connector-capability-matrix.json)
+- [permission-reconciliation-matrix.json](permission-reconciliation-matrix.json)
+- [parser-evaluation-results.json](parser-evaluation-results.json)
+- [retrieval-benchmark-results.json](retrieval-benchmark-results.json)
+- [citation-verification-results.json](citation-verification-results.json)
+- [security-test-results.json](security-test-results.json)
+- [implementation-status.json](implementation-status.json)

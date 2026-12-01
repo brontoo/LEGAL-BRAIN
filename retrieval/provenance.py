@@ -3,6 +3,7 @@ from datetime import date
 import math
 import re
 from urllib.parse import urlparse
+from citations import managed_anchor
 from skills.schemas import JurisdictionContext, SkillError
 from .schemas import Candidate, Provenance, SourceClass, RetrievalError
 
@@ -61,4 +62,4 @@ def parse(row: dict, family: str) -> Candidate:
     similarity=row.get('similarity')
     if similarity is not None and (type(similarity) not in (float,int) or not math.isfinite(similarity) or not -1<=similarity<=1):
         raise RetrievalError('Invalid semantic similarity')
-    return Candidate(family,identity,title,text,provenance,similarity)
+    return Candidate(family,identity,title,text,provenance,similarity,anchor=managed_anchor(raw))

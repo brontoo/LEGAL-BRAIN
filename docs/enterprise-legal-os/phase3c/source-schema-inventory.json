@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "migration": "migrations/phase3c_knowledge.sql",
+  "sha256": "e52e9b08d869147b9e2d388e9dd36ac0c125b4c2b40167cc31344e4b0c0ac5f2",
+  "managed_rls_tables": [
+    "knowledge_connectors",
+    "knowledge_roots",
+    "knowledge_principals",
+    "knowledge_sources",
+    "knowledge_source_acl",
+    "knowledge_versions",
+    "knowledge_work",
+    "knowledge_pages",
+    "knowledge_metadata_reviews",
+    "knowledge_relationships"
+  ],
+  "reused": [
+    "legal_brain.documents",
+    "legal_brain.document_versions",
+    "legal_brain.knowledge_chunks",
+    "legal_brain.memberships",
+    "legal_brain.audit_events",
+    "legal_brain.jobs"
+  ],
+  "source_scope": [
+    "organization",
+    "entity",
+    "connector",
+    "approved root",
+    "provider file ID",
+    "document version"
+  ],
+  "current_version_gate": "legal_brain.current_knowledge_version",
+  "embedding_default": "e5-large-v1",
+  "new_fixture_embeddings": "NOT_RUN",
+  "quarantine": "migrations/phase3c_knowledge_quarantine.sql"
+}

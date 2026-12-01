@@ -1,0 +1,3 @@
+# Comparative retrieval benchmark
+
+Six labeled queries used a fictional row-secured corpus, with four held out and no threshold tuning. Over five positive queries, the Phase 3B-shaped raw lexical comparison measured Recall@5, MRR and nDCG@5 of 0.60, and the Phase 3C lexical/exact endpoint measured 1.00. Precision@5 was 0.16 and 0.24. Both abstained on the unrepresented query, and no forbidden result surfaced. Different execution layers make the timing measurements descriptive only. Vector and business-scale performance were not measured. [Reproduction](../../../scripts/benchmark_knowledge_hub.py) · [Measurements](retrieval-benchmark-results.json)

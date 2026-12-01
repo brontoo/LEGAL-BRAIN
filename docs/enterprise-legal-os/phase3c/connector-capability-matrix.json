@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "fixture_drive": "PASSED_EXECUTED_SCOPE",
+  "official_api_adapter": "PASSED_EXECUTED_SCOPE",
+  "verified_adapter_calls": [
+    "Shared Drive parameters",
+    "paged recursive listing request",
+    "change feed shape",
+    "permissions listing request",
+    "timeout and 429 bounded retry"
+  ],
+  "fixture_state_features": [
+    "multiple roots",
+    "nested discovery",
+    "durable incremental changes",
+    "rename",
+    "replacement",
+    "deletion",
+    "scope exit",
+    "expired cursor",
+    "partial download",
+    "duplicate replay",
+    "permission change",
+    "staleness",
+    "disconnect"
+  ],
+  "live_google_drive": "BLOCKED",
+  "local_upload": "provider type reserved; Phase 3B upload remains supported",
+  "legacy_archive": "provider type reserved; no adoption executed",
+  "credential_loading": "disabled"
+}

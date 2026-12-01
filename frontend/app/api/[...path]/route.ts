@@ -16,11 +16,17 @@ const fixedRoutes = new Set([
   "GET enterprise/session", "POST enterprise/login", "POST enterprise/logout",
   "GET enterprise/members", "POST enterprise/members", "GET enterprise/matters",
   "POST enterprise/matters", "GET enterprise/documents", "POST enterprise/documents",
+  "GET enterprise/knowledge/search", "POST enterprise/knowledge/verify", "GET enterprise/knowledge/connectors",
   "GET enterprise/approvals", "GET enterprise/audit", "POST enterprise/selection",
 ]);
 
 function allowed(method: string, path: string[]) {
   if (fixedRoutes.has(`${method} ${path.join("/")}`)) return true;
+  if (path[0] === "enterprise" && path[1] === "knowledge" && path[2] === "documents" && uuid.test(path[3] ?? "")) {
+    return (path.length === 4 && method === "GET")
+      || (path.length === 5 && path[4] === "review" && method === "POST")
+      || (path.length === 6 && path[4] === "page" && /^[0-9]{1,4}$/.test(path[5]) && method === "GET");
+  }
   if (path[0] !== "enterprise" || !uuid.test(path[2] ?? "")) return false;
   if (path[1] === "approvals") return path.length === 3 && method === "POST";
   if (path[1] === "conversations") return path.length === 3 && method === "DELETE";

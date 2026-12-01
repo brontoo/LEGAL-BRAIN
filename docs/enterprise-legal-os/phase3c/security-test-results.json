@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "offline_python": {
+    "ran": 1584,
+    "failed": 0,
+    "skipped": 0
+  },
+  "installed_runtime": {
+    "ran": 1584,
+    "failing_subcases": 2,
+    "skipped": 0,
+    "remaining_failures": [
+      "office_test",
+      "smart_office"
+    ]
+  },
+  "phase3b_integrations": {
+    "ran": 12,
+    "failed": 0,
+    "skipped": 0,
+    "feature_flags": 32
+  },
+  "phase3c_integrations": {
+    "ran": 7,
+    "failed": 0,
+    "skipped": 0,
+    "test_database": "PostgreSQL 16.2 with pgvector 0.6.2",
+    "cases": [
+      "fixture discovery",
+      "exact Arabic article and case",
+      "cross org denial",
+      "version and quote mismatch",
+      "immutable provenance",
+      "duplicate replay and rename",
+      "retained chat/draft revocation",
+      "queued job revocation",
+      "scope exit",
+      "expired ACL/cursor",
+      "partial download",
+      "embeddings isolation",
+      "disconnect",
+      "revocation after worker lease and before result publication"
+    ]
+  },
+  "parser_and_literal_citation": {
+    "ran": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "frontend_input": {
+    "ran": 45,
+    "failed": 0
+  },
+  "external_services": "BLOCKED",
+  "standalone_live_authority": "NOT_RUN",
+  "full_resource_stress": "NOT_RUN",
+  "fixture_worker_cli": {
+    "status": "PASSED",
+    "items_processed": 4
+  },
+  "disposable_quarantine": {
+    "status": "PASSED",
+    "connectors_disconnected": 1,
+    "sources_quarantined": 10,
+    "sync_schema_access": false,
+    "unchanged_counts": {
+      "documents": 12,
+      "chunks": 23,
+      "sources": 10,
+      "pages": 11,
+      "versions": 11
+    }
+  },
+  "knowledge_browser": {
+    "status": "PASSED",
+    "environment": "local ordinary production build with synthetic PostgreSQL backend",
+    "checks": [
+      "unauthenticated denial",
+      "Arabic RTL and English LTR",
+      "Arabic article search",
+      "hidden-source exclusion",
+      "page provenance",
+      "exact quotation verification",
+      "authorized download"
+    ]
+  },
+  "ordinary_browser": {
+    "status": "PASSED",
+    "checks": [
+      "navigation",
+      "Arabic RTL",
+      "local fonts",
+      "stored view hydration",
+      "archive panels",
+      "mobile library controls",
+      "desktop SSE",
+      "draft revision session"
+    ]
+  },
+  "demo_browser": {
+    "status": "PASSED",
+    "route_viewport_combinations": 10,
+    "refreshed_combinations": 10,
+    "workflow_interactions": 6,
+    "denied_operations": 30,
+    "fixed_sample_operations": 2,
+    "upstream_canary_requests": 0,
+    "knowledge_search_http_status": 403
+  },
+  "coverage_boundaries": {
+    "live_provider": "BLOCKED",
+    "independent_legal_review": "NOT_RUN",
+    "dedicated_adversarial_reranker_or_model_input_test": "NOT_RUN",
+    "business_scale_load_and_recovery": "NOT_RUN",
+    "jpeg_and_tiff_acceptance": "NOT_RUN",
+    "ocr_accuracy": "PARTIAL"
+  }
+}

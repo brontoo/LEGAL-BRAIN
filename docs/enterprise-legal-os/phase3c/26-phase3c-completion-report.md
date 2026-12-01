@@ -1,0 +1,9 @@
+# Phase 3C completion report
+
+Phase 3C provides the synthetic connector, durable cursor and pending work, deny-first policy, binary and page provenance, legal metadata candidates, scoped research filters and version-bound citation checks in the existing library. It preserves the existing legal engines and Phase 3B platform. [Git lineage](01-repository-baseline.md) · [Machine status](implementation-status.json)
+
+The disposable PostgreSQL runs passed seven connector and integration methods, six parser and literal citation methods, and 12 Phase 3B regression methods with 32 feature-flag combinations. Both authenticated browser workflows and the local isolated demo passed. Quarantine preserved every checked row count. The system-Python regression passed 1,584 methods. The installed-dependency run reproduced two pre-existing optional import failures. [Migration recovery](19-database-migration-report.md) · [Security evidence](20-security-test-results.md) · [Regressions](21-regression-test-results.md)
+
+The six-query synthetic retrieval benchmark passed its scope, with an improvement in exact and lexical ranking, zero forbidden results and abstention on the unsupported query. Arabic OCR needs review. Its three synthetic samples measured word error rates of 28.6%, 42.9% and 50.0%. Independent UAE legal interpretation, model-backed retrieval evaluation, production controls and live-provider propagation remain outstanding. [OCR measurements](09-arabic-ocr-evaluation.md) · [Retrieval measurements](22-retrieval-benchmark-report.md) · [Risk register](24-updated-risk-register.md)
+
+Owner approval is required for the scope of a synthetic Phase 3D implementation, for any future limited Drive pilot and for production release after independent review. [Pilot prerequisites](23-live-drive-pilot-prerequisites.md) · [Phase 3D gates](25-phase3d-readiness.md)

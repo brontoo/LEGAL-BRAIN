@@ -12,7 +12,7 @@ MATCH = {
 }
 CHUNKS = """
     with scoped as materialized (
-      select c.id,c.document_id,c.family,c.chunk_content,c.chunk_index,c.metadata,c.embedding,d.title as document_name,
+      select c.id,c.org_id,c.entity_id,c.document_id,c.version_id,c.search_text,c.embedding_profile,c.family,c.chunk_content,c.chunk_index,c.metadata,c.embedding,d.title as document_name,
              coalesce(c.metadata->>'document_type','') as document_type, v.filename as source_file, v.created_at
       from legal_brain.knowledge_chunks c
       join legal_brain.documents d on (d.org_id,d.entity_id,d.id)=(c.org_id,c.entity_id,c.document_id)
@@ -44,7 +44,7 @@ class ScopedData:
                 query = CHUNKS + """
                     select id,family,document_name,chunk_content,metadata, similarity
                     from (select *, (1-(embedding <=> %s::vector)) as similarity
-                          from scoped where family=%s and embedding is not null) matches
+                          from scoped where family=%s and embedding is not null and embedding_profile='e5-large-v1') matches
                     where similarity >= %s order by similarity desc,id limit %s
                 """
                 params = (embedding, family, data.get("match_threshold", data.get("p_threshold")),
@@ -55,10 +55,11 @@ class ScopedData:
                 query = CHUNKS + """
                     select id,family,document_name,chunk_content,metadata
                     from scoped where family=%s and (
-                     to_tsvector('simple',document_name||' '||chunk_content) @@ plainto_tsquery('simple',%s)
+                     to_tsvector('simple',coalesce(search_text,document_name||' '||chunk_content)) @@ plainto_tsquery('simple',%s)
                      or exists (select 1 from jsonb_array_elements(%s::jsonb) as r
                        where (case r->>'kind' when 'article' then metadata#>>'{retrieval_v1,article_reference}'
                         when 'clause' then metadata#>>'{retrieval_v1,clause_reference}'
+                        when 'case' then metadata#>>'{phase3c,case_number}'
                         else metadata#>>'{retrieval_v1,instrument_id}' end)=r->>'value'))
                     order by id limit %s
                 """

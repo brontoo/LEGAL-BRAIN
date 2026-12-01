@@ -1,0 +1,3 @@
+# Evidence and citation verification
+
+Managed verification binds chunk ID, current version, page coordinates in text, and source digest. It compares the page slice with the indexed passage and checks a submitted quote and reference against that original excerpt. Existing legal generation can carry a source anchor through its citation report. A genuine quotation leaves semantic support, authority, jurisdiction and temporal applicability unresolved. The interface communicates abstention when search is empty. Independent contradiction classification and lawyer approval were not performed. [Citation results](citation-verification-results.json)

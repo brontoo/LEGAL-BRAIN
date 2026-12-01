@@ -23,6 +23,9 @@ def main():
     def api(route):
         assert 'authorization' not in route.request.headers, 'Backend token reached browser requests'
         path=urlparse(route.request.url).path
+        if path.startswith('/api/enterprise/'):
+            route.continue_()
+            return
         query=parse_qs(urlparse(route.request.url).query)
         if path.endswith('/archive/overview'):
             payload={'families':[{'key':'contracts','label':'العقود','documents':2,'chunks':2,'latest_added':'2026-01-01'}]}
@@ -68,10 +71,14 @@ def main():
             expect(page.locator('html')).to_have_attribute('lang','ar')
             expect(page.locator('html')).to_have_attribute('dir','rtl')
             assert 'dark' in page.locator('html').get_attribute('class')
+        if args.enterprise_fixture:
+            page.get_by_role('button',name='الأرشيف السابق',exact=True).click()
         grid=page.get_by_role('button',name='عرض شبكة',exact=True)
         grid.click()
         expect(grid).to_have_attribute('aria-pressed','true')
         page.reload()
+        if args.enterprise_fixture:
+            page.get_by_role('button',name='الأرشيف السابق',exact=True).click()
         expect(page.get_by_role('button',name='عرض شبكة',exact=True)).to_have_attribute('aria-pressed','true')
         page.get_by_role('button',name=names[0],exact=False).first.click()
         panel=page.get_by_role('dialog')
@@ -85,6 +92,8 @@ def main():
         page.get_by_role('button',name='أغلق اللوحة').click()
         page.set_viewport_size({'width':390,'height':844})
         page.reload()
+        if args.enterprise_fixture:
+            page.get_by_role('button',name='الأرشيف السابق',exact=True).click()
         expect(page.get_by_role('button',name='عرض قائمة',exact=True)).to_be_visible()
         page.set_viewport_size({'width':1440,'height':1000})
         page.goto(args.base_url+'/workspace')

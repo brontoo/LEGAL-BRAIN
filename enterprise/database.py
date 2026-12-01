@@ -44,7 +44,7 @@ class Access:
     request_id: UUID
     permission: str | None
     _chunk_ids: set[int] = field(default_factory=set, compare=False, repr=False)
-    _downloads: set[tuple[UUID, UUID]] = field(default_factory=set, compare=False, repr=False)
+    _downloads: set[tuple[UUID, UUID, UUID]] = field(default_factory=set, compare=False, repr=False)
     _lock: Lock = field(default_factory=Lock, compare=False, repr=False)
 
     def include_sources(self, ids):
@@ -53,9 +53,9 @@ class Access:
             if len(self._chunk_ids) > 4000:
                 raise ResourceDenied()
 
-    def include_download(self, entity, document):
+    def include_download(self, entity, document, version):
         with self._lock:
-            self._downloads.add((entity, document))
+            self._downloads.add((entity, document, version))
 
     def sources(self):
         with self._lock:
@@ -78,9 +78,10 @@ class Access:
         with self.store.transaction(self.digest, self.scope) as conn:
             return (self.store.authorize(conn, self.scope, self.permission) == self.subject
                     and self.check_sources(conn, self.sources())
-                    and all(conn.execute("select legal_brain.can_document(%s,%s,%s,'document.download') as ok",
-                        (self.scope.organization, entity, doc)).fetchone()["ok"]
-                        for entity, doc in self._downloads))
+                    and all(conn.execute("""select legal_brain.can_document(%s,%s,%s,'document.download')
+                        and legal_brain.current_knowledge_version(%s,%s,%s,%s) as ok""",
+                        (self.scope.organization, entity, doc, self.scope.organization, entity, doc, version)).fetchone()["ok"]
+                        for entity, doc, version in self._downloads))
 
     @contextmanager
     def transaction(self):

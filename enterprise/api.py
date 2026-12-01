@@ -227,7 +227,7 @@ def download(document_id: UUID, version_id: UUID):
             (scope.organization, scope.entity, document_id, version_id)).fetchone())
         if hashlib.sha256(item["content"]).hexdigest() != item["digest"]:
             raise StoreUnavailable()
-        access.include_download(scope.entity, document_id)
+        access.include_download(scope.entity, document_id, version_id)
         access.audit(conn, "document.download", target=version_id)
         return Response(item["content"], media_type=item["mime_type"], headers={
             "Content-Disposition": f"attachment; filename*=UTF-8''{quote(item['filename'], safe='')}",
@@ -341,7 +341,10 @@ def install(app):
 
     from .ingress import EnterpriseGuard
 
+    from knowledge.api import router as knowledge_router
+
     app.include_router(router)
+    app.include_router(knowledge_router)
     app.add_middleware(EnterpriseGuard)
 
     @app.exception_handler(RequestValidationError)

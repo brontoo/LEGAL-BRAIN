@@ -1,0 +1,3 @@
+# Knowledge Hub interface
+
+The existing /library route includes a light main research view and the existing archive view. Arabic RTL and English LTR controls expose search, category and provenance filters, session-only saved queries, source text preview, version history, authorized original downloads, quote checks and metadata review. Authorized administrators can read fixture connector aggregate status. Persistent saved searches, rendered PDF annotations and live connector management remain later work. [Research UI](../../../frontend/app/library/knowledge-hub.tsx) · [Browser script](../../../scripts/smoke_knowledge_hub_browser.py)

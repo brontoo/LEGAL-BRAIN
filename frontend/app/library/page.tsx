@@ -2,6 +2,8 @@
 
 import { previewFetch } from "@/lib/preview-fetch";
 import { DEMO_MODE } from "@/lib/preview";
+import { KnowledgeHub } from "./knowledge-hub";
+import { Button } from "@/components/ui/button";
 
 /**
  * الأرشيف والمكتبة — فهرسُ ملفٍّ، لا لوحةَ قياس.
@@ -676,6 +678,15 @@ function SkeletonTiles({ tiles }: { tiles: number }) {
 }
 
 export default function Library() {
+  const [legacy, setLegacy] = useState(DEMO_MODE);
+  if (!legacy) return <KnowledgeHub back={() => setLegacy(true)} />;
+  return <>
+    {!DEMO_MODE && <Button variant="outline" onClick={() => setLegacy(false)}>مركز المعرفة القانونية</Button>}
+    <ExistingLibrary />
+  </>;
+}
+
+function ExistingLibrary() {
   const [mode, setMode] = useState<Mode>("documents");
   /** ⚠️ «قائمة/شبكة» تفضيلُ عملٍ لا حالة جلسة: من رتّب مكتبه على الشبكة
    *  يريدها شبكةً في كل زيارة. ولهذا تُخزَّن، وتُقرأ بعد التركيب لا قبله. */

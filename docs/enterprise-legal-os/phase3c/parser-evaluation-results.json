@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "fixture_only": true,
+  "records": [
+    {
+      "case": "clean Arabic",
+      "split": "development",
+      "method": "ocr_pdf",
+      "page": 1,
+      "cer": 0.1053,
+      "wer": 0.2857,
+      "line_order_exact": false,
+      "elapsed_ms": 1378.12
+    },
+    {
+      "case": "degraded Arabic",
+      "split": "held_out",
+      "method": "ocr_pdf",
+      "page": 1,
+      "cer": 0.2632,
+      "wer": 0.4286,
+      "line_order_exact": false,
+      "elapsed_ms": 820.48
+    },
+    {
+      "case": "Arabic and English",
+      "split": "held_out",
+      "method": "ocr_pdf",
+      "page": 1,
+      "cer": 0.4783,
+      "wer": 0.5,
+      "line_order_exact": false,
+      "elapsed_ms": 950.62
+    }
+  ],
+  "tools": {
+    "tesseract": "5.5.0",
+    "arabic_asset_repo_commit": "ced78752cc61322fb554c280d13360b35b8684e4",
+    "arabic_asset_sha256": "2005976778bbc14fc56a4ea8d43c6080847aeee72fcc2201488f240daca15c5b",
+    "docling": "NOT_RUN_SOURCE_REVIEW_ONLY"
+  },
+  "methods": [
+    "embedded_pdf",
+    "ocr_pdf",
+    "ocr_image",
+    "logical_docx",
+    "logical_text"
+  ],
+  "fixture_test_methods": 6,
+  "layout_memory_stress": "NOT_RUN",
+  "unmeasured_raster_formats": [
+    "JPEG",
+    "TIFF"
+  ]
+}

@@ -5,6 +5,7 @@ from datetime import date
 from enum import Enum
 from typing import Callable
 from skills.schemas import JurisdictionContext
+from citations import PassageAnchor
 
 
 class RetrievalError(ValueError):
@@ -99,6 +100,7 @@ class Candidate:
     fusion_score: float = 0.0
     exact_basis: tuple[str, ...] = ()
     eligibility: Eligibility | None = None
+    anchor: PassageAnchor | None = None
 
     @property
     def identity(self) -> tuple[str, str]:

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "max_snapshot_age_seconds": 900,
+  "individual_expiry": "enforced",
+  "required": [
+    "active application session",
+    "capability",
+    "tenant/entity scope",
+    "fresh managed source",
+    "mapped individual provider ACL"
+  ],
+  "operations": [
+    "search and model retrieval",
+    "page preview",
+    "binary download",
+    "citation verification",
+    "retained conversation/draft",
+    "background job completion"
+  ],
+  "unsupported_principals": [
+    "unresolved group",
+    "domain",
+    "anyone",
+    "unmapped account"
+  ],
+  "unresolved_policy": "deny",
+  "revocation": "stage changes transactionally before processing",
+  "past_version_bytes": "deny"
+}

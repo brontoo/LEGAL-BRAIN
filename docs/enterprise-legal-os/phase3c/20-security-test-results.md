@@ -1,0 +1,3 @@
+# Security test results
+
+The synthetic PostgreSQL suite checks anonymous and cross-organization exposure, unresolved groups, moves, rename and modification, duplicate delivery, durable stage-before-process, cursor reset, partial binaries, expiry and incompatible embeddings. Revocation blocked access through an owned conversation, correction and download, prevented claiming a queued job, and cancelled the result of an already running job. The restricted reconciliation CLI processed four fixture items in one pass. Actual cloud ACL/cursor propagation, production malware scanning and independent adversarial testing require separate validation. [Integration tests](../../../scripts/test_knowledge_hub.py) · [Machine results](security-test-results.json)

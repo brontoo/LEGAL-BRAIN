@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "status": "PASSED_EXECUTED_SCOPE",
+  "verified_dimensions": [
+    "authorized current source/version",
+    "reference identifier",
+    "exact source quote",
+    "physical page or logical text range",
+    "original digest"
+  ],
+  "negative_cases": [
+    "fabricated exact quote",
+    "wrong reference",
+    "different version",
+    "persisted source revoked",
+    "altered Arabic character"
+  ],
+  "independent_semantics": "NOT_RUN",
+  "independent_legal_validation": "NOT_RUN"
+}

@@ -52,7 +52,7 @@ import secrets
 import threading
 from collections import OrderedDict
 from contextvars import copy_context
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from functools import partial
 from typing import Any, AsyncIterator, Mapping, Optional, Sequence
 
@@ -1108,6 +1108,7 @@ def _verify_round(final_text: str, evidence: list) -> tuple[str, dict]:
                 "chunk_id": item.chunk_id,
                 "quoted_span": item.quoted_span,
                 "similarity": item.similarity,
+                **({"source_anchor": asdict(item.anchor)} if item.anchor is not None else {}),
             }
             for item in outcome.verified
         ],
