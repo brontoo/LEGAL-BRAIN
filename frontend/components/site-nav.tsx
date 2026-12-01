@@ -26,6 +26,7 @@
  */
 
 import Link from "next/link";
+import { DEMO_MODE } from "@/lib/preview";
 import { usePathname } from "next/navigation";
 import { EngravedIcon, type EngravedIconName } from "@/components/engraved-icon";
 
@@ -46,7 +47,11 @@ const ITEMS: {
   { href: "/chat", index: "٠٤", label: "المحادثة القانونية", icon: "quill-ink" },
 ];
 
-export function SiteNav() {
+const ROUTE_PERMISSION: Record<string, string> = {
+  "/workspace": "draft.generate", "/chat": "conversation.write", "/library": "archive.search",
+};
+
+export function SiteNav({ permissions, signedIn }: { permissions: string[]; signedIn: boolean }) {
   const pathname = usePathname();
 
   return (
@@ -56,7 +61,11 @@ export function SiteNav() {
       </div>
 
       <ul>
-        {ITEMS.map((item) => {
+        {!DEMO_MODE && signedIn && <li className="border-b border-slate-800 px-5 py-3">
+          <Link href="/foundation" className="text-sm text-slate-200">إعدادات مساحة العمل</Link>
+        </li>}
+        {ITEMS.filter((item) => DEMO_MODE || signedIn && (!ROUTE_PERMISSION[item.href]
+          || permissions.includes(ROUTE_PERMISSION[item.href]))).map((item) => {
           const active = pathname === item.href;
 
           return (

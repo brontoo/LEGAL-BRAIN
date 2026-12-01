@@ -1,0 +1,200 @@
+"""ASGI enforcement for existing and new API routes, including streamed responses."""
+
+import asyncio
+import re
+import threading
+from functools import lru_cache
+from uuid import uuid4
+
+from .database import Conflict, ResourceDenied, Scope, StoreUnavailable, configured_store, current_access
+from .identity import InvalidIdentity, configured_identity, token_digest
+
+
+LEGAL_ROUTES = {
+    ("GET", "/skills"): "skills.read",
+    ("POST", "/skills/resolve"): "skills.read",
+    ("POST", "/generate"): "draft.generate",
+    ("POST", "/analyze/clauses"): "clause.analyze",
+    ("POST", "/chat"): "conversation.write",
+    ("POST", "/revisions"): "revision.write",
+    ("GET", "/revisions/stats"): "revision.stats",
+    ("GET", "/archive/overview"): "archive.search",
+    ("GET", "/archive/documents"): "archive.search",
+    ("GET", "/archive/chunks"): "archive.search",
+}
+
+IDENTITY_ROUTES = {
+    ("POST", "/enterprise/login"),
+    ("POST", "/enterprise/logout"),
+    ("GET", "/enterprise/session"),
+}
+ID = r"[0-9a-fA-F-]{36}"
+PLATFORM_ROUTES = (
+    ("GET", "/enterprise/members", "membership.manage"),
+    ("POST", "/enterprise/members", "membership.manage"),
+    ("GET", "/enterprise/matters", "matter.read"),
+    ("POST", "/enterprise/matters", "matter.create"),
+    ("GET", "/enterprise/documents", "document.read"),
+    ("POST", "/enterprise/documents", "document.write"),
+    ("GET", f"/enterprise/documents/{ID}/versions", "document.read"),
+    ("POST", f"/enterprise/documents/{ID}/versions", "document.write"),
+    ("GET", f"/enterprise/documents/{ID}/versions/{ID}/content", "document.download"),
+    ("POST", f"/enterprise/documents/{ID}/versions/{ID}/approvals", "approval.request"),
+    ("POST", f"/enterprise/documents/{ID}/versions/{ID}/jobs", "job.run"),
+    ("GET", "/enterprise/approvals", "document.read"),
+    ("POST", f"/enterprise/approvals/{ID}", "approval.decide"),
+    ("GET", "/enterprise/audit", "audit.read"),
+    ("GET", f"/enterprise/jobs/{ID}", "job.run"),
+    ("POST", f"/enterprise/jobs/{ID}/cancel", "job.run"),
+    ("DELETE", f"/enterprise/conversations/{ID}", "conversation.write"),
+)
+
+
+@lru_cache(maxsize=1)
+def runtime_store():
+    return configured_store()
+
+
+@lru_cache(maxsize=1)
+def runtime_identity():
+    return configured_identity()
+
+
+def store_for(app):
+    return getattr(app.state, "enterprise_store", None) or runtime_store()
+
+
+def identity_for(app):
+    return getattr(app.state, "enterprise_identity", None) or runtime_identity()
+
+
+def error(status, code, request_id):
+    from starlette.responses import JSONResponse
+
+    return JSONResponse({"detail": code, "request_id": str(request_id)}, status_code=status,
+                        headers={"Cache-Control": "no-store", "X-Request-ID": str(request_id)})
+
+
+async def bounded_body(receive, send, scope, request_id):
+    body = bytearray()
+    try:
+        async with asyncio.timeout(8):
+            while True:
+                event = await receive()
+                if event["type"] == "http.disconnect":
+                    return None
+                size = len(event.get("body", b""))
+                ceiling = (1_450_000 if scope["path"].endswith("/versions") else 650_000)
+                if len(body) + size > ceiling:
+                    await error(413, "request_too_large", request_id)(scope, receive, send)
+                    return None
+                body.extend(event.get("body", b""))
+                if not event.get("more_body"):
+                    break
+    except TimeoutError:
+        await error(408, "request_timeout", request_id)(scope, receive, send)
+        return None
+
+    async def replay():
+        nonlocal body
+        if body is None:
+            return await receive()
+        message = {"type": "http.request", "body": bytes(body), "more_body": False}
+        body = None
+        return message
+
+    return replay
+
+
+class EnterpriseGuard:
+    def __init__(self, app):
+        self.app = app
+        self.legal_slots = threading.BoundedSemaphore(4)
+
+    async def __call__(self, scope, receive, send):
+        from starlette.datastructures import Headers
+        from starlette.responses import JSONResponse
+
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        route = (scope["method"], scope["path"])
+        request_id = uuid4()
+        scope.setdefault("state", {})["enterprise_request_id"] = request_id
+
+        async def fail(status, code):
+            return await error(status, code, request_id)(scope, receive, send)
+
+        if route in {("GET", "/health"), ("HEAD", "/health")}:
+            return await JSONResponse({"status": "ok"}, headers={"Cache-Control": "no-store"})(scope, receive, send)
+        permission = LEGAL_ROUTES.get(route)
+        if not permission and route not in IDENTITY_ROUTES:
+            permission = next((p for method, pattern, p in PLATFORM_ROUTES
+                               if route[0] == method and re.fullmatch(pattern, route[1])), None)
+            if permission is None:
+                return await fail(404, "route_unavailable")
+
+        headers = Headers(scope=scope)
+        access = None
+        if route != ("POST", "/enterprise/login"):
+            try:
+                scheme, _, supplied = headers.get("authorization", "").partition(" ")
+                if scheme.lower() != "bearer":
+                    raise InvalidIdentity()
+                digest = token_digest(supplied)
+                selection = Scope.from_headers(headers) if permission else Scope()
+                if permission and selection.organization is None:
+                    return await fail(403, "organization_required")
+                store = store_for(scope["app"])
+                if store is None:
+                    return await fail(503, "identity_unavailable")
+                subject, access = await asyncio.to_thread(store.get_access, digest, selection, permission, request_id)
+                if not subject:
+                    return await fail(401, "session_required")
+                if not access:
+                    return await fail(403, "permission_denied")
+            except InvalidIdentity:
+                return await fail(401, "session_required")
+            except ValueError:
+                return await fail(403, "invalid_scope")
+            except (StoreUnavailable, Conflict, ResourceDenied):
+                return await fail(503, "identity_unavailable")
+
+        if route[0] in ("POST", "DELETE"):
+            replay = await bounded_body(receive, send, scope, request_id)
+            if replay is None:
+                return
+            receive = replay
+
+        admitted = route in {("POST", "/generate"), ("POST", "/chat"), ("POST", "/analyze/clauses")}
+        if admitted and not self.legal_slots.acquire(blocking=False):
+            return await fail(429, "legal_capacity")
+        token = current_access.set(access)
+        finished = False
+        sensitive = route[0] == "GET" and route[1].endswith("/content") or route[0] == "POST" and route[1] in ("/generate", "/chat", "/analyze/clauses")
+
+        async def protected_send(message):
+            nonlocal finished
+            if finished:
+                return
+            if message["type"] == "http.response.start":
+                response_headers = [(k, v) for k, v in message["headers"] if k not in (b"cache-control", b"x-request-id")]
+                message["headers"] = response_headers + [
+                    (b"cache-control", b"no-store"), (b"x-request-id", str(request_id).encode("ascii"))
+                ]
+            if sensitive and access and message["type"] == "http.response.body" and message.get("body"):
+                try:
+                    valid = await asyncio.to_thread(access.valid)
+                except (StoreUnavailable, ResourceDenied, Conflict):
+                    valid = False
+                if not valid:
+                    finished = True
+                    await send({"type": "http.response.body", "body": b"", "more_body": False})
+                    return
+            await send(message)
+
+        try:
+            await self.app(scope, receive, protected_send)
+        finally:
+            current_access.reset(token)
+            if admitted:
+                self.legal_slots.release()

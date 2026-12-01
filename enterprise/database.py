@@ -1,0 +1,173 @@
+"""Trusted runtime access. All statements run under the restricted application role."""
+
+import os
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field
+from threading import Lock
+from uuid import UUID
+
+
+class StoreUnavailable(Exception):
+    pass
+
+
+class ResourceDenied(Exception):
+    pass
+
+
+class Conflict(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class Scope:
+    organization: UUID | None = None
+    entity: UUID | None = None
+    matter: UUID | None = None
+
+    @classmethod
+    def from_headers(cls, headers):
+        values = [headers.get("x-legal-brain-" + key) for key in ("organization", "entity", "matter")]
+        org, entity, matter = (UUID(value) if value else None for value in values)
+        if (entity and not org) or (matter and not entity):
+            raise ValueError("Invalid scope")
+        return cls(org, entity, matter)
+
+
+@dataclass(frozen=True)
+class Access:
+    store: "Database"
+    digest: str
+    subject: UUID
+    scope: Scope
+    request_id: UUID
+    permission: str | None
+    _chunk_ids: set[int] = field(default_factory=set, compare=False, repr=False)
+    _downloads: set[tuple[UUID, UUID]] = field(default_factory=set, compare=False, repr=False)
+    _lock: Lock = field(default_factory=Lock, compare=False, repr=False)
+
+    def include_sources(self, ids):
+        with self._lock:
+            self._chunk_ids.update(ids)
+            if len(self._chunk_ids) > 4000:
+                raise ResourceDenied()
+
+    def include_download(self, entity, document):
+        with self._lock:
+            self._downloads.add((entity, document))
+
+    def sources(self):
+        with self._lock:
+            return sorted(self._chunk_ids)
+
+    @staticmethod
+    def check_sources(conn, source_ids):
+        if not source_ids:
+            return True
+        count = conn.execute("""select count(*) as count from legal_brain.knowledge_chunks c
+          join legal_brain.document_versions v on
+            (v.org_id,v.entity_id,v.document_id,v.id)=(c.org_id,c.entity_id,c.document_id,c.version_id)
+          where c.id=any(%s) and v.sequence=(
+            select max(n.sequence) from legal_brain.document_versions n
+            where (n.org_id,n.entity_id,n.document_id)=(v.org_id,v.entity_id,v.document_id))""",
+            (list(set(source_ids)),)).fetchone()["count"]
+        return count == len(set(source_ids))
+
+    def valid(self):
+        with self.store.transaction(self.digest, self.scope) as conn:
+            return (self.store.authorize(conn, self.scope, self.permission) == self.subject
+                    and self.check_sources(conn, self.sources())
+                    and all(conn.execute("select legal_brain.can_document(%s,%s,%s,'document.download') as ok",
+                        (self.scope.organization, entity, doc)).fetchone()["ok"]
+                        for entity, doc in self._downloads))
+
+    @contextmanager
+    def transaction(self):
+        with self.store.transaction(self.digest, self.scope) as conn:
+            if self.store.authorize(conn, self.scope, self.permission) != self.subject:
+                raise ResourceDenied()
+            yield conn
+
+    def audit(self, conn, operation, outcome="allow", target=None):
+        conn.execute("select legal_brain.audit(%s,%s,%s,%s)", (operation, outcome, self.request_id, target))
+
+
+current_access: ContextVar[Access | None] = ContextVar("enterprise_access", default=None)
+
+
+class Database:
+    def __init__(self, dsn: str, *, worker=False):
+        self._dsn = dsn
+        self._worker = worker
+
+    @contextmanager
+    def transaction(self, digest="", scope=Scope()):
+        import psycopg
+        from psycopg.rows import dict_row
+
+        try:
+            with psycopg.connect(self._dsn, row_factory=dict_row, connect_timeout=3) as conn:
+                conn.execute("set local statement_timeout = '5s'")
+                conn.execute("set local lock_timeout = '3s'")
+                conn.execute("set local idle_in_transaction_session_timeout = '8s'")
+                check = conn.execute("""
+                    select r.rolsuper or r.rolbypassrls or r.rolcreaterole or
+                       n.nspowner=r.oid or pg_has_role(r.oid,n.nspowner,'MEMBER') as elevated
+                    from pg_roles r cross join pg_namespace n
+                    where r.rolname=session_user and n.nspname='legal_brain'
+                    """).fetchone()
+                if check is None or check["elevated"]:
+                    raise StoreUnavailable()
+                if self._worker:
+                    conn.execute("set local role legal_brain_worker")
+                else:
+                    conn.execute("set local role legal_brain_app")
+                conn.execute("set local search_path = pg_catalog, legal_brain, public, extensions")
+                conn.execute("""
+                    select set_config('legal_brain.session',%s,true),set_config('legal_brain.org',%s,true),
+                           set_config('legal_brain.entity',%s,true),set_config('legal_brain.matter',%s,true)
+                    """, (digest, *(str(x or "") for x in (scope.organization, scope.entity, scope.matter))))
+                yield conn
+        except psycopg.errors.InsufficientPrivilege as exc:
+            raise ResourceDenied() from exc
+        except psycopg.IntegrityError as exc:
+            raise Conflict() from exc
+        except psycopg.Error as exc:
+            raise StoreUnavailable() from exc
+
+    @staticmethod
+    def authorize(conn, scope, capability):
+        if capability is None:
+            result = conn.execute("select legal_brain.actor() as actor").fetchone()
+        else:
+            result = conn.execute("""select legal_brain.actor() as actor
+                where legal_brain.allowed(%s,%s,%s,%s)""",
+                (scope.organization, scope.entity, scope.matter, capability)).fetchone()
+        return result["actor"] if result else None
+
+    def get_access(self, digest, scope, permission, request_id):
+        with self.transaction(digest, scope) as conn:
+            actor = self.authorize(conn, Scope(), None)
+            allowed = actor and (not permission or self.authorize(conn, scope, permission))
+            if not allowed:
+                # Do not create a tenant-visible audit row from a rejected scope hint.
+                conn.execute("select set_config('legal_brain.org','',true),set_config('legal_brain.entity','',true),set_config('legal_brain.matter','',true)")
+                conn.execute("select legal_brain.audit(%s,'denied',%s,null)",
+                             (permission or "identity.session", request_id))
+                return actor, None
+            return actor, Access(self, digest, actor, scope, request_id, permission)
+
+    def mint(self, principal, digest, request_id):
+        with self.transaction() as conn:
+            created = conn.execute("select legal_brain.mint_session(%s,%s,%s,%s) as ok",
+                (principal.issuer, principal.subject, digest, principal.expires_at)).fetchone()["ok"]
+            if created:
+                conn.execute("select set_config('legal_brain.session',%s,true)", (digest,))
+                conn.execute("select legal_brain.audit('identity.login','allow',%s,null)", (request_id,))
+            return created
+
+
+def configured_store():
+    dsn = os.environ.get("LEGAL_BRAIN_DATABASE_URL")
+    return Database(dsn) if dsn else None

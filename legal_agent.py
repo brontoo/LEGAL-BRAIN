@@ -68,6 +68,14 @@ _model_lock = threading.Lock()
 
 def get_supabase() -> Client:
     """اتصال Supabase — يُنشأ مرة واحدة عند أول استخدام."""
+    from enterprise.database import ResourceDenied, current_access
+    from enterprise.scoped_data import ScopedData
+
+    access = current_access.get()
+    if access is not None:
+        return ScopedData(access)
+    if os.environ.get("LEGAL_BRAIN_DATABASE_URL"):
+        raise ResourceDenied()
     global _supabase
     if _supabase is None:
         url = os.environ.get("SUPABASE_URL")
@@ -277,6 +285,17 @@ def _search(tool_key: str, query: str) -> str:
     قصيرة وأُعيد نصّ مرقَّم يستطيع النموذج الاقتباس منه — وعندها يمكن التحقّق.
     وإن لم يكن، أُعيد التنسيق القديم كما كان بالضبط.
     """
+    if tool_key not in _TOOL_CONFIG or not isinstance(query, str) or not 0 < len(query) <= 2_000:
+        return "تعذّر البحث ضمن النطاق المتاح."
+    from enterprise.database import ResourceDenied, current_access
+    from enterprise.tools import authorize_search
+
+    access = current_access.get()
+    if access is not None:
+        try:
+            authorize_search(access, tool_key)
+        except ResourceDenied:
+            return "تعذّر البحث ضمن النطاق المتاح."
     if retrieval_config.enabled():
         session = current_session()
         if session is None:
@@ -451,10 +470,19 @@ class State(TypedDict):
     messages: Annotated[list, add_messages]
 
 # إعداد النموذج مع ربط جميع الأدوات
-llm = ChatGoogleGenerativeAI(
-    model="gemini-3.8-flash",
-    google_api_key=os.environ.get("GOOGLE_API_KEY"),
-    temperature=0.3,
+class UnconfiguredModel:
+    def bind_tools(self, _tools):
+        return self
+
+    def invoke(self, *_args, **_kwargs):
+        raise RuntimeError("Gemini is not configured")
+
+
+_gemini_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
+llm = (
+    ChatGoogleGenerativeAI(model="gemini-3.8-flash", google_api_key=_gemini_key, temperature=0.3,
+                           timeout=30, max_retries=0, max_output_tokens=8192)
+    if _gemini_key else UnconfiguredModel()
 )
 tools = [
     search_uae_legislation, 

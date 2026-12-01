@@ -19,7 +19,7 @@ from skills.diagnostics import ALIASES, diagnose_output
 from skills.integration import activate
 from skills.risk import assess_supplied_risk
 from skills.router import resolve
-from runtime_security import authentication_required, validate_backend_auth
+from runtime_security import authentication_required, validate_enterprise_configuration
 
 
 class ScenarioAcceptance(unittest.TestCase):
@@ -215,19 +215,23 @@ class DiagnosticAcceptance(unittest.TestCase):
 class SecurityAcceptance(unittest.TestCase):
     def test_local_development_remains_backward_compatible(self):
         self.assertFalse(authentication_required({}))
-        validate_backend_auth('',{})
+        validate_enterprise_configuration({})
 
     def test_all_production_markers_fail_closed(self):
         for name in ('APP_ENV','ENVIRONMENT','NODE_ENV'):
             with self.subTest(name=name),self.assertRaises(RuntimeError):
-                validate_backend_auth('',{name:'production'})
+                validate_enterprise_configuration({name:'production'})
         with self.assertRaises(RuntimeError):
-            validate_backend_auth('',{'REQUIRE_API_TOKEN':'true','APP_ENV':'development'})
-        validate_backend_auth('fixture-token',{'APP_ENV':'production'})
+            validate_enterprise_configuration({'REQUIRE_API_TOKEN':'true','APP_ENV':'development'})
+        validate_enterprise_configuration({
+            'APP_ENV':'production', 'LEGAL_BRAIN_DATABASE_URL':'postgresql://fixture',
+            'LEGAL_BRAIN_AUTH_ISSUER':'https://fixture.invalid/auth/v1',
+            'LEGAL_BRAIN_AUTH_PUBLISHABLE_KEY':'fixture', 'LEGAL_BRAIN_INGRESS_KEY':'x'*32,
+        })
 
-    def test_backend_import_in_production_without_token_is_rejected(self):
+    def test_backend_import_in_production_without_enterprise_auth_is_rejected(self):
         source="from tests import fake_deps; fake_deps.install(); import main"
-        env=dict(os.environ,APP_ENV='production',API_TOKEN='')
+        env=dict(os.environ, APP_ENV='production', API_TOKEN='legacy-fixture', LEGAL_BRAIN_DATABASE_URL='')
         run=subprocess.run([sys.executable,'-c',source],env=env,capture_output=True,text=True)
         self.assertNotEqual(0,run.returncode)
         self.assertIn('Backend authentication required',run.stderr)
@@ -301,4 +305,4 @@ class ComparisonHarnessSafety(unittest.TestCase):
 
     def test_conflicting_environment_markers_cannot_disable_production_guard(self):
         with self.assertRaises(RuntimeError):
-            validate_backend_auth('',{'APP_ENV':'development','NODE_ENV':'production'})
+            validate_enterprise_configuration({'APP_ENV':'development','NODE_ENV':'production'})

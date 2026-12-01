@@ -51,6 +51,7 @@ import os
 import secrets
 import threading
 from collections import OrderedDict
+from contextvars import copy_context
 from dataclasses import dataclass
 from functools import partial
 from typing import Any, AsyncIterator, Mapping, Optional, Sequence
@@ -64,7 +65,9 @@ from pydantic import BaseModel, Field
 from starlette.requests import Request
 from clause_intelligence import AnalysisRequest as ClauseAnalysisRequest, ClauseError, analyze as analyze_document_clauses
 from clause_intelligence import config as clause_config
-from runtime_security import validate_backend_auth
+from enterprise import conversations
+from enterprise.database import current_access
+from runtime_security import validate_enterprise_configuration
 from retrieval import config as retrieval_config
 from retrieval.context import from_payload as retrieval_context_from_payload, retrieval_session
 from retrieval.schemas import RetrievalError
@@ -144,12 +147,12 @@ AGENT_RECURSION_LIMIT = 12
 #    جافاسكربت المتصفح فيصبح الرمز علنياً وتصبح المصادقة بلا معنى. الواجهة
 #    ترسله من خادم Next.js عبر الوسيط frontend/app/api/[...path]/route.ts.
 API_TOKEN = os.environ.get("API_TOKEN", "").strip()
-validate_backend_auth(API_TOKEN)
+validate_enterprise_configuration()
 
 
 async def require_token(authorization: Optional[str] = Header(default=None)) -> None:
     """يفرض API_TOKEN إن كان مُعرَّفاً، ويسمح بالمرور إن لم يكن (وضع التطوير)."""
-    if not API_TOKEN:
+    if current_access.get() is not None or not API_TOKEN:
         return
 
     expected = f"Bearer {API_TOKEN}"
@@ -165,15 +168,6 @@ async def require_token(authorization: Optional[str] = Header(default=None)) -> 
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-
-if not API_TOKEN:
-    print(
-        "\n"
-        "⚠️  تحذير أمني: API_TOKEN غير مُعرَّف — الخادم يعمل بلا مصادقة.\n"
-        "    أي شخص يصل إلى هذا العنوان يستطيع استخدام أرشيفك القانوني\n"
-        "    واستهلاك رصيد Gemini على حسابك.\n"
-        "    اضبطه في .env قبل أي نشر عام. انظر .env.example\n"
-    )
 
 # ------------------------------------------------------------------------------
 # موجّه التوجيه: يُستورَد من legal_agent.py — مصدر واحد لكل الواجهات.
@@ -284,6 +278,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# The offline engine suite supplies a deliberately minimal app double.
+if hasattr(app, "include_router"):
+    from enterprise.api import install as install_enterprise
+
+    install_enterprise(app)
+
 
 # ==============================================================================
 # ٣. النماذج
@@ -2160,6 +2161,11 @@ async def _sse_generator(
                                     "status": "unavailable", "advisory_only": True,
                                     "legal_quality": "not_assessed", "human_review_required": True,
                                 }
+                        access = current_access.get()
+                        if access is not None:
+                            from enterprise.conversations import record_draft
+
+                            done["session_id"] = record_draft(access, payload)
                         emit(done)
                     else:
                         emit(
@@ -2183,7 +2189,8 @@ async def _sse_generator(
             with retrieval_session(retrieval_context):
                 worker()
 
-    threading.Thread(target=scoped_worker, daemon=True).start()
+    request_context = copy_context()
+    threading.Thread(target=request_context.run, args=(scoped_worker,), daemon=True).start()
 
     while True:
         item = await queue.get()
@@ -2332,7 +2339,7 @@ async def analyze_clauses_endpoint(request: Request):
     """Bound process-wide admission; cancellation cannot free a still-running worker."""
     if not clause_config.enabled():
         raise HTTPException(status_code=404, detail="Clause intelligence is disabled")
-    if not API_TOKEN:
+    if not API_TOKEN and current_access.get() is None:
         raise HTTPException(status_code=503, detail="Clause analysis authentication is not configured")
     if not _clause_analysis_slots.acquire(blocking=False):
         raise HTTPException(status_code=429, detail="Clause analysis capacity is busy", headers={"Retry-After": "2"})
@@ -2408,6 +2415,22 @@ async def _analyze_clauses_request(request: Request):
 @app.post("/chat", dependencies=[Depends(require_token)])
 async def chat_endpoint(req: ChatRequest):
     """محادثة بردّ JSON كامل — متوافق مع الاستخدام السابق، مع عزل الجلسات."""
+    access = current_access.get()
+    if access is not None:
+        record = await asyncio.to_thread(conversations.retrieve, access, req.session_id)
+        messages = [SystemMessage(content=SYSTEM_PROMPT_CITED)]
+        for turn in record["history"]:
+            messages.extend((HumanMessage(content=turn["prompt"]), AIMessage(content=turn["answer"])))
+        messages.append(HumanMessage(content=req.prompt))
+        try:
+            answer, citations, language = await asyncio.to_thread(_run_agent_collect, messages)
+        except Exception as exc:
+            raise HTTPException(503, "generation_unavailable") from exc
+        if not answer:
+            raise HTTPException(503, "generation_unavailable")
+        await asyncio.to_thread(conversations.append, access, record, req.prompt, answer, MAX_HISTORY_TURNS)
+        return {"response": answer, "session_id": str(record["id"]), "citations": citations, "language": language}
+
     session_id = req.session_id or "default"
     history = _get_history(session_id)
     history.append(HumanMessage(content=req.prompt))
@@ -2464,7 +2487,11 @@ async def save_revision(req: RevisionRequest):
         await asyncio.to_thread(
             lambda: get_supabase().table(REVISIONS_TABLE).insert(record.to_row()).execute()
         )
-    except Exception as exc:  # noqa: BLE001 — نُبلّغ بسبب مفهوم لا بأثر مكدّس
+    except Exception as exc:  # noqa: BLE001
+        from enterprise.database import Conflict, ResourceDenied, StoreUnavailable
+
+        if isinstance(exc, (ResourceDenied, Conflict, StoreUnavailable)):
+            raise
         raise HTTPException(status_code=503, detail=_revision_storage_error(exc))
 
     return {

@@ -2059,7 +2059,8 @@ class TestProxyContract(MainTestBase):
 
     def test_still_forwards_the_body_for_writes(self):
         """وبه لا يُكسر ما يعمل: الجسم والبثّ كما كانا."""
-        self.assertIn("request.text()", self.source)
+        self.assertIn("readBody(request", self.source)
+        self.assertIn("method, headers, body", self.source)
         self.assertIn("upstream.body", self.source)
 
     def test_token_is_still_added_on_the_server(self):
@@ -2069,7 +2070,9 @@ class TestProxyContract(MainTestBase):
         ⚠️ والفحص على **أسطر الكود وحدها**: `NEXT_PUBLIC_` مذكورة في تعليق
         يحذّر من استخدامها، فلو فُحص الملف كله لفشل الاختبار **وهو محقّ**.
         """
-        self.assertIn("API_TOKEN", self.source)
+        self.assertNotIn("API_TOKEN", self.source)
+        self.assertIn("request.cookies.get(SESSION_COOKIE)", self.source)
+        self.assertIn("Bearer ${token}", self.source)
         self.assertIn("authorization", self.source)
 
         code = "\n".join(

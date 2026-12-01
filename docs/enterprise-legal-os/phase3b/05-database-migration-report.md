@@ -1,0 +1,7 @@
+# Database migration report
+
+Apply the existing base schema and Phase 2A migration where applicable before the reviewed Phase 3B migration. Phase 3B adds separate schema, roles, policies and supporting routines. It enables RLS on present legacy corpus/revision tables and withdraws raw public/anon/authenticated RPC and table access. It does not remove or rewrite any legacy rows or embeddings. An already privileged service role still requires controls outside this migration.
+
+Executed only on private Unix-socket PostgreSQL 16.2 with pgvector 0.6.2. Test fixtures model anon, authenticated, a privileged Supabase-style role and two separate least-privilege runtime logins. Adopt legacy data through validated tenant, source/version, scope and ACL mapping in a later approved migration. Enterprise routes never query unowned legacy rows. [Migration inventory](migration-inventory.json) · [Recovery](17-rollback-recovery-guide.md)
+
+For repeatable integration, initialize a fresh private PostgreSQL 16-compatible cluster with pgvector. Using only its Unix socket, create fixture roles anon, authenticated and service_role, apply schema.sql, Phase 2A forward then Phase 3B forward with psql ON_ERROR_STOP, and create two separate non-elevated logins granted only their respective enterprise role. The automated suite fixes port 55439 and requires an empty fixture schema and a dedicated /tmp/legal-phase3b-* socket. Use the suite to seed fictional records. The migration inventory records forward and quarantine hashes.

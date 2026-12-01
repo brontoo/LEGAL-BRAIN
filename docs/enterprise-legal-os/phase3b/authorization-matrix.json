@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "enforcement": "legal_brain.allowed and legal_brain.can_document plus exact route inventory",
+  "scope_order": [
+    "verified session",
+    "active membership",
+    "capability",
+    "entity grant",
+    "matter grant and department when required",
+    "confidential document grant",
+    "artifact owner or eligible reviewer as applicable"
+  ],
+  "roles": {
+    "administrator": [
+      "membership.manage"
+    ],
+    "advisor": [
+      "matter.read",
+      "matter.create",
+      "document.read",
+      "document.write",
+      "document.download",
+      "archive.search",
+      "draft.generate",
+      "conversation.write",
+      "revision.write",
+      "revision.stats",
+      "clause.analyze",
+      "skills.read",
+      "approval.request",
+      "approval.decide",
+      "job.run"
+    ],
+    "reader": [
+      "matter.read",
+      "document.read",
+      "archive.search",
+      "skills.read"
+    ],
+    "auditor": [
+      "audit.read"
+    ]
+  },
+  "direct_database_user_access": "denied",
+  "emergency_access": "disabled",
+  "approval_separation": "requester cannot review"
+}

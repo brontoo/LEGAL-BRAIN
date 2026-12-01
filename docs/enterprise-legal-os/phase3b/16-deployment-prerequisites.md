@@ -1,0 +1,5 @@
+# Deployment prerequisites
+
+Configure `LEGAL_BRAIN_DATABASE_URL` for a dedicated restricted app login, and `LEGAL_BRAIN_WORKER_DATABASE_URL` for a separate managed worker login. Grant only the corresponding no-login role. Use platform secret storage, authenticated TLS to the database, trusted HTTPS for users and restricted network access between services. Define approved residency, retention, legal-hold, backup and incident policies.
+
+Provide `LEGAL_BRAIN_AUTH_ISSUER` for the approved Supabase Auth issuer, `LEGAL_BRAIN_AUTH_PUBLISHABLE_KEY`, and a strong `LEGAL_BRAIN_INGRESS_KEY` shared only by BFF and FastAPI. Configure frontend `BACKEND_URL` and exact `LEGAL_BRAIN_APP_ORIGIN`. Verify issuer/audience/key rotation policies and local versus provider revocation. Provision profiles and grants through reviewed operator actions. Do not set `NEXT_PUBLIC_LEGAL_BRAIN_DEMO` in the connected build. Test live IdP, deny-by-default database and network access, account lifecycle, multi-instance rate locks, browser policies, monitoring and recovery before release.

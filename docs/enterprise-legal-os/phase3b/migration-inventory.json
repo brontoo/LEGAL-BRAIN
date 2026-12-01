@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "tested_engine": {
+    "postgresql": "16.2",
+    "pgvector": "0.6.2",
+    "transport": "private Unix socket"
+  },
+  "entries": [
+    {
+      "path": "migrations/phase3b_enterprise.sql",
+      "sha256": "107e3897d604a33753ee10e5793eba55615241686b89b365151e93aad167c753",
+      "scope": "additive schema and least-privilege legacy quarantine"
+    },
+    {
+      "path": "migrations/phase3b_enterprise_quarantine.sql",
+      "sha256": "9838ea69078e0a22c8b7cef32833fc198006d429e92b2b9661ab4b50546dc1e1",
+      "scope": "revoke app and worker schema usage; retain data"
+    }
+  ],
+  "legacy_rows_rewritten": false,
+  "production_execution": false
+}

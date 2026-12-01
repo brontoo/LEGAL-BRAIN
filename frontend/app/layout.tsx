@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { Profile, SCOPE_COOKIE, SESSION_COOKIE, sessionToken, upstreamSession } from "@/lib/enterprise-server";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -56,11 +58,25 @@ export const metadata: Metadata = {
   description: "مساحة عمل قانونية شخصية — صياغة مستندات مسندة إلى الأرشيف",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  let profile: Profile | undefined;
+  let permissions: string[] = [];
+  if (!DEMO_MODE) {
+    const jar = await cookies();
+    const token = jar.get(SESSION_COOKIE)?.value ?? "";
+    const selected = jar.get(SCOPE_COOKIE)?.value.split(".")[0];
+    if (sessionToken.test(token)) {
+      const response = await upstreamSession(token).catch(() => null);
+      if (response?.ok) {
+        profile = await response.json();
+        permissions = profile?.organizations.find((org) => org.id === selected)?.permissions ?? [];
+      }
+    }
+  }
   return (
     <html
       lang="ar"
@@ -92,7 +108,7 @@ export default function RootLayout({
             <Letterhead compact />
           </div>
 
-          <SiteNav />
+          <SiteNav permissions={permissions} signedIn={!!profile} />
         </aside>
 
         {/* المساحة الرئيسية */}
@@ -100,7 +116,7 @@ export default function RootLayout({
           <DemoNotice />
           <header className="z-10 flex h-16 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950 ps-8 pe-8">
             <div className="font-heading text-sm text-slate-500">
-              مرحباً بك، أستاذ أحمد
+              {DEMO_MODE ? "مرحباً بك، أستاذ أحمد" : profile?.name ?? "العقل القانوني"}
             </div>
             <div className="flex items-center gap-4">
               <button
@@ -133,10 +149,10 @@ export default function RootLayout({
               */}
               <div
                 role="img"
-                aria-label="أحمد عيد"
+                aria-label={DEMO_MODE ? "أحمد عيد" : profile?.name ?? "العقل القانوني"}
                 className="flex h-9 w-9 items-center justify-center border border-slate-700 bg-slate-900 font-heading text-sm text-amber-500"
               >
-                أ.ع
+                {DEMO_MODE ? "أ.ع" : profile?.name.slice(0, 2) ?? "ق"}
               </div>
             </div>
           </header>

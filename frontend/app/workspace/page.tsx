@@ -551,7 +551,7 @@ type StreamEvent =
   | { type: "rules"; report: RulesFrame }
   | { type: "briefing"; report: BriefingFrame["report"]; markdown: string }
   | { type: "revision"; report: RevisionFrame }
-  | { type: "done"; document: string }
+  | { type: "done"; document: string; session_id?: string }
   | { type: "error"; message: string };
 
 /**
@@ -1830,10 +1830,12 @@ function LanguagePanel({ report }: { report: LanguageReport | null }) {
  */
 function RevisionBar({
   generatedText,
+  sourceText,
   docType,
   sessionId,
 }: {
   generatedText: string;
+  sourceText: string;
   docType: string;
   sessionId: string;
 }) {
@@ -1866,7 +1868,7 @@ function RevisionBar({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          generated_text: generatedText,
+          generated_text: sourceText,
           corrected_text: editedText,
           doc_type: docType,
           session_id: sessionId,
@@ -3931,14 +3933,7 @@ export default function Workspace() {
     // لاختلاف قيمة الوقت بين الخادم والعميل.
     setStartedAt(Date.now());
 
-    // معرّف الجلسة: يُثبَّت مرة واحدة ليُربط التصحيح بمسودّته
-    if (!sessionId) {
-      setSessionId(
-        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-          ? crypto.randomUUID()
-          : `s-${Date.now()}`
-      );
-    }
+    setSessionId("");
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), GENERATION_TIMEOUT_MS);
@@ -4064,6 +4059,7 @@ export default function Workspace() {
             // تعرض نصّ الخادم عند تعذّر الجمع، ولا تقول «لا أخطاء» أبداً.
             setRevisionFrame(event.report);
           } else if (event.type === "done") {
+            if (event.session_id) setSessionId(event.session_id);
             setFinalDocument(event.document);
             setStatus("done");
             sawTerminal = true;
@@ -4341,6 +4337,7 @@ export default function Workspace() {
                 <RevisionPanel frame={revisionFrame} />
                 <RevisionBar
                   generatedText={cleanDocument}
+                  sourceText={finalDocument}
                   docType={docType}
                   sessionId={sessionId}
                 />

@@ -1,113 +1,169 @@
-import type { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { DEMO_MODE } from "@/lib/preview";
 import { demoResponse } from "@/lib/demo-api";
+import {
+  backend, cookieOptions, Profile, SCOPE_COOKIE, SESSION_COOKIE,
+  sessionToken, trustedOrigin, upstreamSession, uuid,
+} from "@/lib/enterprise-server";
 
-/**
- * وسيط من الواجهة إلى خادم FastAPI.
- * ============================================================================
- * المتصفح يخاطب  /api/generate  على نفس أصل الواجهة، وهذا الملف يمرّر الطلب
- * إلى خادم FastAPI الحقيقي. ثلاث فوائد، وكلها جوهرية:
- *
- *   ١) رمز المصادقة (API_TOKEN) يُضاف **هنا على الخادم**، فلا يصل إلى المتصفح
- *      إطلاقاً. لو وضعناه في متغيّر NEXT_PUBLIC_ لرآه أي زائر في مصدر الصفحة،
- *      ولأصبحت المصادقة بلا معنى.
- *
- *   ٢) المتصفح يخاطب نفس الأصل، فتختفي مشكلة CORS كلياً — ولم تبقَ حاجة إلى
- *      ضبط ALLOWED_ORIGINS عند تغيير النطاق.
- *
- *   ٣) عنوان الخادم الحقيقي (BACKEND_URL) يبقى متغيّراً من جهة الخادم فقط،
- *      فيمكن أن يكون http://127.0.0.1:8000 داخل الحاوية بلا كشف منفذ عام.
- *
- * ⚠️ لا تضف بادئة NEXT_PUBLIC_ إلى BACKEND_URL ولا إلى API_TOKEN.
- */
-
-const BACKEND_URL = (process.env.BACKEND_URL ?? "http://127.0.0.1:8000").replace(
-  /\/+$/,
-  ""
-);
-
-const API_TOKEN = (process.env.API_TOKEN ?? "").trim();
-
-// بلا تخزين مؤقت: كل نداء يجب أن يصل إلى الخادم فعلاً
 export const dynamic = "force-dynamic";
-
-// بيئة Node صراحةً — البثّ الطويل وقراءة متغيّرات البيئة أوضح هنا
 export const runtime = "nodejs";
+
+const fixedRoutes = new Set([
+  "GET health", "GET skills", "POST skills/resolve", "POST generate", "POST chat",
+  "POST analyze/clauses", "POST revisions", "GET revisions/stats",
+  "GET archive/overview", "GET archive/documents", "GET archive/chunks",
+  "GET enterprise/session", "POST enterprise/login", "POST enterprise/logout",
+  "GET enterprise/members", "POST enterprise/members", "GET enterprise/matters",
+  "POST enterprise/matters", "GET enterprise/documents", "POST enterprise/documents",
+  "GET enterprise/approvals", "GET enterprise/audit", "POST enterprise/selection",
+]);
+
+function allowed(method: string, path: string[]) {
+  if (fixedRoutes.has(`${method} ${path.join("/")}`)) return true;
+  if (path[0] !== "enterprise" || !uuid.test(path[2] ?? "")) return false;
+  if (path[1] === "approvals") return path.length === 3 && method === "POST";
+  if (path[1] === "conversations") return path.length === 3 && method === "DELETE";
+  if (path[1] === "jobs") {
+    return (path.length === 3 && method === "GET")
+      || (path.length === 4 && path[3] === "cancel" && method === "POST");
+  }
+  if (path[1] !== "documents" || path[3] !== "versions") return false;
+  if (path.length === 4) return method === "GET" || method === "POST";
+  if (path.length !== 6 || !uuid.test(path[4])) return false;
+  return path[5] === "content" ? method === "GET"
+    : ["approvals", "jobs"].includes(path[5]) && method === "POST";
+}
+
+function problem(status: number, detail: string) {
+  return NextResponse.json({ detail }, { status, headers: { "cache-control": "no-store" } });
+}
+
+async function readBody(request: NextRequest, limit: number) {
+  if (!request.body) return undefined;
+  const reader = request.body.getReader();
+  const signal = AbortSignal.timeout(8000);
+  const cancel = () => void reader.cancel().catch(() => undefined);
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    const chunks = [];
+    let size = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (signal.aborted) throw new Error("body_timeout");
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) throw new Error("body_size");
+      chunks.push(value);
+    }
+    return Buffer.concat(chunks, size);
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    cancel();
+  }
+}
 
 type Context = { params: Promise<{ path: string[] }> };
 
 async function proxy(request: NextRequest, context: Context): Promise<Response> {
-  // This build cannot forward any API route in demo mode, even with credentials.
-  if (DEMO_MODE) return demoResponse(request, (await context.params).path);
-  if (process.env.NODE_ENV === "production" && !API_TOKEN) {
-    return new Response("خدمة الواجهة غير مهيأة للمصادقة.", { status: 503 });
-  }
   const { path } = await context.params;
+  if (DEMO_MODE) return demoResponse(request, path);
+  const method = request.method;
+  if (!allowed(method, path)) return problem(404, "route_unavailable");
+  const route = path.join("/");
+  if (route === "health") return NextResponse.json({ status: "ok" }, { headers: { "cache-control": "no-store" } });
+  const writes = method !== "GET";
+  if (writes && !trustedOrigin(request)) return problem(403, "origin_denied");
 
-  /*
-   * ⚠️⚠️ **ولا يجوز حذف `search` من هنا — وهذا أهمّ سطر في الملف.**
-   *
-   * كان الوسيط يبني العنوان هكذا:
-   *     const target = `${BACKEND_URL}/${path.join("/")}`;
-   *
-   * **بلا `request.nextUrl.search`** — فكانت **كل معاملات العنوان تُرمى في
-   * الطريق**: `?search=` و`?document=` و`?family=` و`?limit=`.
-   *
-   * ⚠️ **والنتيجة عطب واحد أخفى أربع ميزات، وبصمت:**
-   *   • البحث في الأرشيف **لا يعمل** — الدالّة تستقبل الفراغ فتُعيد كل شيء
-   *   • النقر على مستند **يجلب كل المقاطع** لا مقاطعه
-   *   • التصفية بالعائلة **لا تفعل شيئاً**
-   *   • و`?limit=5` في لوحة القيادة كان يجلب ٥٠
-   *
-   * و**لم يكن يُنتج خطأً واحداً**: الطلب ينجح، والحالة `200`، والبيانات تُعرض
-   * — لكنها **البيانات الخاطئة**. وهو أسوأ أنواع العطب: صامت ويبدو سليماً.
-   *
-   * ⚠️ ولم يُكشف إلا باختبار حقيقي: بحثٌ لا يُصفّي، ونقرةٌ تُظهر الكل.
-   */
-  const target = `${BACKEND_URL}/${path.join("/")}${request.nextUrl.search}`;
+  const token = request.cookies.get(SESSION_COOKIE)?.value ?? "";
+  const login = route === "enterprise/login";
+  if (!login && !sessionToken.test(token)) return problem(401, "session_required");
 
   const headers = new Headers();
-  const contentType = request.headers.get("content-type");
-  if (contentType) headers.set("content-type", contentType);
-  headers.set("accept", request.headers.get("accept") ?? "*/*");
+  if (login) {
+    const key = process.env.LEGAL_BRAIN_INGRESS_KEY ?? "";
+    if (key.length < 32) return problem(503, "identity_unavailable");
+    headers.set("x-legal-brain-service", key);
+  } else {
+    headers.set("authorization", `Bearer ${token}`);
+  }
+  const scope = request.cookies.get(SCOPE_COOKIE)?.value.split(".") ?? [];
+  ["organization", "entity", "matter"].forEach((name, index) => {
+    if (uuid.test(scope[index] ?? "")) headers.set(`x-legal-brain-${name}`, scope[index]);
+  });
+  const type = request.headers.get("content-type");
+  if (type) headers.set("content-type", type);
 
-  // ← الرمز يُضاف على الخادم. لا يعبر إلى المتصفح أبداً.
-  if (API_TOKEN) headers.set("authorization", `Bearer ${API_TOKEN}`);
-
-  const hasBody = request.method !== "GET" && request.method !== "HEAD";
-
-  let upstream: Response;
+  let body;
   try {
-    upstream = await fetch(target, {
-      method: request.method,
-      headers,
-      body: hasBody ? await request.text() : undefined,
-      cache: "no-store",
-      redirect: "manual",
-    });
-  } catch {
-    // الخادم متوقف أو العنوان خاطئ. نرجع نصاً عربياً واضحاً بدل أن يرى
-    // المستخدم "Failed to fetch" الغامضة من المتصفح.
-    return new Response(
-      "تعذّر الوصول إلى الخدمة الخلفية. تحقّق من تشغيل الخدمة وإعدادات الاتصال.",
-      { status: 502, headers: { "content-type": "text/plain; charset=utf-8" } }
-    );
+    if (writes) body = await readBody(request, login ? 4096 : path.at(-1) === "versions" ? 1_450_000 : 650_000);
+  } catch (error) {
+    return error instanceof Error && error.message === "body_timeout"
+      ? problem(408, "request_timeout") : problem(413, "request_too_large");
   }
 
-  // نمرّر البثّ كما هو — بلا قراءة كاملة ولا تجميع — مع ترويسات تمنع أي
-  // وسيط بيننا وبين المتصفح من حجب بثّ الـ SSE.
-  return new Response(upstream.body, {
-    status: upstream.status,
-    headers: {
-      "content-type": upstream.headers.get("content-type") ?? "application/json",
-      "cache-control": "no-cache, no-transform",
-      "x-accel-buffering": "no",
-    },
-  });
+  try {
+    if (route === "enterprise/selection") {
+      return await selectScope(body, token);
+    }
+    const upstream = await fetch(`${backend}/${route}${request.nextUrl.search}`, {
+      method, headers, body, cache: "no-store", redirect: "error",
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(route === "generate" ? 180_000 : 60_000)]),
+    });
+    if (login && upstream.ok) {
+      const result = await upstream.json();
+      if (!sessionToken.test(result.session)) return problem(502, "identity_unavailable");
+      const response = NextResponse.json({ signed_in: true }, { headers: { "cache-control": "no-store" } });
+      response.cookies.set(SESSION_COOKIE, result.session, { ...cookieOptions, maxAge: 1800 });
+      response.cookies.set(SCOPE_COOKIE, "", { ...cookieOptions, maxAge: 0 });
+      return response;
+    }
+    if (route === "enterprise/logout" && (upstream.ok || upstream.status === 401)) {
+      const response = NextResponse.json({ signed_out: true }, { headers: { "cache-control": "no-store" } });
+      for (const name of [SESSION_COOKIE, SCOPE_COOKIE]) {
+        response.cookies.set(name, "", { ...cookieOptions, maxAge: 0 });
+      }
+      return response;
+    }
+    const output = new Headers({ "cache-control": "no-store, no-transform", "x-accel-buffering": "no" });
+    for (const name of ["content-type", "content-disposition", "x-content-type-options", "x-request-id",
+      "x-legal-skill-status", "x-legal-skill", "x-legal-skill-version", "retry-after"]) {
+      const value = upstream.headers.get(name);
+      if (value) output.set(name, value);
+    }
+    return new Response(upstream.body, { status: upstream.status, headers: output });
+  } catch {
+    return problem(502, "service_unavailable");
+  }
+}
+
+async function selectScope(body: Buffer | undefined, token: string) {
+  let selection;
+  try {
+    selection = JSON.parse(body?.toString("utf8") ?? "");
+    if (!selection || !uuid.test(selection.organization) || selection.entity && !uuid.test(selection.entity)) {
+      return problem(400, "invalid_scope");
+    }
+  } catch {
+    return problem(400, "invalid_scope");
+  }
+  const upstream = await upstreamSession(token);
+  if (!upstream.ok) return problem(upstream.status, "session_required");
+  const profile: Profile = await upstream.json();
+  const organization = profile.organizations.find((item) => item.id === selection.organization);
+  if (!organization || selection.entity && !organization.entities.some((item) => item.id === selection.entity)) {
+    return problem(403, "permission_denied");
+  }
+  const response = NextResponse.json({ selected: true }, { headers: { "cache-control": "no-store" } });
+  response.cookies.set(SCOPE_COOKIE, [organization.id, selection.entity].filter(Boolean).join("."),
+    { ...cookieOptions, maxAge: 1800 });
+  return response;
 }
 
 export const GET = proxy;
 export const POST = proxy;
+export const DELETE = proxy;
+// Preserve the demo's explicit denial responses for these verbs.
+// The connected route registry denies every unregistered method.
 export const PUT = proxy;
 export const PATCH = proxy;
-export const DELETE = proxy;

@@ -132,3 +132,7 @@ swarmmy @ git+https://github.com/loayabdalslam/Swarmmy.git
 #                       يُستخدم في: notices / contracts / drafts / poa / pdf / html
 #   token.pickle      — جلسة OAuth (يُستخدمها ingest_documents.py فقط)
 #   .env              — انظر .env.example
+
+# Phase 3B restricted PostgreSQL runtime and Supabase Auth verification.
+psycopg[binary]==3.3.3
+PyJWT[crypto]==2.15.1

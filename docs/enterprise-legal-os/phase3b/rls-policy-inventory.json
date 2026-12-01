@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "relation_count": 24,
+  "relations_with_rls": [
+    "organizations",
+    "profiles",
+    "roles",
+    "permissions",
+    "role_permissions",
+    "memberships",
+    "entities",
+    "departments",
+    "entity_grants",
+    "department_grants",
+    "matters",
+    "matter_grants",
+    "documents",
+    "document_grants",
+    "document_versions",
+    "matter_documents",
+    "knowledge_chunks",
+    "auth_sessions",
+    "conversations",
+    "draft_runs",
+    "corrections",
+    "approvals",
+    "audit_events",
+    "jobs"
+  ],
+  "policies": [
+    {
+      "name": "matters_read",
+      "relation": "matters",
+      "command": "select",
+      "role": "legal_brain_app",
+      "predicate": "using(allowed(org_id,entity_id,id,'matter.read'))"
+    },
+    {
+      "name": "documents_read",
+      "relation": "documents",
+      "command": "select",
+      "role": "legal_brain_app",
+      "predicate": "using(can_document(org_id,entity_id,id,'document.read'))"
+    },
+    {
+      "name": "version_read",
+      "relation": "document_versions",
+      "command": "select",
+      "role": "legal_brain_app",
+      "predicate": "using(can_document(org_id,entity_id,document_id,'document.read'))"
+    },
+    {
+      "name": "version_create",
+      "relation": "document_versions",
+      "command": "insert",
+      "role": "legal_brain_app",
+      "predicate": "with check(\n created_by=actor() and can_document(org_id,entity_id,document_id,'document.write'))"
+    },
+    {
+      "name": "links_read",
+      "relation": "matter_documents",
+      "command": "select",
+      "role": "legal_brain_app",
+      "predicate": "using(\n allowed(org_id,entity_id,matter_id,'matter.read') and can_document(org_id,entity_id,document_id,'document.read'))"
+    },
+    {
+      "name": "chunks_read",
+      "relation": "knowledge_chunks",
+      "command": "select",
+      "role": "legal_brain_app",
+      "predicate": "using(\n can_document(org_id,entity_id,document_id,'document.read') and can_document(org_id,entity_id,document_id,'archive.search'))"
+    },
+    {
+      "name": "conversation_owner",
+      "relation": "conversations",
+      "command": "all",
+      "role": "legal_brain_app",
+      "predicate": "using(\n user_id=actor() and expires_at>statement_timestamp() and allowed(org_id,entity_id,matter_id,'conversation.write')\n and entity_id is not distinct from setting_uuid('legal_brain.entity') and matter_id is not distinct from setting_uuid('legal_brain.matter'))\n with check(user_id=actor() and allowed(org_id,entity_id,matter_id,'conversation.write')\n and entity_id is not distinct from setting_uuid('legal_brain.entity') and matter_id is not distinct from setting_uuid('legal_brain.matter'))"
+    },
+    {
+      "name": "draft_read",
+      "relation": "draft_runs",
+      "command": "select",
+      "role": "legal_brain_app",
+      "predicate": "using(user_id=actor()\n and (allowed(org_id,entity_id,matter_id,'draft.generate') or allowed(org_id,entity_id,matter_id,'revision.write'))\n and entity_id is not distinct from setting_uuid('legal_brain.entity') and matter_id is not distinct from setting_uuid('legal_brain.matter'))"
+    },
+    {
+      "name": "draft_record",
+      "relation": "draft_runs",
+      "command": "insert",
+      "role": "legal_brain_app",
+      "predicate": "with check(user_id=actor()\n and allowed(org_id,entity_id,matter_id,'draft.generate')\n and entity_id is not distinct from setting_uuid('legal_brain.entity') and matter_id is not distinct from setting_uuid('legal_brain.matter'))"
+    },
+    {
+      "name": "correction_read",
+      "relation": "corrections",
+      "command": "select",
+      "role": "legal_brain_app",
+      "predicate": "using(user_id=actor() and allowed(org_id,entity_id,matter_id,'revision.stats'))"
+    },
+    {
+      "name": "correction_write",
+      "relation": "corrections",
+      "command": "insert",
+      "role": "legal_brain_app",
+      "predicate": "with check(user_id=actor() and allowed(org_id,entity_id,matter_id,'revision.write')\n and exists(select 1 from legal_brain.draft_runs d where d.org_id=corrections.org_id and d.id=corrections.draft_id\n and d.entity_id is not distinct from corrections.entity_id and d.matter_id is not distinct from corrections.matter_id))"
+    },
+    {
+      "name": "approvals_read",
+      "relation": "approvals",
+      "command": "select",
+      "role": "legal_brain_app",
+      "predicate": "using(can_document(org_id,entity_id,document_id,'document.read'))"
+    },
+    {
+      "name": "approvals_write",
+      "relation": "approvals",
+      "command": "insert",
+      "role": "legal_brain_app",
+      "predicate": "with check(\n requester=actor() and reviewer is null and status='pending' and can_document(org_id,entity_id,document_id,'approval.request'))"
+    },
+    {
+      "name": "approvals_decide",
+      "relation": "approvals",
+      "command": "update",
+      "role": "legal_brain_app",
+      "predicate": "using(\n status='pending' and requester<>actor() and can_document(org_id,entity_id,document_id,'approval.decide'))\n with check(reviewer=actor() and requester<>actor() and status in ('approved','rejected','changes_requested')\n and can_document(org_id,entity_id,document_id,'approval.decide'))"
+    },
+    {
+      "name": "audit_read",
+      "relation": "audit_events",
+      "command": "select",
+      "role": "legal_brain_app",
+      "predicate": "using(allowed(org_id,entity_id,matter_id,'audit.read'))"
+    },
+    {
+      "name": "jobs_read",
+      "relation": "jobs",
+      "command": "select",
+      "role": "legal_brain_app",
+      "predicate": "using(\n user_id=actor() and can_document(org_id,entity_id,document_id,'job.run'))"
+    },
+    {
+      "name": "jobs_enqueue",
+      "relation": "jobs",
+      "command": "insert",
+      "role": "legal_brain_app",
+      "predicate": "with check(\n user_id=actor() and session_digest=current_setting('legal_brain.session',true) and\n state='queued' and can_document(org_id,entity_id,document_id,'job.run'))"
+    },
+    {
+      "name": "jobs_cancel",
+      "relation": "jobs",
+      "command": "update",
+      "role": "legal_brain_app",
+      "predicate": "using(user_id=actor() and state in ('queued','running')\n and can_document(org_id,entity_id,document_id,'job.run')) with check(user_id=actor() and state='cancelled')"
+    }
+  ],
+  "authority_relations": "no direct application grants; restricted qualified functions only",
+  "legacy_quarantine": [
+    "legal_documents",
+    "legal_drafts",
+    "legal_contracts",
+    "legal_notices",
+    "legal_poa",
+    "draft_revisions"
+  ],
+  "role_requirements": [
+    "non-owner",
+    "no bypass RLS",
+    "no superuser",
+    "no application grants to public"
+  ],
+  "worker_execute": [
+    "legal_brain.claim_job()",
+    "legal_brain.complete_job(uuid,uuid)"
+  ]
+}

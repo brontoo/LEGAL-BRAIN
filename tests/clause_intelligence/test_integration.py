@@ -219,5 +219,5 @@ class Integration(unittest.TestCase):
         proxy = Path('frontend/app/api/[...path]/route.ts').read_text()
         self.assertIn('path.join("/")', proxy)
         self.assertIn('request.nextUrl.search', proxy)
-        self.assertIn('headers.set("authorization", `Bearer ${API_TOKEN}`)', proxy)
+        self.assertIn('headers.set("authorization", `Bearer ${token}`)', proxy)
         self.assertNotIn('NEXT_PUBLIC_API_TOKEN', proxy)

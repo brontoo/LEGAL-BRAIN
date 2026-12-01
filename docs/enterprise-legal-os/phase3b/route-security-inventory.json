@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "backend_enforcement": "enterprise/ingress.py",
+  "frontend_enforcement": "frontend/app/api/[...path]/route.ts",
+  "route_default": "deny",
+  "demo": "synthetic local adapter only",
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "access": "public liveness"
+    },
+    {
+      "method": "HEAD",
+      "path": "/health",
+      "access": "public liveness"
+    },
+    {
+      "method": "GET",
+      "path": "/skills",
+      "access": "verified user and scoped capability",
+      "capability": "skills.read"
+    },
+    {
+      "method": "POST",
+      "path": "/skills/resolve",
+      "access": "verified user and scoped capability",
+      "capability": "skills.read"
+    },
+    {
+      "method": "POST",
+      "path": "/generate",
+      "access": "verified user and scoped capability",
+      "capability": "draft.generate"
+    },
+    {
+      "method": "POST",
+      "path": "/analyze/clauses",
+      "access": "verified user and scoped capability",
+      "capability": "clause.analyze"
+    },
+    {
+      "method": "POST",
+      "path": "/chat",
+      "access": "verified user and scoped capability",
+      "capability": "conversation.write"
+    },
+    {
+      "method": "POST",
+      "path": "/revisions",
+      "access": "verified user and scoped capability",
+      "capability": "revision.write"
+    },
+    {
+      "method": "GET",
+      "path": "/revisions/stats",
+      "access": "verified user and scoped capability",
+      "capability": "revision.stats"
+    },
+    {
+      "method": "GET",
+      "path": "/archive/overview",
+      "access": "verified user and scoped capability",
+      "capability": "archive.search"
+    },
+    {
+      "method": "GET",
+      "path": "/archive/documents",
+      "access": "verified user and scoped capability",
+      "capability": "archive.search"
+    },
+    {
+      "method": "GET",
+      "path": "/archive/chunks",
+      "access": "verified user and scoped capability",
+      "capability": "archive.search"
+    },
+    {
+      "method": "GET",
+      "path_pattern": "/enterprise/members",
+      "access": "verified user and scoped capability",
+      "capability": "membership.manage"
+    },
+    {
+      "method": "POST",
+      "path_pattern": "/enterprise/members",
+      "access": "verified user and scoped capability",
+      "capability": "membership.manage"
+    },
+    {
+      "method": "GET",
+      "path_pattern": "/enterprise/matters",
+      "access": "verified user and scoped capability",
+      "capability": "matter.read"
+    },
+    {
+      "method": "POST",
+      "path_pattern": "/enterprise/matters",
+      "access": "verified user and scoped capability",
+      "capability": "matter.create"
+    },
+    {
+      "method": "GET",
+      "path_pattern": "/enterprise/documents",
+      "access": "verified user and scoped capability",
+      "capability": "document.read"
+    },
+    {
+      "method": "POST",
+      "path_pattern": "/enterprise/documents",
+      "access": "verified user and scoped capability",
+      "capability": "document.write"
+    },
+    {
+      "method": "GET",
+      "path_pattern": "/enterprise/documents/[0-9a-fA-F-]{36}/versions",
+      "access": "verified user and scoped capability",
+      "capability": "document.read"
+    },
+    {
+      "method": "POST",
+      "path_pattern": "/enterprise/documents/[0-9a-fA-F-]{36}/versions",
+      "access": "verified user and scoped capability",
+      "capability": "document.write"
+    },
+    {
+      "method": "GET",
+      "path_pattern": "/enterprise/documents/[0-9a-fA-F-]{36}/versions/[0-9a-fA-F-]{36}/content",
+      "access": "verified user and scoped capability",
+      "capability": "document.download"
+    },
+    {
+      "method": "POST",
+      "path_pattern": "/enterprise/documents/[0-9a-fA-F-]{36}/versions/[0-9a-fA-F-]{36}/approvals",
+      "access": "verified user and scoped capability",
+      "capability": "approval.request"
+    },
+    {
+      "method": "POST",
+      "path_pattern": "/enterprise/documents/[0-9a-fA-F-]{36}/versions/[0-9a-fA-F-]{36}/jobs",
+      "access": "verified user and scoped capability",
+      "capability": "job.run"
+    },
+    {
+      "method": "GET",
+      "path_pattern": "/enterprise/approvals",
+      "access": "verified user and scoped capability",
+      "capability": "document.read"
+    },
+    {
+      "method": "POST",
+      "path_pattern": "/enterprise/approvals/[0-9a-fA-F-]{36}",
+      "access": "verified user and scoped capability",
+      "capability": "approval.decide"
+    },
+    {
+      "method": "GET",
+      "path_pattern": "/enterprise/audit",
+      "access": "verified user and scoped capability",
+      "capability": "audit.read"
+    },
+    {
+      "method": "GET",
+      "path_pattern": "/enterprise/jobs/[0-9a-fA-F-]{36}",
+      "access": "verified user and scoped capability",
+      "capability": "job.run"
+    },
+    {
+      "method": "POST",
+      "path_pattern": "/enterprise/jobs/[0-9a-fA-F-]{36}/cancel",
+      "access": "verified user and scoped capability",
+      "capability": "job.run"
+    },
+    {
+      "method": "DELETE",
+      "path_pattern": "/enterprise/conversations/[0-9a-fA-F-]{36}",
+      "access": "verified user and scoped capability",
+      "capability": "conversation.write"
+    },
+    {
+      "method": "GET",
+      "path": "/enterprise/session",
+      "access": "verified application session"
+    },
+    {
+      "method": "POST",
+      "path": "/enterprise/login",
+      "access": "ingress-only provider exchange"
+    },
+    {
+      "method": "POST",
+      "path": "/enterprise/logout",
+      "access": "verified application session"
+    },
+    {
+      "method": "POST",
+      "path": "/api/enterprise/selection",
+      "access": "BFF same-origin, valid application session and allowed scope"
+    }
+  ],
+  "disabled_legacy_surfaces": [
+    "GET /",
+    "/docs",
+    "/openapi.json",
+    "/redoc"
+  ]
+}

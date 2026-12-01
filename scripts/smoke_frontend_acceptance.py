@@ -11,11 +11,13 @@ from playwright.sync_api import sync_playwright, expect
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--base-url',default='http://127.0.0.1:13000')
+    parser.add_argument('--enterprise-fixture', action='store_true')
     args=parser.parse_args()
     if urlparse(args.base_url).hostname not in ('127.0.0.1','localhost'):
         parser.error('Only a local test server is supported')
     names=('عقد افتراضي ألف','عقد افتراضي باء')
     documents=[dict(document_name=name,document_type='خدمات',family='contracts',family_label='العقود',chunks=1,added_at='2026-01-01') for name in names]
+    draft_id='119c79ea-1126-4c70-a6b6-a400d0e115ad'
     revision_requests=[]
     generation_requests=[]
     def api(route):
@@ -31,7 +33,7 @@ def main():
             payload={'chunks':[{'id':names.index(selected)+1,'document_name':selected,'document_type':'خدمات','family':'contracts','family_label':'العقود','content':('هذا نص افتراضي لاختبار واجهة المستند. '+selected+' ')*30,'source_file':'fictional.txt','chunk_index':1,'created_at':'2026-01-01'}], 'count':1,'limit':200,'truncated':False}
         elif path.endswith('/generate'):
             generation_requests.append(route.request.post_data_json)
-            frames=[{'type':'done','document':'هذه مسودة افتراضية لاختبار الواجهة وتتطلب مراجعة المحامي.','skill_diagnostics':{'advisory_only':True}}]
+            frames=[{'type':'done','document':'هذه مسودة افتراضية لاختبار الواجهة وتتطلب مراجعة المحامي.','skill_diagnostics':{'advisory_only':True},'session_id':draft_id}]
             route.fulfill(status=200,content_type='text/event-stream',body=''.join('data: '+json.dumps(f,ensure_ascii=False)+'\n\n' for f in frames))
             return
         elif path.endswith('/revisions'):
@@ -43,6 +45,17 @@ def main():
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
         context=browser.new_context(viewport={'width':1440,'height':1000},reduced_motion='reduce')
+        if args.enterprise_fixture:
+            origin = {'origin': args.base_url}
+            auth = context.request.post(args.base_url+'/api/enterprise/login', headers=origin,
+                data={'email':'advisor@example.invalid','password':'synthetic-password'})
+            assert auth.ok, auth.status
+            profile = context.request.get(args.base_url+'/api/enterprise/session')
+            assert profile.ok, profile.status
+            org = profile.json()['organizations'][0]
+            selection = context.request.post(args.base_url+'/api/enterprise/selection', headers=origin,
+                data={'organization':org['id'],'entity':org['entities'][0]['id']})
+            assert selection.ok, selection.status
         context.route('**/api/**',api)
         page=context.new_page()
         errors=[]
@@ -83,7 +96,7 @@ def main():
         page.get_by_role('button',name='احفظ التصحيح',exact=True).click()
         expect(page.get_by_text('حُفظ تصحيحك.',exact=True)).to_be_visible()
         assert generation_requests and revision_requests
-        assert revision_requests[0]['session_id']
+        assert revision_requests[0]['session_id'] == draft_id
         await_fonts=page.evaluate('document.fonts.ready.then(() => document.fonts.status)')
         assert await_fonts=='loaded'
         assert not external_fonts,external_fonts

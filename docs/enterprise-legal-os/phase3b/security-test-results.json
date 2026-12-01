@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "offline_python": {
+    "ran": 1584,
+    "failed": 0,
+    "skipped": 0,
+    "environment": "system Python 3.12.14"
+  },
+  "postgres_http": {
+    "ran": 12,
+    "failed": 0,
+    "skipped": 0,
+    "feature_flag_subcases": 32,
+    "environment": "venv Python, FastAPI TestClient, PostgreSQL 16.2, pgvector 0.6.2"
+  },
+  "frontend_inputs": {
+    "ran": 45,
+    "failed": 0
+  },
+  "frontend": {
+    "lint": "PASSED",
+    "ordinary_build_typescript": "PASSED",
+    "demo_build_typescript": "PASSED",
+    "identity_browser": "PASSED",
+    "existing_scoped_browser": "PASSED",
+    "demo_browser": "PASSED"
+  },
+  "local_quarantine_recovery": "PASSED",
+  "live_providers": "NOT_RUN",
+  "full_installed_runtime_historical_suite": "NOT_RUN",
+  "synthetic_authorization_cases": [
+    {
+      "scenario": "Anonymous through Next proxy",
+      "status": "PASSED",
+      "evidence": "scripts/smoke_enterprise_browser.py"
+    },
+    {
+      "scenario": "Anonymous direct backend",
+      "status": "PASSED",
+      "evidence": "test_anonymous_direct_debug_and_service_bearer"
+    },
+    {
+      "scenario": "Invalid token",
+      "status": "PASSED",
+      "evidence": "test_jwt_signature_algorithm_issuer_audience_and_expiration"
+    },
+    {
+      "scenario": "Expired token",
+      "status": "PASSED",
+      "evidence": "test_expired_session_and_cached_source_revocation"
+    },
+    {
+      "scenario": "Forged organization identifier",
+      "status": "PASSED",
+      "evidence": "test_forged_tenant_entity_matter_role_and_department"
+    },
+    {
+      "scenario": "Forged membership or role",
+      "status": "PASSED",
+      "evidence": "test_forged_tenant_entity_matter_role_and_department"
+    },
+    {
+      "scenario": "Cross-organization matter",
+      "status": "PASSED",
+      "evidence": "test_forged_tenant_entity_matter_role_and_department"
+    },
+    {
+      "scenario": "Cross-organization document",
+      "status": "PASSED",
+      "evidence": "test_storage_versioning_download_and_cross_tenant"
+    },
+    {
+      "scenario": "Unauthorized entity",
+      "status": "PASSED",
+      "evidence": "test_forged_tenant_entity_matter_role_and_department"
+    },
+    {
+      "scenario": "Unauthorized restricted matter",
+      "status": "PASSED",
+      "evidence": "test_forged_tenant_entity_matter_role_and_department"
+    },
+    {
+      "scenario": "Unauthorized document version",
+      "status": "PASSED",
+      "evidence": "test_storage_versioning_download_and_cross_tenant"
+    },
+    {
+      "scenario": "Unauthorized file download",
+      "status": "PASSED",
+      "evidence": "test_storage_versioning_download_and_cross_tenant"
+    },
+    {
+      "scenario": "Unauthorized citation preview",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "evidence": "Inline evidence from scoped retrieval; standalone citation preview route absent"
+    },
+    {
+      "scenario": "Unauthorized vector retrieval",
+      "status": "PASSED",
+      "evidence": "test_scoped_archive_vector_lexical_and_untrusted_tool_scope"
+    },
+    {
+      "scenario": "Unauthorized AI summary",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "evidence": "Real pre-model SQL filtering and dependent history revocation, model provider simulated"
+    },
+    {
+      "scenario": "Unauthorized export",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "evidence": "Document download denied; separate report export unimplemented"
+    },
+    {
+      "scenario": "Unauthorized chat-session access",
+      "status": "PASSED",
+      "evidence": "test_session_ownership_and_logout"
+    },
+    {
+      "scenario": "Unauthorized approval",
+      "status": "PASSED",
+      "evidence": "test_successful_scoped_upload_concurrency_and_version_bound_approval"
+    },
+    {
+      "scenario": "Approval applied to a different version",
+      "status": "PASSED",
+      "evidence": "test_successful_scoped_upload_concurrency_and_version_bound_approval"
+    },
+    {
+      "scenario": "Revoked membership access",
+      "status": "PASSED",
+      "evidence": "test_organization_membership_administration_and_revoked_access"
+    },
+    {
+      "scenario": "Background job after access revocation",
+      "status": "PASSED",
+      "evidence": "test_worker_rechecks_permissions_and_idempotency"
+    },
+    {
+      "scenario": "Cross-tenant cached output",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "evidence": "Owned conversation/cache path and source-revocation check, no shared cache implemented"
+    },
+    {
+      "scenario": "Demo access to enterprise data",
+      "status": "PASSED",
+      "evidence": "scripts/validate_platform_preview.py with local upstream canary"
+    },
+    {
+      "scenario": "Client-supplied administrative role",
+      "status": "PASSED",
+      "evidence": "test_forged_tenant_entity_matter_role_and_department"
+    },
+    {
+      "scenario": "Prompt-driven unauthorized tool",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "evidence": "Unknown RPC denied and model has five read-only capabilities; independent prompt-injection model evaluation not run"
+    }
+  ]
+}
