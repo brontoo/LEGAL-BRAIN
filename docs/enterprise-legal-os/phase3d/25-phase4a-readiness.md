@@ -1,0 +1,3 @@
+# Phase 4A readiness
+
+After owner review, CLM can reuse scoped document identity, immutable versions, exact-version approval, and Studio contract section provenance. Its new domain should own counterparties, obligations, lifecycle and renewal events without replacing Drafting Studio or the five permanent office members. Keep new personalities limited to implemented responsibilities. Establish an approved clause corpus, Word and real approved letterhead fidelity, and independent counsel validation before relying on contract output. Phase 4A implementation requires separate approval. [Master architecture](../README.md)

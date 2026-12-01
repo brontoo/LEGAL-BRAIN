@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "sample_renderer": "PyMuPDF 1.28.2",
+  "docx_library": "python-docx 1.2.0",
+  "word_compatible_viewer": "LibreOfficeDev 26.8.0.0.alpha0",
+  "visual_review_scope": "First rendered pages and bilingual logical page break; full file output produced.",
+  "microsoft_word": "NOT_RUN",
+  "exact_word_roundtrip": "NOT_RUN",
+  "samples": {
+    "labour": {
+      "language": "ar",
+      "docx": {
+        "structure": "PASSED",
+        "word_pages": "NOT_RUN"
+      },
+      "native_pdf": {
+        "pages": 1,
+        "fonts": [
+          "Amiri Bold",
+          "Amiri Regular",
+          "Helvetica"
+        ],
+        "out_of_page_words": 0,
+        "expected_table_and_date": true,
+        "sha256": "c2d4e041d3e41e22da80d87142600aeb3ad38909980a6e1fc1573d1ba041d57b"
+      },
+      "libreoffice": {
+        "pages": 1,
+        "fonts": [
+          "BAAAAA+NotoSans-Regular",
+          "CAAAAA+NotoSansArabic-Regular",
+          "DAAAAA+Caladea-Regular",
+          "EAAAAA+Amiri-Regular",
+          "FAAAAA+Amiri-Bold",
+          "GAAAAA+Amiri-Regular"
+        ],
+        "out_of_page_words": 0,
+        "expected_table_and_date": true,
+        "sha256": "525a8f6ec58097557eb4a7f7a507e9d4be19fdb5af2c99d062b8284a222480ed"
+      }
+    },
+    "nda": {
+      "language": "en",
+      "docx": {
+        "structure": "PASSED",
+        "word_pages": "NOT_RUN"
+      },
+      "native_pdf": {
+        "pages": 1,
+        "fonts": [
+          "Amiri Bold",
+          "Amiri Regular",
+          "Helvetica"
+        ],
+        "out_of_page_words": 0,
+        "expected_table_and_date": true,
+        "sha256": "6531beaeb43c73cba1fc69336e6614698d2b2d3168293ae3a23be47b2116f7c4"
+      },
+      "libreoffice": {
+        "pages": 2,
+        "fonts": [
+          "BAAAAA+Caladea-Regular",
+          "CAAAAA+Amiri-Bold",
+          "DAAAAA+Amiri-Bold",
+          "EAAAAA+Amiri-Regular"
+        ],
+        "out_of_page_words": 0,
+        "expected_table_and_date": true,
+        "sha256": "172f821e1da21e85fed290a155d2baffd590786e3f84d230ceea24c223d949f3"
+      }
+    },
+    "referral": {
+      "language": "bilingual",
+      "docx": {
+        "structure": "PASSED",
+        "word_pages": "NOT_RUN"
+      },
+      "native_pdf": {
+        "pages": 2,
+        "fonts": [
+          "Amiri Bold",
+          "Amiri Regular",
+          "Helvetica"
+        ],
+        "out_of_page_words": 0,
+        "expected_table_and_date": true,
+        "sha256": "ceb178e32572c6968b7b3456807adb9169d64b9abaf46ec6ebac9f512253f6b7"
+      },
+      "libreoffice": {
+        "pages": 2,
+        "fonts": [
+          "BAAAAA+NotoSans-Regular",
+          "CAAAAA+NotoSansArabic-Regular",
+          "DAAAAA+Caladea-Regular",
+          "EAAAAA+Amiri-Regular",
+          "FAAAAA+Amiri-Bold",
+          "GAAAAA+Amiri-Bold",
+          "HAAAAA+Amiri-Regular"
+        ],
+        "out_of_page_words": 0,
+        "expected_table_and_date": true,
+        "sha256": "a4e4172aef1e883a1321da51ebe80128e1dab59324068bdd0e51b5e2697f63de"
+      }
+    },
+    "native_redline": {
+      "pages": 2,
+      "fonts": [
+        "BAAAAA+NotoSans-Regular",
+        "CAAAAA+NotoSansArabic-Regular",
+        "DAAAAA+Caladea-Regular",
+        "EAAAAA+Amiri-Regular",
+        "FAAAAA+Amiri-Bold",
+        "GAAAAA+Amiri-Bold",
+        "HAAAAA+Amiri-Regular"
+      ],
+      "out_of_page_words": 0,
+      "expected_table_and_date": true,
+      "sha256": "4a2345f7670bbc940a1e96f41b8c251faa030c51f0d4899d8a63c90b1f366170"
+    }
+  }
+}

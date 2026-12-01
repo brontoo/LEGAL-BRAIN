@@ -1,0 +1,7 @@
+# LEGAL BRAIN repository guidance
+
+Preserve the Intelligent Law Office through redesigns, refactors, migrations, and future phases. The five permanent employees are أمين المكتبة (`library`), مُسوَدَّة أفندي (`drafter`), المفتش ثُغرة (`inspector`), سيبويه المُكشّر (`polisher`), and المعلم أبو الختم (`sealer`). Preserve their original portraits, names, IDs, personalities and actual workflow responsibilities. Explicit owner approval is required to remove or replace an original employee or identity asset.
+
+Use the shared Character Registry and existing authorized legal operations when extending the office. Character activity must track real workflow evidence and its provenance. Distinguish deterministic checks, model candidates, independent review and authorized human decisions. The seal indicates internal quality control. Only an authorized human may approve the exact document version. Both professional and office views share one workflow and authorization boundary.
+
+Apply nested repository guidance where relevant. Follow the phase-specific authorization and data boundaries.

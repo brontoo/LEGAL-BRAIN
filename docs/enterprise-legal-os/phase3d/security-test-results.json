@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "postgresql": "16.2",
+  "pgvector": "0.6.2",
+  "studio": {
+    "methods": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  "checks": [
+    "anonymous denial",
+    "tenant and entity boundaries",
+    "protected revision and comparison",
+    "stale and concurrent edits",
+    "locked sections",
+    "candidate replay and collateral edits",
+    "separate requester and reviewer",
+    "current exact-version export",
+    "notes excluded from clean output",
+    "wrong page and source version denial",
+    "OCR history and freshness",
+    "derived evidence revocation",
+    "lexical and vector ACL continuity"
+  ],
+  "fixture_pipeline": true,
+  "quarantine": {
+    "status": "PASSED",
+    "counts_before_and_after": {
+      "documents": 17,
+      "document_versions": 31,
+      "studio_revisions": 22,
+      "ocr_transcriptions": 2,
+      "style_profiles": 2
+    },
+    "mask_policies": 2,
+    "studio_revision_insert_revoked": true
+  },
+  "production": "NOT_APPROVED"
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "workstreams": {
+    "A_workspace": {
+      "status": "PASSED_EXECUTED_SCOPE",
+      "evidence": "single /workspace with professional and existing guided views"
+    },
+    "B_intake": {
+      "status": "PARTIAL",
+      "evidence": "typed intake, scoped matter selection, immutable authorized attachments",
+      "remaining": "automated arbitrary attachment extraction and retained draft import"
+    },
+    "C_analysis": {
+      "status": "PARTIAL",
+      "evidence": "workpapers, candidate chronology, existing case/claims/facts/deadlines path",
+      "remaining": "automatic confirmed event, claim and contradiction extraction"
+    },
+    "D_research_strategy": {
+      "status": "PARTIAL",
+      "evidence": "scoped lexical research, jurisdiction and time and strategy sorting",
+      "remaining": "semantic discovery and automatic opposing authority classification"
+    },
+    "E_drafting": {
+      "status": "PARTIAL",
+      "evidence": "section-level generation via existing engine with local fixture binding",
+      "remaining": "independent model and professional quality evaluation"
+    },
+    "F_review": {
+      "status": "PARTIAL",
+      "evidence": "exact quote, transcript age, challenge and quality checks and preserved independent engine event",
+      "remaining": "semantic legal quality"
+    },
+    "G_editor": {
+      "status": "PARTIAL",
+      "evidence": "Tiptap marks, canonical tables and blocks, direction, autosave, versioning, comparison",
+      "remaining": "rich-mark-preserving model selection edits and native editor pagination"
+    },
+    "H_controlled_editing": {
+      "status": "PARTIAL",
+      "evidence": "explicit candidate acceptance, lock, target and version binding and collateral rejection",
+      "remaining": "automated added/removed legal proposition extraction"
+    },
+    "I_writing_style": {
+      "status": "PASSED_EXECUTED_SCOPE",
+      "evidence": "user-scoped versioned, revocable and structure-only promotion"
+    },
+    "J_template": {
+      "status": "PASSED_EXECUTED_SCOPE",
+      "evidence": "versioned fictional catalog and representative structures"
+    },
+    "K_contract": {
+      "status": "PARTIAL",
+      "evidence": "deterministic clause analysis and fictional alternatives",
+      "remaining": "corporate clause and negotiation approval data"
+    },
+    "L_versions": {
+      "status": "PASSED_EXECUTED_SCOPE",
+      "evidence": "immutable named revisions, lock, visual comparison and genuine OOXML proof"
+    },
+    "M_export": {
+      "status": "PARTIAL",
+      "evidence": "editable DOCX, PDF and local LibreOffice render",
+      "remaining": "Microsoft Word and official letterheads"
+    },
+    "N_revocation": {
+      "status": "PASSED_EXECUTED_SCOPE",
+      "evidence": "derived row, preview, citation, export and browser authorization recheck; prior downloaded copies persist"
+    },
+    "O_ux": {
+      "status": "PASSED_EXECUTED_SCOPE",
+      "evidence": "three-column light layout, bilingual views, dedicated office, focus and mobile browser scope"
+    },
+    "P_security": {
+      "status": "PASSED_EXECUTED_SCOPE",
+      "evidence": "restricted PostgreSQL with scoped FKs, RLS, exact-version approval and tested isolation"
+    },
+    "30_office": {
+      "status": "PASSED_EXECUTED_SCOPE",
+      "evidence": "five original portraits and names, centralized registry, typed delegation and same underlying document"
+    }
+  }
+}

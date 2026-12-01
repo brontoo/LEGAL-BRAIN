@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "installed_offline_python": {
+    "methods": 1584,
+    "failed": 0,
+    "skipped": 0,
+    "prior_import_regressions": [
+      "office_test",
+      "smart_office"
+    ],
+    "prior_import_regressions_status": "PASSED"
+  },
+  "phase3b": {
+    "methods": 12,
+    "failed": 0,
+    "skipped": 0,
+    "flag_combinations": 32
+  },
+  "phase3c_knowledge": {
+    "methods": 7,
+    "failed": 0,
+    "skipped": 0
+  },
+  "phase3c_parser": {
+    "methods": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "phase3d_studio": {
+    "methods": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  "frontend": {
+    "lint": "PASSED",
+    "typescript_production_build": "PASSED",
+    "historical_input_checks": 45,
+    "authenticated_browser_smokes": 3,
+    "demo_build": "PASSED",
+    "demo": {
+      "route_viewport_combinations": 10,
+      "workflow_interactions": 6,
+      "denied_operations": 30,
+      "fixed_sample_operations": 2,
+      "studio_catalog_http_status": 403,
+      "upstream_canary_requests": 0
+    },
+    "studio_employee_operations_verified": [
+      "research",
+      "outline",
+      "verify",
+      "language",
+      "quality"
+    ]
+  },
+  "lawyer_validation": "NOT_RUN"
+}

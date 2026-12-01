@@ -1,0 +1,3 @@
+# Native Word Track Changes proof of concept
+
+The controlled DOCX export writes w:ins, w:del, w:delText, revision IDs, author and timestamp for ordered plain-text replacements in existing sections. The route refuses table, structure, and formatting revisions for this mode. The rendered bilingual fixture was opened and converted by local LibreOffice. The application comparison remains an independent presentation. Microsoft Word acceptance, rejection, complex field/comment interoperability and round-trip fidelity were not executed. [Renderer](../../../studio/render.py) · [Fidelity results](document-fidelity-results.json)
