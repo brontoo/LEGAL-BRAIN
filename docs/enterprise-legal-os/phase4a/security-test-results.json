@@ -1,0 +1,36 @@
+{
+  "scope": "synthetic nonproduction",
+  "status": "PASSED_EXECUTED_SCOPE",
+  "runner": "scripts/test_contract_lifecycle.py",
+  "integration_methods": 8,
+  "failures": 0,
+  "skips": 0,
+  "verified": [
+    "organization and entity scope",
+    "restricted finance reads",
+    "stale revision and stale approval",
+    "version-bound ordered approvals",
+    "signed file reconciliation",
+    "maker-checker",
+    "source revocation",
+    "restricted reminder runner",
+    "Studio export honors CLM approval"
+  ],
+  "quarantine": {
+    "denied_relation_policies": 10,
+    "worker_execute_revoked": true,
+    "linked_clean_exports_denied": true,
+    "clm_approval_denied": true,
+    "independent_approval_preserved": true,
+    "retained_table_counts": {
+      "clm_contracts": 9,
+      "clm_versions": 13,
+      "clm_entries": 13,
+      "clm_execution": 5,
+      "clm_reminders": 12,
+      "document_versions": 15
+    }
+  },
+  "environment": "local disposable PostgreSQL and pgvector, local fake ingress identities",
+  "production_assessment": "NOT_APPROVED"
+}

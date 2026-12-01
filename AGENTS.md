@@ -5,3 +5,5 @@ Preserve the Intelligent Law Office through redesigns, refactors, migrations, an
 Use the shared Character Registry and existing authorized legal operations when extending the office. Character activity must track real workflow evidence and its provenance. Distinguish deterministic checks, model candidates, independent review and authorized human decisions. The seal indicates internal quality control. Only an authorized human may approve the exact document version. Both professional and office views share one workflow and authorization boundary.
 
 Apply nested repository guidance where relevant. Follow the phase-specific authorization and data boundaries.
+
+The shared registry also includes المستشار بند (`contract_counsel`) for the authorized contract operations introduced in Phase 4A. Keep the specialist’s findings tied to exact contract versions and actual operations. Follow the permanent preservation rule for the original five.

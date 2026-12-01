@@ -1,0 +1,3 @@
+# Contract workflow evaluation
+
+Fifteen fictional scenarios comprise five development and ten held-out specimens with Arabic, English and bilingual text. Clause-engine output produced 50 exact anchored observations and 16 obligation candidates. These measures concern traceability and extraction output, while legal correctness was unevaluated. The finance fixture runner passed three arithmetic cases and the date runner passed four cases. Workflow tests exercised approval, registration, original-version immutability, amended obligations and lifecycle closure. [Fixtures](../../../clm/fixtures.py) · [Runner](../../../scripts/evaluate_contract_lifecycle.py)

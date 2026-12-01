@@ -1,0 +1,66 @@
+{
+  "scope": "synthetic nonproduction",
+  "status": "PASSED_EXECUTED_SCOPE",
+  "suites": [
+    {
+      "name": "CLM domain and database",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "Phase 3B enterprise",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "Phase 3C Knowledge Hub",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "Phase 3D Studio",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "Parser and citation",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "Historical offline Python",
+      "passed": 1584,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "Frontend input checks",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "phase3b_flag_combinations": 32,
+  "ordinary_build": "PASSED",
+  "demo_build": "PASSED",
+  "typescript": "PASSED",
+  "eslint": "PASSED",
+  "chromium_workflows": {
+    "clm": "PASSED",
+    "studio": "PASSED",
+    "knowledge_hub": "PASSED",
+    "guided": "PASSED"
+  },
+  "demo": {
+    "route_viewport_pairs": 10,
+    "failed": 0,
+    "denied_operations": 30,
+    "clm_catalog_denied": true,
+    "upstream_requests": 0
+  }
+}

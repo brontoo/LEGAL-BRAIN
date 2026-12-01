@@ -1,0 +1,52 @@
+{
+  "scope": "synthetic nonproduction",
+  "status": "PASSED_EXECUTED_SCOPE",
+  "cases": [
+    {
+      "case": "month_end",
+      "expected": "2024-02-29",
+      "actual": {
+        "status": "calculated_candidate",
+        "date": "2024-02-29",
+        "internal_reminder_at": "2024-02-29T09:00:00+04:00",
+        "count_convention": "EXCLUDE_TRIGGER",
+        "timezone": "Asia/Dubai"
+      },
+      "passed": true
+    },
+    {
+      "case": "calendar_notice",
+      "expected": "2026-12-01",
+      "actual": {
+        "status": "calculated_candidate",
+        "date": "2026-12-01",
+        "internal_reminder_at": "2026-12-01T09:00:00+04:00",
+        "count_convention": "EXCLUDE_TRIGGER",
+        "timezone": "Asia/Dubai"
+      },
+      "passed": true
+    },
+    {
+      "case": "business_with_holiday",
+      "expected": "2026-01-07",
+      "actual": {
+        "status": "calculated_candidate",
+        "date": "2026-01-07",
+        "internal_reminder_at": "2026-01-07T09:00:00+04:00",
+        "count_convention": "EXCLUDE_TRIGGER",
+        "timezone": "Asia/Dubai"
+      },
+      "passed": true
+    },
+    {
+      "case": "ambiguous",
+      "expected": null,
+      "actual": {
+        "status": "requires_clarification",
+        "reason": "calendar_unconfirmed"
+      },
+      "passed": true
+    }
+  ],
+  "calendar": "explicit synthetic calendar and timezone; contract interpretation and dispatch require human handling"
+}

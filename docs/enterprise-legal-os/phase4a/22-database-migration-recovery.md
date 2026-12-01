@@ -1,0 +1,5 @@
+# Migration and recovery
+
+The additive Phase 4A migration creates ten RLS relations, composite scoped foreign keys, indexes for register and reminders, an execution-immutability trigger and restrictive rules for CLM linked approvals. The existing document system remains the canonical store. The recovery script revokes CLM table writes and worker dispatch, masks reads under restrictive RLS, and closes CLM gates on the shared Studio and approval endpoints without deleting records. Applied only on disposable PostgreSQL. [Forward migration](../../../migrations/phase4a_contracts.sql) · [Quarantine](../../../migrations/phase4a_contracts_quarantine.sql)
+
+The quarantine rehearsal retained 9 contracts, 13 linked versions, 13 entries, 5 execution records, 12 reminders and 15 underlying document versions. It installed 10 restrictive policies, removed the worker's execute privilege, denied clean exports for linked versions and denied CLM stage decisions. An unrelated approval stage remained eligible. This rehearsal exercised the deny-first recovery path. Restoration to service with retained data was outside the executed scope.

@@ -1,0 +1,118 @@
+{
+  "scope": "synthetic nonproduction",
+  "allowed_targets": {
+    "request": [
+      "intake",
+      "cancelled"
+    ],
+    "intake": [
+      "drafting",
+      "pending_execution",
+      "cancelled",
+      "rejected"
+    ],
+    "drafting": [
+      "legal_review",
+      "cancelled",
+      "intake"
+    ],
+    "legal_review": [
+      "negotiation",
+      "internal_approval",
+      "drafting",
+      "rejected"
+    ],
+    "negotiation": [
+      "legal_review",
+      "drafting",
+      "cancelled",
+      "expired"
+    ],
+    "internal_approval": [
+      "pending_execution",
+      "negotiation",
+      "rejected",
+      "drafting"
+    ],
+    "pending_execution": [
+      "executed",
+      "negotiation",
+      "cancelled"
+    ],
+    "executed": [
+      "active",
+      "disputed",
+      "terminated"
+    ],
+    "active": [
+      "renewal_review",
+      "suspended",
+      "expired",
+      "terminated",
+      "disputed"
+    ],
+    "renewal_review": [
+      "renewed",
+      "active",
+      "expired",
+      "terminated"
+    ],
+    "renewed": [
+      "active",
+      "renewal_review",
+      "terminated"
+    ],
+    "expired": [
+      "closeout",
+      "disputed"
+    ],
+    "terminated": [
+      "closeout",
+      "disputed"
+    ],
+    "disputed": [
+      "active",
+      "suspended",
+      "terminated",
+      "closeout"
+    ],
+    "suspended": [
+      "active",
+      "terminated",
+      "disputed"
+    ],
+    "cancelled": [
+      "archived"
+    ],
+    "rejected": [
+      "archived"
+    ],
+    "closeout": [
+      "archived"
+    ],
+    "archived": []
+  },
+  "approval_policy_stage_order": {
+    "standard": {
+      "legal": 1,
+      "commercial": 2
+    },
+    "financial": {
+      "legal": 1,
+      "commercial": 2,
+      "finance": 2
+    },
+    "escalated": {
+      "legal": 1,
+      "commercial": 2,
+      "finance": 2,
+      "department": 2,
+      "executive": 3
+    }
+  },
+  "enforcement": "clm/api.py:transition",
+  "unlisted_transitions": "denied",
+  "executed_version_mutability": "immutable",
+  "external_actions": "none",
+  "concurrency": "expected record revision checked under database transaction"
+}

@@ -1,0 +1,61 @@
+{
+  "scope": "synthetic nonproduction",
+  "status": "PASSED_EXECUTED_SCOPE",
+  "cases": [
+    {
+      "case": "fixed",
+      "expected": "3000.30",
+      "actual": {
+        "currency": "AED",
+        "rounding": "HALF_UP_PER_PERIOD",
+        "scheduled": [
+          "1000.10",
+          "1000.10",
+          "1000.10"
+        ],
+        "nominal": "3000.30",
+        "committed": "3000.30",
+        "conditional": null,
+        "confirmed_payment": null
+      },
+      "passed": true
+    },
+    {
+      "case": "commission",
+      "expected": "648.148",
+      "actual": {
+        "currency": "KWD",
+        "rounding": "HALF_UP_PER_PERIOD",
+        "scheduled": [
+          "308.642",
+          "339.506"
+        ],
+        "nominal": "648.148",
+        "committed": "648.148",
+        "conditional": null,
+        "confirmed_payment": null
+      },
+      "passed": true
+    },
+    {
+      "case": "rent",
+      "expected": "3075.59",
+      "actual": {
+        "currency": "USD",
+        "rounding": "HALF_UP_PER_PERIOD",
+        "scheduled": [
+          "999.99",
+          "1024.99",
+          "1050.61"
+        ],
+        "nominal": "3075.59",
+        "committed": "3075.59",
+        "conditional": null,
+        "confirmed_payment": null
+      },
+      "passed": true
+    }
+  ],
+  "currency_conversion": "unsupported",
+  "financial_transactions": 0
+}

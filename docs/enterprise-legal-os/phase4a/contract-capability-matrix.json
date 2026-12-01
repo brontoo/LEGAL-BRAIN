@@ -1,0 +1,159 @@
+{
+  "scope": "synthetic nonproduction",
+  "workstreams": [
+    {
+      "id": "A",
+      "name": "Unified contract domain",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "source": "clm/domain.py",
+      "evidence_or_limit": "Scoped operational record references existing matters, documents and immutable versions."
+    },
+    {
+      "id": "B",
+      "name": "Lifecycle state machine",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "source": "clm/api.py",
+      "evidence_or_limit": "Reasoned transitions with source, review, approval and execution gates."
+    },
+    {
+      "id": "C",
+      "name": "Intake",
+      "status": "PARTIAL",
+      "source": "clm/api.py",
+      "evidence_or_limit": "Typed request triage, assignment and conversion. Rich supporting-document intake is incomplete."
+    },
+    {
+      "id": "D",
+      "name": "Contract register",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "source": "frontend/app/contracts/workspace.tsx",
+      "evidence_or_limit": "Scoped list and board, filters, paginated register and export."
+    },
+    {
+      "id": "E",
+      "name": "Contract workspace",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "source": "frontend/app/contracts/workspace.tsx",
+      "evidence_or_limit": "Contract detail, linked versions, review, execution and ongoing activities."
+    },
+    {
+      "id": "F",
+      "name": "Studio integration",
+      "status": "PARTIAL",
+      "source": "clm/api.py",
+      "evidence_or_limit": "Existing editor and immutable history. No verified Word round trip."
+    },
+    {
+      "id": "G",
+      "name": "Categories and templates",
+      "status": "PARTIAL",
+      "source": "clm/domain.py",
+      "evidence_or_limit": "22 categories mapped to existing structures. Corporate template governance is incomplete."
+    },
+    {
+      "id": "H",
+      "name": "Counterparties",
+      "status": "PARTIAL",
+      "source": "clm/api.py",
+      "evidence_or_limit": "Scoped records, roles and human reconciliation. No independent identity validation."
+    },
+    {
+      "id": "I",
+      "name": "Negotiation",
+      "status": "PARTIAL",
+      "source": "clm/records.py",
+      "evidence_or_limit": "Version origins, reconciliation and comparison. Native Word and external exchange are untested or excluded."
+    },
+    {
+      "id": "J",
+      "name": "Legal review",
+      "status": "PARTIAL",
+      "source": "clm/workflows.py",
+      "evidence_or_limit": "Bounded clause checks and human risk findings. Legal merits and enforceability are unvalidated."
+    },
+    {
+      "id": "K",
+      "name": "Metadata extraction",
+      "status": "PARTIAL",
+      "source": "clm/workflows.py",
+      "evidence_or_limit": "Proposal and exact source display. Generalized semantic extraction remains limited."
+    },
+    {
+      "id": "L",
+      "name": "Obligations",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "source": "clm/workflows.py",
+      "evidence_or_limit": "Candidate, source-bound confirmation and lifecycle records."
+    },
+    {
+      "id": "M",
+      "name": "Financial schedules",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "source": "clm/domain.py",
+      "evidence_or_limit": "Exact-decimal planning, currency grouping and restricted visibility."
+    },
+    {
+      "id": "N",
+      "name": "Renewal, notice and termination",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "source": "clm/domain.py",
+      "evidence_or_limit": "Anchored date rules, manual ambiguous terms and internal reminders."
+    },
+    {
+      "id": "O",
+      "name": "Approvals",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "source": "clm/workflows.py",
+      "evidence_or_limit": "Ordered synthetic stages and exact-version shared Studio release gate."
+    },
+    {
+      "id": "P",
+      "name": "Executed registration",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "source": "clm/workflows.py",
+      "evidence_or_limit": "Separate registered signed evidence, differences, maker/checker and immutable executed version."
+    },
+    {
+      "id": "Q",
+      "name": "Related agreements",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "source": "clm/workflows.py",
+      "evidence_or_limit": "Confirmed effective amendment can supersede a linked obligation with lineage."
+    },
+    {
+      "id": "R",
+      "name": "Intelligent Law Office",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "source": "frontend/lib/intelligent-office.json",
+      "evidence_or_limit": "Five originals retained. Sixth role delegated actual extraction with a labeled temporary portrait."
+    },
+    {
+      "id": "S",
+      "name": "Bilingual interface",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "source": "frontend/app/contracts/workspace.tsx",
+      "evidence_or_limit": "Arabic and English navigation and tested synthetic workflows."
+    },
+    {
+      "id": "T",
+      "name": "Reporting",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "source": "clm/api.py",
+      "evidence_or_limit": "Scoped summaries and formula-safe CSV and XLSX."
+    },
+    {
+      "id": "U",
+      "name": "Future integration",
+      "status": "PARTIAL",
+      "source": "docs/enterprise-legal-os/phase4a/21-future-module-integration.md",
+      "evidence_or_limit": "Stable relationships documented. Phase 4B remains outside scope."
+    },
+    {
+      "id": "V",
+      "name": "Security and governance",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "source": "migrations/phase4a_contracts.sql",
+      "evidence_or_limit": "RLS, scoped permissions, access rechecks, quarantine and staged approval on disposable PostgreSQL."
+    }
+  ]
+}

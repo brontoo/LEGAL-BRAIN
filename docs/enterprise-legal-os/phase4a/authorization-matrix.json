@@ -1,0 +1,26 @@
+{
+  "scope": "synthetic nonproduction",
+  "scope_key": [
+    "organization",
+    "legal_entity",
+    "matter",
+    "contract"
+  ],
+  "mechanisms": [
+    "operation permission",
+    "database RLS",
+    "assignment where applicable",
+    "linked document access",
+    "response-time contract and source checks"
+  ],
+  "roles": {
+    "requester": "create and see own scoped intake, cancel while permitted",
+    "contract_reader": "assigned or matter-scoped reads as granted; finance separately authorized",
+    "contract_manager": "scoped intake management, version links, contract updates and delegated review",
+    "stage_reviewer": "decide assigned, current-version stage when its gate is open",
+    "financial_reader": "restricted financial fields and schedules under the separate permission",
+    "execution_verifier": "confirm signed version with separate actor and required approval or registration gates",
+    "background_worker": "due internal reminders via narrow function; original actor's eligible scope and evidence rechecked"
+  },
+  "policy_source": "migrations/phase4a_contracts.sql"
+}
