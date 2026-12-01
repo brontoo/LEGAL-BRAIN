@@ -1,0 +1,161 @@
+{
+  "scope": "synthetic nonproduction",
+  "workstreams": [
+    {
+      "id": "A",
+      "title": "Unified matter",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "detail": "One operational profile on the shared matter; scoped child records."
+    },
+    {
+      "id": "B",
+      "title": "UAE classification",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "detail": "Explicit category, forum, and stage; date rules are synthetic or internally scoped."
+    },
+    {
+      "id": "C",
+      "title": "Intake and pre-litigation",
+      "status": "PARTIAL",
+      "detail": "Initial assignment and pre-litigation records; richer departmental administration remains."
+    },
+    {
+      "id": "D",
+      "title": "Operational register",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "detail": "Two views, scoped search, filters, pagination, sorting, CSV and Excel."
+    },
+    {
+      "id": "E",
+      "title": "Procedural states",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "detail": "Independent histories, expected revision and proof-dependent transitions."
+    },
+    {
+      "id": "F",
+      "title": "Parties and representation",
+      "status": "PARTIAL",
+      "detail": "Typed roles and standing flags; power-of-attorney validation remains."
+    },
+    {
+      "id": "G",
+      "title": "Matter workspace",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "detail": "Connected overview and matter sections."
+    },
+    {
+      "id": "H",
+      "title": "Evidence room",
+      "status": "PARTIAL",
+      "detail": "Exact version, page, offset and digest; reviewed OCR integration remains."
+    },
+    {
+      "id": "I",
+      "title": "Opponent analysis",
+      "status": "PARTIAL",
+      "detail": "Literal bilingual candidates only; no independent semantic or merits analysis."
+    },
+    {
+      "id": "J",
+      "title": "Chronology and fact ledger",
+      "status": "PARTIAL",
+      "detail": "Structured facts and dates; automatic contradiction handling remains."
+    },
+    {
+      "id": "K",
+      "title": "Claims and defences",
+      "status": "PARTIAL",
+      "detail": "Typed propositions, candidates, relief and links; no verified burden analysis."
+    },
+    {
+      "id": "L",
+      "title": "Research and strategy",
+      "status": "PARTIAL",
+      "detail": "Ordered strategies and source-tagged authority entries; legal applicability remains for review."
+    },
+    {
+      "id": "M",
+      "title": "Studio",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "detail": "Shared templates, context and independent document identity."
+    },
+    {
+      "id": "N",
+      "title": "Filing records",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "detail": "Exact source and dual confirmation; no provider action."
+    },
+    {
+      "id": "O",
+      "title": "Hearings",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "detail": "Date, time, timezone, outcome, location and dashboard."
+    },
+    {
+      "id": "P",
+      "title": "Experts",
+      "status": "PARTIAL",
+      "detail": "Mandate and reports; detailed procedural chain and reconciliation remain."
+    },
+    {
+      "id": "Q",
+      "title": "Judgments",
+      "status": "PARTIAL",
+      "detail": "Exact source and outcome fields; full mixed-award modeling remains."
+    },
+    {
+      "id": "R",
+      "title": "Appeals and cassation",
+      "status": "PARTIAL",
+      "detail": "Separate proceedings, parent lineage and grounds; comprehensive merits linkage remains."
+    },
+    {
+      "id": "S",
+      "title": "Deadlines",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "detail": "Bound deterministic candidates, confirmation, supersession and restricted reminder."
+    },
+    {
+      "id": "T",
+      "title": "Enforcement and recovery",
+      "status": "PARTIAL",
+      "detail": "Eligibility gate, proof of action, exact receipts; interest, assets and balances remain."
+    },
+    {
+      "id": "U",
+      "title": "Financial exposure",
+      "status": "PARTIAL",
+      "detail": "Scoped exact amount buckets; finance reconciliation remains."
+    },
+    {
+      "id": "V",
+      "title": "External counsel",
+      "status": "PARTIAL",
+      "detail": "Internal records and fee tracking; external access and integrations remain excluded."
+    },
+    {
+      "id": "W",
+      "title": "Settlement",
+      "status": "PARTIAL",
+      "detail": "Proposed versus agreed proof and receipts; installment schedules and signing remain."
+    },
+    {
+      "id": "X",
+      "title": "CLM integration",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "detail": "Authorized exact executed version and cross-module revocation checks."
+    },
+    {
+      "id": "Y",
+      "title": "Intelligent Law Office",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "detail": "Seven profiles and real matter-specific two-mode analysis."
+    },
+    {
+      "id": "Z",
+      "title": "Bilingual UX",
+      "status": "PASSED_EXECUTED_SCOPE",
+      "detail": "Connected RTL/LTR workflows, evidence preview and mobile acceptance."
+    }
+  ]
+}

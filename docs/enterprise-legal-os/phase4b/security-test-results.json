@@ -1,0 +1,35 @@
+{
+  "scope": "synthetic nonproduction",
+  "status": "PASSED_EXECUTED_SCOPE",
+  "integration_methods": 10,
+  "failures": 0,
+  "skips": 0,
+  "tested": [
+    "cross-organization",
+    "wrong entity",
+    "private matter",
+    "restricted ancestor",
+    "source and page integrity",
+    "cross-matter evidence denial",
+    "source revocation and dependent records",
+    "finance and settlement scope",
+    "maker-checker",
+    "worker after revocation",
+    "duplicate cash record",
+    "anonymous and export denial"
+  ],
+  "quarantine_restore": {
+    "retained_rows": {
+      "lit_matters": 11,
+      "lit_proceedings": 6,
+      "lit_entries": 16,
+      "lit_history": 53,
+      "lit_reminders": 3
+    },
+    "register_hidden_while_quarantined": true,
+    "detail_denied_while_quarantined": true,
+    "worker_permission_revoked_and_restored": true,
+    "restored_register_and_detail": true
+  },
+  "production": "NOT_APPROVED"
+}

@@ -1,0 +1,7 @@
+# Litigation architecture
+
+Next.js uses its authenticated BFF and the existing secure scope cookie. FastAPI validates bounded typed records. The PostgreSQL extension reuses shared matters, immutable document versions, existing audit events, Studio templates, and the restricted enterprise worker. Phase 4A's calendar calculator and authorization model inform the new deadline records.
+
+The existing case-file, fact, claim, authority, citation, deadline, agent and briefing modules operate on transient legal analysis. The new records capture operationally reviewed assertions with explicit source and reviewer. They do not introduce a second merits or citation engine. Managed-source permission and current-version checks remain in the Knowledge Hub. General conversion from operational rows into all transient engines remains partial.
+
+Source-level reference review reused the Phase 3A pins. CourtListener's Docket, DocketEntry and OpinionCluster separation informed distinct proceeding, filing, and judgment concepts. Docassemble InterviewStatus informed typed intake. Plane issue workflows, TanStack filter row models, Recharts CartesianGrid, and the pinned Awesome AI Apps paralegal, risk, retrieval and financial examples informed bounded interfaces. CourtListener and Plane were architecture references under their respective AGPL terms. No dependency or third-party code was added. [Phase 3A pins and licenses](../phase3a/04-open-source-integration-matrix.md) · [API](../../../litigation/api.py)

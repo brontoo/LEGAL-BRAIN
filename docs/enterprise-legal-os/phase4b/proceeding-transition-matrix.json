@@ -1,0 +1,138 @@
+{
+  "scope": "synthetic nonproduction",
+  "matter": {
+    "intake": [
+      "pre_litigation",
+      "active",
+      "closed"
+    ],
+    "pre_litigation": [
+      "active",
+      "settlement_review",
+      "closed"
+    ],
+    "active": [
+      "settlement_review",
+      "enforcement",
+      "closed"
+    ],
+    "settlement_review": [
+      "active",
+      "settled",
+      "closed"
+    ],
+    "settled": [
+      "enforcement",
+      "closed"
+    ],
+    "enforcement": [
+      "active",
+      "settlement_review",
+      "closed"
+    ],
+    "closed": [
+      "reopened"
+    ],
+    "reopened": [
+      "pre_litigation",
+      "active",
+      "settlement_review"
+    ]
+  },
+  "proceeding": {
+    "planned": [
+      "complaint_submitted",
+      "registered",
+      "closed"
+    ],
+    "complaint_submitted": [
+      "registered",
+      "closed"
+    ],
+    "registered": [
+      "awaiting_service",
+      "active",
+      "enforcement_initiated",
+      "closed"
+    ],
+    "awaiting_service": [
+      "active",
+      "closed"
+    ],
+    "active": [
+      "awaiting_memorandum",
+      "awaiting_expert",
+      "adjourned",
+      "reserved",
+      "judgment_issued",
+      "closed"
+    ],
+    "awaiting_memorandum": [
+      "active",
+      "adjourned",
+      "reserved"
+    ],
+    "awaiting_expert": [
+      "active",
+      "adjourned",
+      "reserved"
+    ],
+    "adjourned": [
+      "active",
+      "awaiting_expert",
+      "reserved",
+      "judgment_issued"
+    ],
+    "reserved": [
+      "active",
+      "judgment_issued"
+    ],
+    "judgment_issued": [
+      "appeal_review",
+      "cassation_review",
+      "closed"
+    ],
+    "appeal_review": [
+      "appealed",
+      "closed"
+    ],
+    "cassation_review": [
+      "cassation_filed",
+      "closed"
+    ],
+    "appealed": [
+      "remanded",
+      "closed"
+    ],
+    "cassation_filed": [
+      "remanded",
+      "closed"
+    ],
+    "remanded": [
+      "active",
+      "closed"
+    ],
+    "enforcement_initiated": [
+      "enforcement_suspended",
+      "enforcement_completed",
+      "closed"
+    ],
+    "enforcement_suspended": [
+      "enforcement_initiated",
+      "closed"
+    ],
+    "enforcement_completed": [
+      "closed"
+    ],
+    "closed": []
+  },
+  "identity": "scoped composite",
+  "source": "litigation/domain.py",
+  "controls": [
+    "expected revision",
+    "matter and proceeding scope",
+    "human operational evidence",
+    "history",
+    "independent review for definitive records"
+  ]
+}

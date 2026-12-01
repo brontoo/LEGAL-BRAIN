@@ -1,0 +1,215 @@
+{
+  "scope": "synthetic nonproduction",
+  "fixture": "scripts/evaluate_litigation.py",
+  "cases": [
+    {
+      "name": "commercial_payment",
+      "split": "development",
+      "language": "en",
+      "expected_markers": [
+        "claim"
+      ],
+      "actual_markers": [
+        "claim"
+      ],
+      "exact_passages": 1,
+      "emitted": 1,
+      "matched_labels": true
+    },
+    {
+      "name": "labour_dispute",
+      "split": "development",
+      "language": "ar",
+      "expected_markers": [
+        "claim"
+      ],
+      "actual_markers": [
+        "claim"
+      ],
+      "exact_passages": 1,
+      "emitted": 1,
+      "matched_labels": true
+    },
+    {
+      "name": "brokerage_commission",
+      "split": "development",
+      "language": "en",
+      "expected_markers": [
+        "claim"
+      ],
+      "actual_markers": [
+        "claim"
+      ],
+      "exact_passages": 1,
+      "emitted": 1,
+      "matched_labels": true
+    },
+    {
+      "name": "rental_eviction",
+      "split": "development",
+      "language": "ar",
+      "expected_markers": [
+        "defence"
+      ],
+      "actual_markers": [
+        "defence"
+      ],
+      "exact_passages": 1,
+      "emitted": 1,
+      "matched_labels": true
+    },
+    {
+      "name": "contract_termination",
+      "split": "development",
+      "language": "bilingual",
+      "expected_markers": [
+        "defence",
+        "claim"
+      ],
+      "actual_markers": [
+        "defence",
+        "claim"
+      ],
+      "exact_passages": 2,
+      "emitted": 2,
+      "matched_labels": true
+    },
+    {
+      "name": "debt_recovery",
+      "split": "held_out",
+      "language": "en",
+      "expected_markers": [
+        "claim"
+      ],
+      "actual_markers": [
+        "claim"
+      ],
+      "exact_passages": 1,
+      "emitted": 1,
+      "matched_labels": true
+    },
+    {
+      "name": "corporate_dispute",
+      "split": "held_out",
+      "language": "ar",
+      "expected_markers": [
+        "claim"
+      ],
+      "actual_markers": [
+        "claim"
+      ],
+      "exact_passages": 1,
+      "emitted": 1,
+      "matched_labels": true
+    },
+    {
+      "name": "expert_accounting",
+      "split": "held_out",
+      "language": "bilingual",
+      "expected_markers": [
+        "procedure"
+      ],
+      "actual_markers": [
+        "procedure"
+      ],
+      "exact_passages": 1,
+      "emitted": 1,
+      "matched_labels": true
+    },
+    {
+      "name": "partial_judgment",
+      "split": "held_out",
+      "language": "en",
+      "expected_markers": [
+        "procedure"
+      ],
+      "actual_markers": [
+        "procedure"
+      ],
+      "exact_passages": 1,
+      "emitted": 1,
+      "matched_labels": true
+    },
+    {
+      "name": "dismissal_to_appeal",
+      "split": "held_out",
+      "language": "en",
+      "expected_markers": [
+        "procedure",
+        "procedure"
+      ],
+      "actual_markers": [
+        "procedure",
+        "procedure"
+      ],
+      "exact_passages": 2,
+      "emitted": 2,
+      "matched_labels": true
+    },
+    {
+      "name": "cassation_and_remand",
+      "split": "held_out",
+      "language": "ar",
+      "expected_markers": [
+        "procedure"
+      ],
+      "actual_markers": [
+        "procedure"
+      ],
+      "exact_passages": 1,
+      "emitted": 1,
+      "matched_labels": true
+    },
+    {
+      "name": "execution",
+      "split": "held_out",
+      "language": "bilingual",
+      "expected_markers": [
+        "procedure"
+      ],
+      "actual_markers": [
+        "procedure"
+      ],
+      "exact_passages": 1,
+      "emitted": 1,
+      "matched_labels": true
+    },
+    {
+      "name": "execution_objection",
+      "split": "held_out",
+      "language": "ar",
+      "expected_markers": [
+        "defence"
+      ],
+      "actual_markers": [
+        "defence"
+      ],
+      "exact_passages": 1,
+      "emitted": 1,
+      "matched_labels": true
+    },
+    {
+      "name": "partial_recovery",
+      "split": "held_out",
+      "language": "en",
+      "expected_markers": [],
+      "actual_markers": [],
+      "exact_passages": 0,
+      "emitted": 0,
+      "matched_labels": true
+    },
+    {
+      "name": "settlement_schedule",
+      "split": "held_out",
+      "language": "ar",
+      "expected_markers": [],
+      "actual_markers": [],
+      "exact_passages": 0,
+      "emitted": 0,
+      "matched_labels": true
+    }
+  ],
+  "exact_spans": 15,
+  "spans": 15,
+  "representative_legal_ground_truth": "NOT_RUN"
+}

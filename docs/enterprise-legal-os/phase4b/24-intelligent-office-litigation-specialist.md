@@ -1,0 +1,5 @@
+# أبو الدفوع and the Intelligent Law Office
+
+The central registry introduces `litigation_strategist`, أبو الدفوع, Chief Litigation Strategist. The six existing employees retain profiles, portraits and workflow participation. The specialist actually analyzes selected authorized opponent and judgment pages. Findings expose categories, literal passages, offsets, source version and human review status. No autonomous collaboration is simulated. Existing employees keep their established capabilities across Studio, Knowledge Hub and CLM.
+
+The temporary portrait is clearly labeled. For the permanent portrait, create a compatible semi-realistic professional portrait of an experienced male litigation specialist in a navy business suit and burgundy tie with a neatly organized court dossier. Use a composed, analytical expression, neutral background and restrained warm lighting. Avoid logos or court insignia. The existing contract specialist art brief remains in Phase 4A. [Character registry](../../../frontend/lib/intelligent-office.json)

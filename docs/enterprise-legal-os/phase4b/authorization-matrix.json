@@ -1,0 +1,13 @@
+{
+  "scope": "synthetic nonproduction",
+  "enforcement": "migrations/phase4b_litigation.sql",
+  "roles": {
+    "reader": "explicit shared matter and permitted proceeding access; restricted sources require existing document access",
+    "advisor": "in-scope intake, procedures, entries, review, finance and export according to capability",
+    "reviewer": "independent actor for deadlines, judgments, filings, enforcement and money",
+    "authorized_finance": "separate scoped financial and settlement access",
+    "external_counsel": "internal-only records; no counsel identity access workflow",
+    "worker": "narrow internal reminder function reauthorizes the originating reviewer and evidence"
+  },
+  "response_time": "recheck matter, proceeding, linked evidence, contract and dependent rows before response delivery"
+}

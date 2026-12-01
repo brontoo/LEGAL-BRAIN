@@ -1,0 +1,28 @@
+{
+  "scope": "synthetic nonproduction",
+  "cases": [
+    {
+      "name": "separate_cash_by_currency_and_confirmation",
+      "expected": {
+        "AED": {
+          "recovery.received.receivable.principal": "40.35"
+        },
+        "USD": {
+          "recovery.received.receivable.principal": "6.95"
+        }
+      },
+      "actual": {
+        "AED": {
+          "recovery.received.receivable.principal": "40.35"
+        },
+        "USD": {
+          "recovery.received.receivable.principal": "6.95"
+        }
+      },
+      "passed": true
+    }
+  ],
+  "duplicates_tested": true,
+  "payments_executed": 0,
+  "reconciliation": "PARTIAL"
+}

@@ -1,0 +1,66 @@
+{
+  "scope": "synthetic nonproduction",
+  "status": "PASSED_EXECUTED_SCOPE",
+  "tests": [
+    {
+      "suite": "litigation",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "phase4a",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "phase3d",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "phase3c",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "phase3b",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "parser_and_ocr",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "historical",
+      "passed": 1584,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "frontend_input_checks": 45,
+  "eslint": "PASSED",
+  "typescript": "PASSED",
+  "ordinary_next_build": "PASSED",
+  "browser_journeys": {
+    "litigation": "PASSED",
+    "clm": "PASSED",
+    "studio": "PASSED",
+    "knowledge": "PASSED",
+    "guided": "PASSED",
+    "authentication": "PASSED"
+  },
+  "demo_isolation": "PASSED",
+  "fixture_baseline": {
+    "phase4a": 13,
+    "working_tree": "clean",
+    "engine": "PostgreSQL 16.2, pgvector 0.6.2"
+  }
+}
