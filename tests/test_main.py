@@ -798,6 +798,8 @@ class TestStreamAgent(MainTestBase):
         self.assertIn(main.STAGE_EVIDENCE_FOUND, messages)
         self.assertIn(main.STAGE_DRAFTING, messages)
         self.assertIn(main.STAGE_VERIFYING, messages)
+        self.assertEqual(stages[-1].key, "seal")
+        self.assertIn("المراجع البشري", stages[-1].message)
 
     def test_each_stage_carries_a_stable_key(self):
         """

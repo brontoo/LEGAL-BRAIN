@@ -87,7 +87,7 @@ const TEAM: Worker[] = [
   {
     key: "sealer",
     name: "المعلم أبو الختم",
-    role: "الاعتماد والختم",
+    role: "ختم الجودة الداخلي",
     icon: Stamp,
     color: "#f472b6",
     glow: "rgba(244,114,182,0.35)",

@@ -99,6 +99,7 @@ def main():
         page.goto(args.base_url+'/workspace')
         page.get_by_placeholder('مثال: مطالبة مالية بقيمة 20,000 درهم عن فواتير غير مسددة...').fill('طلب افتراضي لاختبار واجهة الصياغة فقط')
         page.get_by_role('button',name='ابدأ الصياغة',exact=False).click()
+        expect(page.get_by_text('المسودّة جاهزة للمراجعة البشرية',exact=True)).to_be_visible(timeout=15000)
         expect(page.get_by_role('button',name='عدّل واحفظ نسختك',exact=False)).to_be_visible(timeout=15000)
         page.get_by_role('button',name='عدّل واحفظ نسختك',exact=False).click()
         page.get_by_role('textbox',name='نسختك المعتمدة من المستند').fill('نسخة افتراضية معدلة لاختبار حفظ التصحيح فقط.')

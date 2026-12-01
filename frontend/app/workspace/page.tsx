@@ -4297,7 +4297,7 @@ export default function Workspace() {
                 <div className="bg-slate-100 p-4 border-b flex justify-between items-center">
                   <div className="flex items-center gap-2 text-green-600 font-semibold">
                     <CheckCircle className="w-5 h-5" />
-                    {DEMO_MODE ? "مثال خيالي ثابت — غير معتمد قانونياً" : "تمت الصياغة والاعتماد"}
+                    {DEMO_MODE ? "مثال خيالي ثابت — غير معتمد قانونياً" : "المسودّة جاهزة للمراجعة البشرية"}
                   </div>
                   <Button variant="outline" size="sm" disabled={DEMO_MODE} onClick={() => { if (!DEMO_MODE) void navigator.clipboard.writeText(cleanDocument); }}>
                     نسخ المستند
