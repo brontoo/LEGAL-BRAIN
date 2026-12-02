@@ -279,7 +279,7 @@ export function LitigationWorkspace({initialSelected="",initialProceedings=false
   function office(){
     const person=portraits[profile];
     const results=detail?.entries.filter(row=>["opponent_analysis","judgment_analysis"].includes(row.kind))??[];
-    return <><div className="lit-team">{Object.values(portraits).filter(member=>member.id!=="mail_courier").map(member=><button key={member.id} type="button"
+    return <><div className="lit-team">{Object.values(portraits).filter(member=>!["mail_courier","corporate_records_officer"].includes(member.id)).map(member=><button key={member.id} type="button"
       aria-pressed={member.id===profile} onClick={()=>setProfile(member.id as keyof typeof portraits)}>
       {member.portrait?<div aria-hidden="true" className="lit-portrait" style={{backgroundImage:"url("+member.portrait+")"}}/>:
         <div className="lit-portrait lit-placeholder"><Scale aria-hidden="true" size={22}/><small>{t("Temporary portrait","صورة مؤقتة")}</small></div>}
@@ -309,7 +309,7 @@ export function LitigationWorkspace({initialSelected="",initialProceedings=false
       {section==="overview"&&<><div className="lit-overview">{[["description","Dispute","النزاع"],["represented","Represented party","الطرف الممثل"],
         ["opponent","Opposing party","الخصم"],["requested_outcome","Requested outcome","النتيجة المطلوبة"]].map(([id,en,ar])=>
         <article key={id} className="lit-record"><h3>{t(en,ar)}</h3><p dir="auto">{detail.matter.profile?.[id]||t("Unrecorded","غير مسجل")}</p></article>)}</div>
-        {transition(detail.matter,false)}<Link className={buttonClass} href={"/mail?target_kind=matter&target="+detail.matter.matter_id}>{t("Correspondence","المراسلات")}</Link><h3>{t("Activity history","سجل النشاط")}</h3><ol className="lit-history">{detail.history.map(item=>
+        {transition(detail.matter,false)}<Link className={buttonClass} href={"/corporate?matter="+detail.matter.matter_id}>{t("Recorded representation","التمثيل المسجّل")}</Link><Link className={buttonClass} href={"/mail?target_kind=matter&target="+detail.matter.matter_id}>{t("Correspondence","المراسلات")}</Link><h3>{t("Activity history","سجل النشاط")}</h3><ol className="lit-history">{detail.history.map(item=>
           <li key={item.id}><time dir="ltr">{item.created_at.slice(0,10)}</time> <strong>{item.outcome?label(item.outcome):item.code}</strong>
             {item.reason&&<p dir="auto">{item.reason}</p>}</li>)}</ol></>}
       {section==="proceedings"&&proceedingTree()}

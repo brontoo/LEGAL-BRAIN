@@ -73,14 +73,14 @@ function useGeneration(){
   return {advance:useCallback(()=>++tracker.current,[]),generation:useCallback(()=>tracker.current,[])};
 }
 
-export function MailWorkspace({initialTarget}:{initialTarget:string}){
+export function MailWorkspace({initialTarget,initialMessage,initialMailbox}:{initialTarget:string;initialMessage?:Message;initialMailbox?:string}){
   const [language,setLanguage]=useState<"ar"|"en">("ar");
-  const [view,setView]=useState("register");
+  const [view,setView]=useState(initialMessage?"detail":"register");
   const [boxes,setBoxes]=useState<Mailbox[]>([]);
-  const [selectedBox,setSelectedBox]=useState("");
+  const [selectedBox,setSelectedBox]=useState(initialMailbox??"");
   const [list,setList]=useState<Register>();
   const [detail,setDetail]=useState<Detail>();
-  const [selected,setSelected]=useState<Message>();
+  const [selected,setSelected]=useState<Message|undefined>(initialMessage);
   const [filter,setFilter]=useState("");
   const [offset,setOffset]=useState(0);
   const [thread,setThread]=useState("");
@@ -235,7 +235,7 @@ export function MailWorkspace({initialTarget}:{initialTarget:string}){
   function office(){
     const person=members[profile];
     return <div className="mail-office">
-      <div className="mail-team">{Object.values(members).map(member=><button key={member.id} type="button" aria-pressed={member.id===profile}
+      <div className="mail-team">{Object.values(members).filter(member=>member.id!=="corporate_records_officer").map(member=><button key={member.id} type="button" aria-pressed={member.id===profile}
         onClick={()=>setProfile(member.id as keyof typeof members)}>
         {member.portrait?<span className="mail-portrait" style={{backgroundImage:"url("+member.portrait+")"}} aria-hidden="true"/>:
           <span className="mail-portrait placeholder"><MailCheck size={22}/><small>{t("Temporary portrait","صورة مؤقتة")}</small></span>}

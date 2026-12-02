@@ -113,6 +113,10 @@ export default async function RootLayout({
 
         {/* المساحة الرئيسية */}
         <main className="flex h-screen flex-1 flex-col overflow-hidden">
+          <details className="lb-mobile-navigation">
+            <summary>التنقل</summary>
+            <SiteNav permissions={permissions} signedIn={!!profile} mobile />
+          </details>
           <DemoNotice />
           <header className="lb-shell-toolbar z-10 flex h-16 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950 ps-8 pe-8">
             <div className="font-heading text-sm text-slate-500">

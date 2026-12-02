@@ -5,9 +5,10 @@ from pathlib import Path
 from scripts.test_legal_mail import MailIntegration, ROOT
 
 
-def seed_workspace():
-    MailIntegration.setUpClass()
-    data=MailIntegration()
+def seed_workspace(existing=None):
+    if existing is None:
+        MailIntegration.setUpClass()
+    data=existing or MailIntegration()
     gmail=data.create("gmail",address="cedar-legal@example.invalid",label="Fictional Cedar Legal")
     graph=data.create("graph",address="harbour-legal@example.invalid",label="Fictional Harbour Legal")
     for box in (gmail,graph):
@@ -31,7 +32,7 @@ def seed_workspace():
     attachment=next(a for a in data.call("GET",path).json()["attachments"] if a["state"]=="quarantined")
     data.call("POST",path+"/attachments/"+attachment["id"]+"/review",
               {"decision":"confirmed","reason":"Plain text fixture"},who="reviewer")
-    return MailIntegration.client.app
+    return data.client.app
 
 
 if __name__=="__main__":

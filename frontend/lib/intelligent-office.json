@@ -282,5 +282,40 @@
       "ar": "النتائج مرشحة. المراجعة والاعتماد بيد البشر. الإرسال محاكاة محلية فقط.",
       "en": "Findings require human review. Outbound processing is a local simulation."
     }
+  },
+  "corporate_records_officer": {
+    "id": "corporate_records_officer",
+    "name": {
+      "ar": "ناظر السجلات",
+      "en": "Chief Corporate Records & Governance Officer"
+    },
+    "role": {
+      "ar": "حوكمة الشركات ومراجعة السجلات",
+      "en": "Corporate governance and register review"
+    },
+    "personality": {
+      "ar": "منضبط ودقيق؛ لا يقبل تعديلاً بلا تاريخ ومستند.",
+      "en": "Meticulous and disciplined, with a dry impatience for undated or unsupported records."
+    },
+    "portrait": null,
+    "legacy_stages": [],
+    "operations": [
+      "governance_consistency",
+      "governance_extract",
+      "workpaper_register_query"
+    ],
+    "output_types": [
+      "source_bound_discrepancy_candidates",
+      "reviewed_register_projection",
+      "renewal_candidates"
+    ],
+    "review_responsibilities": {
+      "ar": "فحص المصادر المتاحة وتحديد التعارضات والمواعيد المرشحة للمراجعة.",
+      "en": "Inspect authorized sources and flag discrepancies and renewal candidates for review."
+    },
+    "limitations": {
+      "ar": "المخرجات مرشحة. لا يعتمد المعاملات ولا يقرر الصلاحية القانونية.",
+      "en": "Findings are candidates. The officer cannot approve transactions or determine legal authority."
+    }
   }
 }

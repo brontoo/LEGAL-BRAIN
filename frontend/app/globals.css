@@ -241,3 +241,24 @@
     -webkit-mask-size: contain;
   }
 }
+.lb-mobile-navigation {display:none}
+@media(max-width:640px) {
+  body > .lb-shell-navigation {display:none}
+  .lb-mobile-navigation {
+    display:block;flex-shrink:0;position:relative;z-index:25;background:#172234;color:#f1f5f9;
+    border-bottom:1px solid #3d4d64
+  }
+  .lb-mobile-navigation > summary {display:block;padding:7px 16px;cursor:pointer;font-size:.8rem}
+  .lb-mobile-navigation > summary:focus-visible {outline:2px solid #9bc0dc;outline-offset:-3px}
+  .lb-mobile-navigation > nav {
+    position:absolute;inset-inline:0;top:100%;max-height:60vh;background:#172234;
+    border-bottom:1px solid #465871;box-shadow:0 6px 13px #11243f35
+  }
+  body:has(.mail-center,.clm,.litigation,.studio,.knowledge-hub,.wp-center) .lb-mobile-navigation,
+  body:has(.mail-center,.clm,.litigation,.studio,.knowledge-hub,.wp-center) .lb-mobile-navigation > nav {
+    background:white;color:#334155;border-color:#d5dce5;
+    --color-slate-900:#eaf1f7;--color-slate-800:#dce3eb;--color-slate-700:#9eb1c5;--color-slate-600:#566980;
+    --color-slate-500:#425972;--color-slate-400:#3e5871;--color-slate-300:#284861;--color-slate-200:#213e55;
+    --color-slate-100:#143650;--color-slate-50:#122e44;--color-amber-500:#416482
+  }
+}

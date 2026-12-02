@@ -51,18 +51,20 @@ const ROUTE_PERMISSION: Record<string, string> = {
   "/contracts": "clm.read", "/workspace": "draft.generate", "/chat": "conversation.write", "/library": "archive.search",
 };
 
-export function SiteNav({ permissions, signedIn }: { permissions: string[]; signedIn: boolean }) {
+export function SiteNav({ permissions, signedIn, mobile = false }: { permissions: string[]; signedIn: boolean; mobile?: boolean }) {
   const pathname = usePathname();
 
   return (
-    <nav className="flex-1 overflow-y-auto">
+    <nav aria-label="التنقل الرئيسي" className="flex-1 overflow-y-auto" onClick={mobile ? event => {
+      if ((event.target as HTMLElement).closest("a")) event.currentTarget.closest("details")?.removeAttribute("open");
+    } : undefined}>
       <div className="border-b border-slate-800 px-5 py-2.5">
         <span className="text-[10px] tracking-[0.25em] text-slate-600">الفهرس</span>
       </div>
 
       <ul>
         {!DEMO_MODE && signedIn && <li className="border-b border-slate-800 px-5 py-3">
-          <Link href="/foundation" className="text-sm text-slate-200">إعدادات مساحة العمل</Link>
+          <Link href="/foundation" aria-current={pathname === "/foundation" ? "page" : undefined} className="text-sm text-slate-200">إعدادات مساحة العمل</Link>
         </li>}
         {!DEMO_MODE && signedIn && permissions.includes("clm.read") && <li className="border-b border-slate-800 px-5 py-3">
           <Link href="/contracts" aria-current={pathname === "/contracts" ? "page" : undefined} className="text-sm text-slate-200">إدارة العقود</Link>
@@ -73,6 +75,9 @@ export function SiteNav({ permissions, signedIn }: { permissions: string[]; sign
         {!DEMO_MODE && signedIn && permissions.includes("mail.read") && <li className="border-b border-slate-800 px-5 py-3">
           <Link href="/mail" aria-current={pathname === "/mail" ? "page" : undefined} className="text-sm text-slate-200">البريد القانوني</Link>
         </li>}
+        {!DEMO_MODE && signedIn && [["/workpapers","workpaper.read","أوراق العمل القانونية"],["/corporate","governance.read","شؤون الشركات"]]
+          .filter(([,permission])=>permissions.includes(permission)).map(([href,,label])=><li key={href} className="border-b border-slate-800 px-5 py-3">
+            <Link href={href} aria-current={pathname === href ? "page" : undefined} className="text-sm text-slate-200">{label}</Link></li>)}
         {ITEMS.filter((item) => DEMO_MODE || signedIn && (!ROUTE_PERMISSION[item.href]
           || (permissions.includes(ROUTE_PERMISSION[item.href]) || item.href === "/library" && permissions.includes("knowledge.admin")))).map((item) => {
           const active = pathname === item.href;
