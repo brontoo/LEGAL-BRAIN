@@ -9,3 +9,5 @@ Apply nested repository guidance where relevant. Follow the phase-specific autho
 The shared registry also includes المستشار بند (`contract_counsel`) for the authorized contract operations introduced in Phase 4A. Keep the specialist’s findings tied to exact contract versions and actual operations. Follow the permanent preservation rule for the original five.
 
 The shared registry includes أبو الدفوع (`litigation_strategist`) for authorized, source-bound litigation analysis. Preserve all seven existing profiles and keep the litigation specialist's findings tied to real operations and immutable evidence. Procedural review, filing records, and decisions remain under authorized human control.
+
+The shared registry includes ساعي البريد (`mail_courier`) for source-bound correspondence analysis. Preserve the eight office roles and their existing workflow participation. Message analysis and drafting templates produce reviewable candidates. Outbound approval remains under separate human control, and Phase 4C mail transport is synthetic only.

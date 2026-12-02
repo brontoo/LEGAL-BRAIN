@@ -1,0 +1,9 @@
+# Security and recovery
+
+Consent, membership, entity scope and a mailbox role govern reads, mutation, and review. The owner manages grants and synchronizes the fixture. An operator can analyze and draft within the mailbox but cannot administer consent. Reviewers must have an assigned mailbox role and enterprise review permission. The API rechecks mailbox, source version, relevant target and released attachment access just before sending a response. The browser refreshes permissions and clears sensitive views on visibility changes. Previously displayed or downloaded content cannot be remotely erased.
+
+Replayed source identity and version must match the retained digest. Older revisions cannot replace newer records, and withdrawn or superseded source versions disappear from the normal API. Source-bound findings, follow-ups, links, attachments and draft responses follow that visibility boundary. The review path checks both the source mailbox and destination before approving a link. A prompt-like message in the fixture produced an analysis record only.
+
+The worker has execute permission on a restricted function. It checks current consent, author and reviewer eligibility, the exact source and immutable envelope, approval age, recipient domain, and released attachment digests. The queue uses row locking and a mailbox advisory lock. A mismatch cancels the attempt. Audit rows capture action, actor, outcome, and record ID. Worker receipts represent local simulation only.
+
+The disposable database quarantine and restore exercise retained all seven mail tables, denied register and message access, and disabled the worker. Restore reopened the exact retained source. [Forward migration](../../../migrations/phase4c_mail.sql) · [Quarantine](../../../migrations/phase4c_mail_quarantine.sql) · [Restore](../../../migrations/phase4c_mail_restore.sql)

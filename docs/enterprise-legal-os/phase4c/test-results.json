@@ -1,0 +1,89 @@
+{
+  "status": "PASSED_EXECUTED_SCOPE",
+  "scope": "synthetic nonproduction only",
+  "database": "PostgreSQL 16.2 with pgvector 0.6.2 on a private Unix socket",
+  "verification_date": "2026-12-02",
+  "suites": {
+    "phase_4c": {
+      "passed": 14,
+      "failures": 0,
+      "skips": 0
+    },
+    "phase_4b": {
+      "passed": 13,
+      "failures": 0,
+      "skips": 0
+    },
+    "phase_4a": {
+      "passed": 13,
+      "failures": 0,
+      "skips": 0
+    },
+    "phase_3d": {
+      "passed": 9,
+      "failures": 0,
+      "skips": 0
+    },
+    "phase_3c": {
+      "passed": 7,
+      "failures": 0,
+      "skips": 0
+    },
+    "phase_3b": {
+      "passed": 12,
+      "failures": 0,
+      "skips": 0
+    },
+    "parser_and_ocr": {
+      "passed": 6,
+      "failures": 0,
+      "skips": 0
+    },
+    "historical_offline": {
+      "passed": 1584,
+      "failures": 0,
+      "skips": 0
+    }
+  },
+  "frontend_checks": {
+    "input_checks": 45,
+    "lint": "PASSED",
+    "typescript": "PASSED",
+    "ordinary_build": "PASSED",
+    "demo_build": "PASSED",
+    "demo": {
+      "home": 200,
+      "mail_page": 307,
+      "register": 403,
+      "write": 403
+    }
+  },
+  "security": [
+    "cross-organization and entity denial",
+    "wrong mailbox batch rejected",
+    "historical revisions denied",
+    "source and consent revocation",
+    "attachment quarantine and retraction",
+    "independent digest-bound approval",
+    "simulated once",
+    "blocked real addresses",
+    "prompt-like text had no operational effect",
+    "containment and restore retained rows"
+  ],
+  "chromium": {
+    "screenshots": 12,
+    "synthetic_workflow": "PASSED",
+    "mobile_rtl": true,
+    "independent_reviewer": true,
+    "local_simulation_receipt": true
+  },
+  "readiness": {
+    "controlled_phase_4c": "PASSED_EXECUTED_SCOPE",
+    "binary_preview_and_scanning": "BLOCKED",
+    "live_providers": "BLOCKED",
+    "external_delivery": "BLOCKED",
+    "production": "NOT_APPROVED",
+    "phase_4d_handoff": "DOCUMENTED",
+    "phase_4d_implementation": "NOT_STARTED"
+  }
+}

@@ -36,9 +36,14 @@
     "independent_legal_validation": "NOT_RUN",
     "live_court_integrations": "BLOCKED",
     "production": "NOT_APPROVED",
-    "phase_4c": "NOT_APPROVED"
+    "phase_4c": "APPROVED_SYNTHETIC_DEVELOPMENT"
   },
   "production_authorized": false,
-  "phase_4c_started": false,
-  "date": "2026-12-01"
+  "phase_4c_started": true,
+  "date": "2026-12-01",
+  "phase_4c_owner_authorization": {
+    "date": "2026-12-02",
+    "scope": "synthetic development only",
+    "production_authorized": false
+  }
 }

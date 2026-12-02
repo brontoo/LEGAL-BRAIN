@@ -1,6 +1,6 @@
 # LEGAL BRAIN enterprise architecture
 
-LEGAL BRAIN shares a modular Next.js, FastAPI and PostgreSQL foundation for scoped documents, evidence, legal workpapers and review. Each phase builds on the same authorization and source lineage. [Phase 3A architecture](phase3a/06-target-enterprise-architecture.md) · [Phase 3B security](phase3b/README.md) · [Phase 3C Knowledge Hub](phase3c/README.md) · [Phase 3D Drafting Studio](phase3d/README.md) · [Phase 4A Contract Lifecycle](phase4a/README.md) · [Phase 4B Litigation Center](phase4b/README.md)
+LEGAL BRAIN shares a modular Next.js, FastAPI and PostgreSQL foundation for scoped documents, evidence, legal workpapers and review. Each phase builds on the same authorization and source lineage. [Phase 3A architecture](phase3a/06-target-enterprise-architecture.md) · [Phase 3B security](phase3b/README.md) · [Phase 3C Knowledge Hub](phase3c/README.md) · [Phase 3D Drafting Studio](phase3d/README.md) · [Phase 4A Contract Lifecycle](phase4a/README.md) · [Phase 4B Litigation Center](phase4b/README.md) · [Phase 4C Legal Mail Center](phase4c/README.md)
 
 ## Permanent Intelligent Law Office identity
 
