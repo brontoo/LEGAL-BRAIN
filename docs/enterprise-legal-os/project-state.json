@@ -1,0 +1,89 @@
+{
+  "repository": "brontoo/LEGAL-BRAIN",
+  "visibility": "PUBLIC",
+  "development_branch": "feature/phase4d-workpapers-corporate-affairs",
+  "development_checkpoint": "c416334407d426c05c0c51cba657c355a0978e21",
+  "release_branch": "release/vercel-integration",
+  "recovery_branch": "backup/legal-brain-pre-vercel-deployment-20261202",
+  "checkpoints": {
+    "3B": "31cc394ca97f6ba70799cc22f8c86f534449adc3",
+    "3A": "1d7b9254a41a19697fa728f55d16cee86b2d7242",
+    "Office": "15d2a8b6cb4fbbb56bedab8fdb7414396445a7a2",
+    "3C": "6297287114390969f69db2877594956e2bee03af",
+    "3D": "8e1544012b1b7fb9bc2a5e050cbb20b086bc4408",
+    "4A": "02f4c76ea75f149ed1e654cdb5716e0d281ff5e1",
+    "4B": "4ce845ed731764c10fea17e7feb2d93a48efaeea",
+    "4C": "e4185ef54c9866c9d86c1e9337acba8eff262cb3",
+    "4D": "c416334407d426c05c0c51cba657c355a0978e21"
+  },
+  "office_registry": [
+    "library",
+    "drafter",
+    "inspector",
+    "polisher",
+    "sealer",
+    "contract_counsel",
+    "litigation_strategist",
+    "mail_courier",
+    "corporate_records_officer"
+  ],
+  "hosted_deployment_status": "BLOCKED",
+  "enterprise_production_status": "NOT_APPROVED",
+  "phase5a": "HANDOFF_ONLY",
+  "requirements": [
+    {
+      "phase": "3A",
+      "title": "Architecture research and phased plan",
+      "status": "Documented",
+      "remaining": "Track implementation and validate licenses when integrating third-party code"
+    },
+    {
+      "phase": "3B",
+      "title": "Identity, entity and matter authorization, approvals, audit and jobs",
+      "status": "Synthetic scope exercised",
+      "remaining": "Hosted IdP, runtime role grants, recovery and residency"
+    },
+    {
+      "phase": "3C",
+      "title": "Knowledge Hub, reviewed citations, scoped synthetic sources",
+      "status": "Partial",
+      "remaining": "Scan binary uploads, qualify object storage and evaluate retrieval and OCR"
+    },
+    {
+      "phase": "3D",
+      "title": "Bilingual Studio, immutable revisions, review and exports",
+      "status": "Partial",
+      "remaining": "Word interoperability, semantic support and independent legal assessment"
+    },
+    {
+      "phase": "4A",
+      "title": "Contract lifecycle, evidence, negotiation and obligations",
+      "status": "Partial",
+      "remaining": "Legal review of execution and broader financial reconciliation"
+    },
+    {
+      "phase": "4B",
+      "title": "Litigation Center, proceedings, scope, approvals and deadlines",
+      "status": "Partial",
+      "remaining": "Procedural calendar and judgment, appeal and enforcement coverage"
+    },
+    {
+      "phase": "4C",
+      "title": "Mail Center, incremental synthetic sync and outbound approval",
+      "status": "Partial",
+      "remaining": "Binary scanning, live connectors and external dispatch remain disallowed"
+    },
+    {
+      "phase": "4D",
+      "title": "Workpapers, corporate governance and ninth office specialist",
+      "status": "Partial",
+      "remaining": "Large-grid workflows, ownership detail, extraction quality and cross-module depth"
+    },
+    {
+      "phase": "5A",
+      "title": "Legal operations agenda and evidence-bound dates",
+      "status": "Handoff only",
+      "remaining": "No implementation was found in local branches or fetched GitHub heads"
+    }
+  ]
+}
