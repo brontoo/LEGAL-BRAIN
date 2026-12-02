@@ -1,9 +1,14 @@
+import { uuid } from "@/lib/enterprise-server";
 import { redirect } from "next/navigation";
 import { DEMO_MODE } from "@/lib/preview";
 import { ContractWorkspace } from "./workspace";
 import "./contracts.css";
 
-export default function ContractsPage() {
+export default async function ContractsPage({searchParams}:{
+  searchParams:Promise<Record<string,string|string[]|undefined>>;
+}) {
   if (DEMO_MODE) redirect("/");
-  return <ContractWorkspace />;
+  const {contract}=await searchParams;
+  const selected=typeof contract==="string"&&uuid.test(contract)?contract:"";
+  return <ContractWorkspace initialSelected={selected}/>;
 }
