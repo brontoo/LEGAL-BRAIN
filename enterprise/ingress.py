@@ -31,7 +31,36 @@ IDENTITY_ROUTES = {
 ID = r"[0-9a-fA-F-]{36}"
 MAIL_BOX = f"/enterprise/mail/mailboxes/{ID}"
 MAIL_MESSAGE = MAIL_BOX + f"/messages/{ID}/[0-9]{{1,8}}"
+WP = "/enterprise/workpapers"
+WP_SHEET = WP + f"/sheets/{ID}"
+CORP = "/enterprise/corporate"
+CORP_TX = CORP + f"/transactions/{ID}"
 PLATFORM_ROUTES = (
+    *(("GET",WP+route,"workpaper.read") for route in ("/catalog","/sheets")),
+    ("POST",WP+"/sheets","workpaper.write"),
+    ("POST",WP+"/intelligence","workpaper.read"),
+    ("POST",WP+f"/registers/[a-z_]+/query","workpaper.read"),
+    ("POST",WP+f"/registers/[a-z_]+/export","workpaper.export"),
+    ("GET",WP_SHEET,"workpaper.read"),
+    ("POST",WP_SHEET+"/query","workpaper.read"),
+    ("POST",WP_SHEET+"/views","workpaper.read"),
+    ("POST",WP_SHEET+"/export","workpaper.export"),
+    ("GET",WP_SHEET+f"/rows/{ID}/history","workpaper.read"),
+    *(("POST",WP_SHEET+route,"workpaper.write") for route in
+       ("/duplicate","/share","/archive","/restore","/rows",f"/rows/{ID}",f"/rows/{ID}/restore",
+        "/import-preview","/imports",f"/imports/{ID}/confirm")),
+    *(("GET",CORP+route,"governance.read") for route in ("/catalog","/snapshot","/intelligence/review",f"/history/{ID}")),
+    ("GET",CORP_TX,"governance.read"),
+    ("POST",CORP_TX+"/export","workpaper.export"),
+    ("POST",CORP+f"/reminders/{ID}/[0-9]{{1,8}}","governance.review"),
+    ("POST",CORP_TX+"/transition","governance.write"),
+    ("POST",CORP_TX+"/mail","governance.write"),
+    ("POST",CORP_TX+f"/mail/{ID}/review","governance.review"),
+    *(("POST",CORP+route,"governance.write") for route in ("/transactions","/records","/assemble")),
+    ("POST",CORP+"/authority","governance.read"),
+    ("POST",CORP+"/intelligence/extract","governance.read"),
+    ("POST",CORP+"/export","workpaper.export"),
+
     ("GET", "/enterprise/mail/mailboxes", "mail.read"),
     ("POST", "/enterprise/mail/mailboxes", "mail.manage"),
     ("GET", "/enterprise/mail/register", "mail.read"),
@@ -246,7 +275,7 @@ class EnterpriseGuard:
             return await fail(429, "legal_capacity")
         token = current_access.set(access)
         finished = False
-        sensitive = route[1].startswith(("/enterprise/knowledge/", "/enterprise/studio/", "/enterprise/clm/", "/enterprise/litigation/", "/enterprise/mail/")) or route[0] == "GET" and route[1].endswith("/content") or route[0] == "POST" and route[1] in ("/generate", "/chat", "/analyze/clauses")
+        sensitive = route[1].startswith(("/enterprise/knowledge/", "/enterprise/studio/", "/enterprise/clm/", "/enterprise/litigation/", "/enterprise/mail/", "/enterprise/workpapers/", "/enterprise/corporate/")) or route[0] == "GET" and route[1].endswith("/content") or route[0] == "POST" and route[1] in ("/generate", "/chat", "/analyze/clauses")
 
         async def protected_send(message):
             nonlocal finished

@@ -54,6 +54,7 @@ class Access:
     _mail: set = field(default_factory=set, compare=False, repr=False)
     _mail_attachments: set = field(default_factory=set, compare=False, repr=False)
     _mail_targets: set = field(default_factory=set, compare=False, repr=False)
+    _governance: set = field(default_factory=set, compare=False, repr=False)
     _lock: Lock = field(default_factory=Lock, compare=False, repr=False)
 
     def include_sources(self, ids):
@@ -120,6 +121,32 @@ class Access:
            conn.execute("select legal_brain.mail_attachment(%s,%s,%s,%s,%s,%s) is not null as ok",
                         (*scope,*attachment)).fetchone()["ok"] for attachment in self._mail_attachments)
 
+    def include_governance(self, kind, *key):
+        with self._lock:
+            self._governance.add((kind,key))
+
+    def governance_still_visible(self, conn):
+        if not self._governance:
+            return True
+        scope = (self.scope.organization,self.scope.entity)
+        sql = {
+            "sheet": "select legal_brain.wp_sheet_access(%s,%s,%s,'read') as ok",
+            "restricted": """select legal_brain.allowed(%s,%s,null,'workpaper.restricted')
+                and %s::uuid is not null as ok""",
+            "row": """select exists(select from legal_brain.wp_versions
+                  where (org_id,entity_id,sheet_id,row_id,version)=(%s,%s,%s,%s,%s)) as ok""",
+            "record": "select legal_brain.corp_record_access(%s,%s,%s,%s) as ok",
+            "transaction": """select exists(select from legal_brain.corp_transactions where
+                  (org_id,entity_id,id)=(%s,%s,%s)) as ok""",
+            "document": "select legal_brain.can_document(%s,%s,%s,'document.read') as ok",
+            "document_version": "select legal_brain.corp_document(%s,%s,%s,%s) as ok",
+            "matter": "select legal_brain.allowed(%s,%s,%s,'matter.read') as ok",
+            "ocr": """select max(revision)=%s as ok from legal_brain.studio_ocr_transcriptions where
+                (org_id,entity_id,document_id,version_id,page)=(%s,%s,%s,%s,%s)""",
+        }
+        return all(conn.execute(sql[kind], (key[-1],*scope,*key[:-1]) if kind=="ocr" else (*scope,*key))
+                   .fetchone()["ok"] for kind,key in self._governance)
+
     def sources(self):
         with self._lock:
             return sorted(self._chunk_ids)
@@ -150,6 +177,7 @@ class Access:
                     and self.check_sources(conn, self.sources())
                     and self.litigation_still_visible(conn)
                     and self.mail_still_visible(conn)
+                    and self.governance_still_visible(conn)
                     and all(conn.execute("select legal_brain.clm_access(%s,%s,%s,%s) as ok",
                         (self.scope.organization,*item)).fetchone()["ok"] for item in self._contracts)
                     and all(conn.execute("select legal_brain.clm_version_access(%s,%s,%s,%s) as ok",

@@ -136,3 +136,7 @@ swarmmy @ git+https://github.com/loayabdalslam/Swarmmy.git
 # Phase 3B restricted PostgreSQL runtime and Supabase Auth verification.
 psycopg[binary]==3.3.3
 PyJWT[crypto]==2.15.1
+
+# Bounded Workpapers XLSX input and output
+openpyxl==3.1.5
+defusedxml==0.7.1

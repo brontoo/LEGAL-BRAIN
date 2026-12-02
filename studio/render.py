@@ -5,6 +5,7 @@ from html import escape
 from io import BytesIO
 from pathlib import Path
 import re
+from unicodedata import bidirectional
 
 from .domain import Block, Run
 
@@ -12,6 +13,11 @@ FONTS = Path(__file__).resolve().parents[1] / "frontend/app/fonts"
 BIDI_TOKEN = re.compile(r"(?:[A-Z]{2,5}\s+)?[0-9]+(?:[.,/:-][0-9]+)+")
 FORMATS = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 DRAFT = {"ar": "مسودّة داخلية للمراجعة البشرية", "en": "INTERNAL REVIEW DRAFT"}
+
+
+def cell_direction(text, default):
+    strong = next((bidirectional(char) for char in text if bidirectional(char) in ("L", "R", "AL")), None)
+    return ("ltr" if strong == "L" else "rtl") if strong else default
 
 
 def appendix(draft, findings, mode, diff):
@@ -153,7 +159,8 @@ def make_docx(blocks, title, language, banner, tracked=None):
             for index, row in enumerate(block.rows):
                 for column, cell in enumerate(row):
                     paragraph(table.cell(index,column).paragraphs[0], block.model_copy(update={
-                        "text":cell, "runs":[], "kind":"paragraph", "rows":[]}))
+                        "text":cell, "runs":[], "kind":"paragraph", "rows":[],
+                        "direction":cell_direction(cell, block.direction)}))
             continue
         p = doc.add_paragraph()
         place(p, block)
@@ -216,7 +223,8 @@ def make_pdf(blocks, title, language, banner):
         if part.kind == "table":
             fragments.append("<table>")
             for row in part.rows:
-                fragments.append("<tr>"+"".join(f'<td dir="{direction}">{escape(cell)}</td>' for cell in row)+"</tr>")
+                fragments.append("<tr>"+"".join(
+                    f'<td dir="{cell_direction(cell, direction)}">{escape(cell)}</td>' for cell in row)+"</tr>")
             fragments.append("</table>")
         else:
             body = "".join(format_run(run, direction=="rtl") for run in part.runs or [Run(text=part.text)])

@@ -160,7 +160,7 @@ def start(body: Start):
         return start_in_transaction(conn, access, body)
 
 
-def start_in_transaction(conn, access, body: Start):
+def start_in_transaction(conn, access, body: Start, *, customize=None):
     scope = access.scope
     style = _latest_style(conn, access)
     doc = conn.execute("select legal_brain.create_document(%s,%s,%s,%s,'draft',true) as id",
@@ -170,6 +170,8 @@ def start_in_transaction(conn, access, body: Start):
         TYPES[body.document_type]["version"]))
     draft = assemble(body.document_type, body.language, body.intake,
                      style["settings"]["structure"] if style and style["enabled"] else None)
+    if customize is not None:
+        draft = customize(draft)
     version = create_version(conn, access, doc, 1, draft, "Initial draft", "", [], [], [])
     access.audit(conn, "studio.create", target=doc)
     return {"document": document(conn, doc), "current": version}
