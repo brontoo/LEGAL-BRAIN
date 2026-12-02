@@ -27,7 +27,7 @@
     "mail_courier",
     "corporate_records_officer"
   ],
-  "hosted_deployment_status": "BLOCKED",
+  "hosted_deployment_status": "PROTECTED_FRONTEND_READY_FULL_STACK_PENDING",
   "enterprise_production_status": "NOT_APPROVED",
   "phase5a": "HANDOFF_ONLY",
   "requirements": [
@@ -92,5 +92,12 @@
     "status": "BLOCKED",
     "next_executor": "AUTHORIZED_LOCAL_CODEX",
     "browser_evidence_scope": "LOCAL_SYNTHETIC"
+  },
+  "authenticated_local_audit": {
+    "date_asia_dubai": "2026-12-03",
+    "preview_deployment_id": "dpl_5tRW573i5v3KsKxdgnET4trFpNMs",
+    "preview_commit": "b2e0dcfc4ca0d280fbe8ed83a42ecb839b922aa6",
+    "preview_git_trigger_verified": true,
+    "full_stack_status": "PENDING_ISOLATED_HOSTING_APPROVAL"
   }
 }

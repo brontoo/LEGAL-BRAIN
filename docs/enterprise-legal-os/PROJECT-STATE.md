@@ -38,6 +38,6 @@ Keep أمين المكتبة (`library`), مُسوَدَّة أفندي (`drafte
 
 Next.js is the user-facing proxy, FastAPI owns authorization and legal workflows, and PostgreSQL/pgvector stores scoped state. Persistent jobs and native OCR run outside the web tier. Local synthetic validation exists. A hosted environment still requires an authorized Vercel identity, network access, backend compute, isolated database and hosted synthetic identity. Real mail, Drive, legal transactions, filings and corporate data remain restricted. Production is unapproved. Phase 5A can resume from the recorded handoff after release review.
 
-The 2026-12-03 deployment retry inspected `fcd0445b9dbaa085afc6a2ea9858bd28e500ef5a`. The Cloud egress block persisted for Vercel, Fly.io and Supabase. The owner selected an authorized local Codex session for the next attempt. The requested hosted project remains unverified. [Deployment retry](../deployment/deployment-completion-report.md)
+The December 3 authenticated Windows audit verified the protected Vercel Preview of `b2e0dcfc4ca0d280fbe8ed83a42ecb839b922aa6`, including its Git trigger and unauthenticated session rejection. The existing Fly and Supabase resources require isolation from the synthetic evaluation. Owner approval for isolated hosting and its budget is pending. [Deployment evidence](../deployment/deployment-completion-report.md)
 
 [Machine-readable state](project-state.json) · [Phase 4D report](phase4d/37-phase4d-completion-report.md) · [Phase 5A handoff](phase4d/36-phase5a-readiness.md) · [Deployment](../deployment/README.md)
