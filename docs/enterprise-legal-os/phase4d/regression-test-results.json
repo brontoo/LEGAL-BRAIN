@@ -1,0 +1,43 @@
+{
+  "environment": {
+    "postgresql": "16.2",
+    "pgvector": "0.6.2",
+    "next": "16.3.6",
+    "data": "isolated fictional fixtures"
+  },
+  "test_passed_by_suite": {
+    "historical_offline": 1584,
+    "parser_ocr": 6,
+    "enterprise_3b": 12,
+    "knowledge_3c": 7,
+    "studio_3d": 9,
+    "contracts_4a": 13,
+    "litigation_4b": 13,
+    "mail_4c": 14,
+    "governance_4d": 12
+  },
+  "tests_passed_total": 1670,
+  "failed": 0,
+  "skipped": 0,
+  "separate_phase4c_baseline_passed": 14,
+  "frontend_input_checks_passed": 45,
+  "lint": "PASSED",
+  "typescript": "PASSED",
+  "ordinary_build": "PASSED",
+  "demo_build": "PASSED",
+  "demo_http_statuses": {
+    "/": 200,
+    "/workpapers": 307,
+    "/corporate": 307,
+    "/api/enterprise/workpapers/catalog": 403,
+    "/api/enterprise/corporate/snapshot": 403
+  },
+  "browser": {
+    "phase4d_workflows": "PASSED",
+    "integrated_route_sweep": "PASSED",
+    "prior_foundation": "PASSED",
+    "prior_contracts": "PASSED",
+    "prior_litigation": "PASSED",
+    "prior_mail": "PASSED"
+  }
+}

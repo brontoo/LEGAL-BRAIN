@@ -1,0 +1,14 @@
+{
+  "suite": "scripts/test_workpapers_governance.py",
+  "passed_api_methods": 6,
+  "methods": [
+    "05_registration_separation_effective_history_and_draft_input",
+    "06_shareholding_totals_authority_and_corporate_scope",
+    "07_expired_poa_and_reminder_reauthorize_source",
+    "08_ownership_cycle_and_corporate_mail_reference",
+    "09_resolution_lineage_fails_closed_when_source_is_revoked",
+    "10_quarantine_and_restore_preserve_scoped_data"
+  ],
+  "independent_legal_validation": "NOT_RUN",
+  "extraction_precision": "NOT_RUN"
+}

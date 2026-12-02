@@ -1,0 +1,8 @@
+{
+  "suite": "scripts/test_workpapers_governance.py",
+  "passed": 12,
+  "failed": 0,
+  "skipped": 0,
+  "scope": "synthetic, disposable PostgreSQL/pgvector",
+  "production": "NOT_APPROVED"
+}

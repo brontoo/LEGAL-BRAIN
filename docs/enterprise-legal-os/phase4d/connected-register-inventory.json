@@ -1,0 +1,162 @@
+[
+  {
+    "id": "litigation",
+    "english": "Litigation Register",
+    "arabic": "سجل التقاضي",
+    "source": "legal_brain.lit_matters",
+    "mode": "connected_read_only",
+    "status": "PASSED_EXECUTED_SCOPE"
+  },
+  {
+    "id": "proceedings",
+    "english": "Court Proceedings Register",
+    "arabic": "سجل الإجراءات القضائية",
+    "source": "legal_brain.lit_proceedings",
+    "mode": "connected_read_only",
+    "status": "PASSED_EXECUTED_SCOPE"
+  },
+  {
+    "id": "enforcement",
+    "english": "Enforcement and Recovery Register",
+    "arabic": "سجل التنفيذ والتحصيل",
+    "source": "legal_brain.lit_entries",
+    "mode": "connected_read_only",
+    "status": "PARTIAL"
+  },
+  {
+    "id": "contracts",
+    "english": "Contract Register",
+    "arabic": "سجل العقود",
+    "source": "legal_brain.clm_contracts",
+    "mode": "connected_read_only",
+    "status": "PASSED_EXECUTED_SCOPE"
+  },
+  {
+    "id": "leases",
+    "english": "Lease Register",
+    "arabic": "سجل الإيجارات",
+    "source": "legal_brain.clm_contracts",
+    "mode": "connected_read_only",
+    "status": "PASSED_EXECUTED_SCOPE"
+  },
+  {
+    "id": "fees",
+    "english": "Legal Fees Register",
+    "arabic": "سجل الأتعاب",
+    "source": "legal_brain.lit_entries",
+    "mode": "connected_read_only",
+    "status": "PARTIAL"
+  },
+  {
+    "id": "counsel",
+    "english": "External Counsel Register",
+    "arabic": "سجل المحامين الخارجيين",
+    "source": "legal_brain.lit_entries",
+    "mode": "connected_read_only",
+    "status": "PASSED_EXECUTED_SCOPE"
+  },
+  {
+    "id": "entities",
+    "english": "Corporate Entity Register",
+    "arabic": "سجل الكيانات",
+    "source": "legal_brain.corp_records",
+    "mode": "connected_read_only",
+    "status": "PASSED_EXECUTED_SCOPE"
+  },
+  {
+    "id": "licenses",
+    "english": "Trade License Register",
+    "arabic": "سجل الرخص",
+    "source": "legal_brain.corp_records",
+    "mode": "connected_read_only",
+    "status": "PASSED_EXECUTED_SCOPE"
+  },
+  {
+    "id": "shareholders",
+    "english": "Shareholder Register",
+    "arabic": "سجل الشركاء",
+    "source": "legal_brain.corp_records",
+    "mode": "connected_read_only",
+    "status": "PASSED_EXECUTED_SCOPE"
+  },
+  {
+    "id": "management",
+    "english": "Management Register",
+    "arabic": "سجل الإدارة",
+    "source": "legal_brain.corp_records",
+    "mode": "connected_read_only",
+    "status": "PASSED_EXECUTED_SCOPE"
+  },
+  {
+    "id": "signatories",
+    "english": "Authorized Signatory Register",
+    "arabic": "سجل المفوضين",
+    "source": "legal_brain.corp_records",
+    "mode": "connected_read_only",
+    "status": "PASSED_EXECUTED_SCOPE"
+  },
+  {
+    "id": "poas",
+    "english": "Powers of Attorney Register",
+    "arabic": "سجل الوكالات",
+    "source": "legal_brain.corp_records",
+    "mode": "connected_read_only",
+    "status": "PASSED_EXECUTED_SCOPE"
+  },
+  {
+    "id": "notices",
+    "english": "Legal Notices Register",
+    "arabic": "سجل الإنذارات",
+    "source": "legal_brain.studio_documents s join legal_brain.documents d using(org_id,entity_id)",
+    "mode": "connected_read_only",
+    "status": "PARTIAL"
+  },
+  {
+    "id": "settlements",
+    "english": "Settlement Register",
+    "arabic": "سجل التسويات",
+    "source": "legal_brain.lit_entries",
+    "mode": "connected_read_only",
+    "status": "PASSED_EXECUTED_SCOPE"
+  },
+  {
+    "id": "debt_recovery",
+    "english": "Debt Recovery Register",
+    "arabic": "سجل استرداد الديون",
+    "source": "legal_brain.lit_matters",
+    "mode": "connected_read_only",
+    "status": "PARTIAL"
+  },
+  {
+    "id": "commission",
+    "english": "Brokerage Commission Register",
+    "arabic": "سجل عمولات الوساطة",
+    "source": "legal_brain.clm_contracts",
+    "mode": "connected_read_only",
+    "status": "PARTIAL"
+  },
+  {
+    "id": "obligations",
+    "english": "Contractual Obligations Register",
+    "arabic": "سجل الالتزامات",
+    "source": "legal_brain.clm_entries",
+    "mode": "connected_read_only",
+    "status": "PASSED_EXECUTED_SCOPE"
+  },
+  {
+    "id": "correspondence",
+    "english": "Correspondence Register",
+    "arabic": "سجل المراسلات",
+    "source": "legal_brain.mail_versions",
+    "mode": "connected_read_only",
+    "status": "PASSED_EXECUTED_SCOPE"
+  },
+  {
+    "id": "risk",
+    "english": "Legal Risk Register",
+    "arabic": "سجل المخاطر",
+    "source": "legal_brain.clm_contracts",
+    "mode": "connected_read_only",
+    "status": "PARTIAL"
+  }
+]

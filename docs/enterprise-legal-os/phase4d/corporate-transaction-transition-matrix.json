@@ -1,0 +1,60 @@
+{
+  "requested": [
+    "cancelled",
+    "document_review"
+  ],
+  "document_review": [
+    "cancelled",
+    "drafting",
+    "pending_approval"
+  ],
+  "drafting": [
+    "cancelled",
+    "document_review",
+    "pending_approval"
+  ],
+  "pending_approval": [
+    "approved",
+    "rejected",
+    "returned"
+  ],
+  "approved": [
+    "cancelled",
+    "pending_notarization",
+    "submitted"
+  ],
+  "pending_notarization": [
+    "cancelled",
+    "notarized",
+    "returned"
+  ],
+  "notarized": [
+    "cancelled",
+    "submitted"
+  ],
+  "submitted": [
+    "pending_external",
+    "registration_confirmed",
+    "rejected",
+    "returned"
+  ],
+  "pending_external": [
+    "registration_confirmed",
+    "rejected",
+    "returned"
+  ],
+  "returned": [
+    "cancelled",
+    "document_review"
+  ],
+  "registration_confirmed": [
+    "effective",
+    "returned"
+  ],
+  "effective": [
+    "closed"
+  ],
+  "closed": [],
+  "cancelled": [],
+  "rejected": []
+}

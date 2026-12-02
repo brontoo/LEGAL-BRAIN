@@ -11,3 +11,5 @@ The shared registry also includes المستشار بند (`contract_counsel`) f
 The shared registry includes أبو الدفوع (`litigation_strategist`) for authorized, source-bound litigation analysis. Preserve all seven existing profiles and keep the litigation specialist's findings tied to real operations and immutable evidence. Procedural review, filing records, and decisions remain under authorized human control.
 
 The shared registry includes ساعي البريد (`mail_courier`) for source-bound correspondence analysis. Preserve the eight office roles and their existing workflow participation. Message analysis and drafting templates produce reviewable candidates. Outbound approval remains under separate human control, and Phase 4C mail transport is synthetic only.
+
+The shared registry includes ناظر السجلات (`corporate_records_officer`) for authorized workpaper quality and corporate governance review. Preserve all nine profiles, existing portraits and integrations. Keep the specialist's findings tied to source permissions and actual records. Registration, corporate approvals and legal decisions remain under authorized human control.
