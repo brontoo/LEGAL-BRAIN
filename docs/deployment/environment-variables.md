@@ -1,6 +1,6 @@
 # Deployment environment inventory
 
-All credentials must be supplied through approved secret management for an isolated synthetic environment. Local fixture bindings are available. No approved hosted values were present.
+Supply credentials through approved secret management. The protected Preview uses separate scoped runtime identities on the authoritative Supabase project after its backup and migration gates pass. Synthetic writes belong to the evaluation organization. Local fixture bindings remain available.
 
 | Name | Runtime | Sensitivity and evaluation requirement |
 | --- | --- | --- |

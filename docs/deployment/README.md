@@ -1,6 +1,6 @@
 # LEGAL BRAIN deployment
 
-The release branch preserves the reviewed Phase 4D application and its history. The intended hosted environment is an authenticated synthetic evaluation. The Cloud host could reach GitHub but its network proxy denied Vercel and Fly requests. This session had no authenticated Vercel identity or approved hosted synthetic backend and database.
+The release branch preserves the reviewed Phase 4D application and its history. The protected Vercel Preview is connected to GitHub. Hosted qualification uses the existing LEGAL-BRAIN Supabase project as the authoritative legal repository and limits synthetic operational writes to a separately scoped evaluation organization. Backend activation depends on recovery verification, scoped database access and approved Fly resources.
 
 [Project state](../enterprise-legal-os/PROJECT-STATE.md) · [GitHub synchronization](github-synchronization.md) · [Vercel settings](vercel-configuration.md) · [Architecture](architecture.md) · [Runtime configuration](environment-variables.md) · [Release status](deployment-completion-report.md)
 
