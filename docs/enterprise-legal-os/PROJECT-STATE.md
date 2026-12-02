@@ -1,0 +1,41 @@
+# LEGAL BRAIN project state
+
+The goal is a source-backed, bilingual working environment for corporate legal departments. LEGAL BRAIN combines legal research, drafting, document review and operational matters with scoped authorization and human decisions.
+
+Development uses `feature/phase4d-workpapers-corporate-affairs`. The release branch is `release/vercel-integration`. The dated recovery branch is `backup/legal-brain-pre-vercel-deployment-20261202`.
+
+## Requirements baseline
+
+| Phase | Scope | Evidence status | Open work |
+| --- | --- | --- | --- |
+| 3A | Architecture research and phased plan | Documented | Track implementation and validate licenses when integrating third-party code |
+| 3B | Identity, entity and matter authorization, approvals, audit and jobs | Synthetic scope exercised | Hosted IdP, runtime role grants, recovery and residency |
+| 3C | Knowledge Hub, reviewed citations, scoped synthetic sources | Partial | Scan binary uploads, qualify object storage and evaluate retrieval and OCR |
+| 3D | Bilingual Studio, immutable revisions, review and exports | Partial | Word interoperability, semantic support and independent legal assessment |
+| 4A | Contract lifecycle, evidence, negotiation and obligations | Partial | Legal review of execution and broader financial reconciliation |
+| 4B | Litigation Center, proceedings, scope, approvals and deadlines | Partial | Procedural calendar and judgment, appeal and enforcement coverage |
+| 4C | Mail Center, incremental synthetic sync and outbound approval | Partial | Binary scanning, live connectors and external dispatch remain disallowed |
+| 4D | Workpapers, corporate governance and ninth office specialist | Partial | Large-grid workflows, ownership detail, extraction quality and cross-module depth |
+| 5A | Legal operations agenda and evidence-bound dates | Handoff only | No implementation was found in local branches or fetched GitHub heads |
+
+## Verified historical checkpoints
+
+- Phase 3B — `31cc394ca97f6ba70799cc22f8c86f534449adc3`
+- Phase 3A — `1d7b9254a41a19697fa728f55d16cee86b2d7242`
+- Office preservation — `15d2a8b6cb4fbbb56bedab8fdb7414396445a7a2`
+- Phase 3C — `6297287114390969f69db2877594956e2bee03af`
+- Phase 3D — `8e1544012b1b7fb9bc2a5e050cbb20b086bc4408`
+- Phase 4A — `02f4c76ea75f149ed1e654cdb5716e0d281ff5e1`
+- Phase 4B — `4ce845ed731764c10fea17e7feb2d93a48efaeea`
+- Phase 4C — `e4185ef54c9866c9d86c1e9337acba8eff262cb3`
+- Phase 4D — `c416334407d426c05c0c51cba657c355a0978e21`
+
+## Intelligent Law Office
+
+Keep أمين المكتبة (`library`), مُسوَدَّة أفندي (`drafter`), المفتش ثُغرة (`inspector`), سيبويه المُكشّر (`polisher`), المعلم أبو الختم (`sealer`), المستشار بند (`contract_counsel`), أبو الدفوع (`litigation_strategist`), ساعي البريد (`mail_courier`) and ناظر السجلات (`corporate_records_officer`). Preserve original portraits, temporary art, stable identifiers and actual authorized duties. حارس الميعاد is outside the implemented registry. [Repository guidance](../../AGENTS.md)
+
+## Architecture and eligibility
+
+Next.js is the user-facing proxy, FastAPI owns authorization and legal workflows, and PostgreSQL/pgvector stores scoped state. Persistent jobs and native OCR run outside the web tier. Local synthetic validation exists. A hosted environment still requires an authorized Vercel identity, network access, backend compute, isolated database and hosted synthetic identity. Real mail, Drive, legal transactions, filings and corporate data remain restricted. Production is unapproved. Phase 5A can resume from the recorded handoff after release review.
+
+[Machine-readable state](project-state.json) · [Phase 4D report](phase4d/37-phase4d-completion-report.md) · [Phase 5A handoff](phase4d/36-phase5a-readiness.md) · [Deployment](../deployment/README.md)

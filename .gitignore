@@ -4,10 +4,19 @@
 
 # --- اعتمادات ومفاتيح: لا تُرفع أبداً ----------------------------------------
 .env
-.env.local
-.env.*.local
+.env.*
+.vercel/
 credentials.json
+service-account*.json
+service_account*.json
 token.pickle
+*.p12
+*.pfx
+*.key
+*.sql.dump
+*.dump
+*.bundle
+*-evidence.zip
 
 # --- استثناءات مقصودة: نماذج بلا قيم حقيقية ----------------------------------
 !.env.example

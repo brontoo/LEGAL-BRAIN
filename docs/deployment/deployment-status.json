@@ -1,0 +1,19 @@
+{
+  "repository": "brontoo/LEGAL-BRAIN",
+  "development_checkpoint": "c416334407d426c05c0c51cba657c355a0978e21",
+  "release_branch": "release/vercel-integration",
+  "recovery_branch": "backup/legal-brain-pre-vercel-deployment-20261202",
+  "main_verified": "4ce845ed731764c10fea17e7feb2d93a48efaeea",
+  "scope": "elavukatoo-7058s-projects",
+  "intended_project": "legal-brain",
+  "deployment_status": "BLOCKED",
+  "deployment_id": null,
+  "deployed_commit": null,
+  "deployment_url": null,
+  "github_automatic_deploy": "BLOCKED",
+  "backend_hosted": "UNVERIFIED",
+  "database_hosted": "UNVERIFIED",
+  "synthetic_local_tests_passed": 1670,
+  "frontend_input_checks_passed": 45,
+  "gitleaks_findings": 0
+}
