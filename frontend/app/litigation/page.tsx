@@ -1,9 +1,14 @@
+import { uuid } from "@/lib/enterprise-server";
 import { redirect } from "next/navigation";
 import { DEMO_MODE } from "@/lib/preview";
 import { LitigationWorkspace } from "./workspace";
 import "./litigation.css";
 
-export default function LitigationPage() {
+export default async function LitigationPage({searchParams}:{
+  searchParams:Promise<Record<string,string|string[]|undefined>>;
+}) {
   if (DEMO_MODE) redirect("/");
-  return <LitigationWorkspace />;
+  const {matter,section}=await searchParams;
+  const selected=typeof matter==="string"&&uuid.test(matter)?matter:"";
+  return <LitigationWorkspace initialSelected={selected} initialProceedings={section==="proceedings"}/>;
 }

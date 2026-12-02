@@ -17,6 +17,13 @@ const fixedRoutes = new Set([
   "GET enterprise/members", "POST enterprise/members", "GET enterprise/matters",
   "POST enterprise/matters", "GET enterprise/documents", "POST enterprise/documents",
   "GET enterprise/knowledge/search", "POST enterprise/knowledge/verify", "GET enterprise/knowledge/connectors",
+  "GET enterprise/workpapers/catalog", "GET enterprise/workpapers/sheets", "POST enterprise/workpapers/sheets",
+  "POST enterprise/workpapers/intelligence", "GET enterprise/corporate/catalog", "GET enterprise/corporate/snapshot",
+  "GET enterprise/corporate/intelligence/review", "POST enterprise/corporate/intelligence/extract",
+  "POST enterprise/corporate/authority", "POST enterprise/corporate/assemble", "POST enterprise/corporate/export",
+  "POST enterprise/corporate/records", "POST enterprise/corporate/transactions",
+  "GET enterprise/mail/mailboxes", "POST enterprise/mail/mailboxes", "GET enterprise/mail/register",
+  "GET enterprise/mail/briefing", "POST enterprise/mail/template",
   "GET enterprise/litigation/catalog", "GET enterprise/litigation/dashboard", "GET enterprise/litigation/matters",
   "POST enterprise/litigation/matters", "GET enterprise/litigation/export",
   "GET enterprise/clm/catalog", "GET enterprise/clm/identity", "GET enterprise/clm/dashboard",
@@ -29,6 +36,37 @@ const fixedRoutes = new Set([
 
 function allowed(method: string, path: string[]) {
   if (fixedRoutes.has(`${method} ${path.join("/")}`)) return true;
+  if (path[0] === "enterprise" && path[1] === "workpapers") {
+    if (path[2] === "registers") return path.length === 5 && /^[a-z_]+$/.test(path[3]) && method === "POST" && ["query","export"].includes(path[4]);
+    if (path[2] !== "sheets" || !uuid.test(path[3] ?? "")) return false;
+    if (path.length === 4) return method === "GET";
+    if (path.length === 5) return method === "POST" && ["duplicate","share","archive","restore","rows","query","views","export","import-preview","imports"].includes(path[4]);
+    if (!uuid.test(path[5] ?? "")) return false;
+    if (path[4] === "rows") return path.length === 6 && method === "POST" || path.length === 7 &&
+      (path[6] === "history" && method === "GET" || path[6] === "restore" && method === "POST");
+    return path[4] === "imports" && path.length === 7 && method === "POST" && path[6] === "confirm";
+  }
+  if (path[0] === "enterprise" && path[1] === "corporate" && uuid.test(path[3] ?? "")) {
+    if (path[2] === "reminders") return path.length === 5 && method === "POST" && /^[0-9]{1,8}$/.test(path[4] ?? "");
+    if (path[2] === "history") return path.length === 4 && method === "GET";
+    if (path[2] !== "transactions") return false;
+    if (path.length === 4) return method === "GET";
+    if (path.length === 5) return method === "POST" && ["transition","mail","export"].includes(path[4]);
+    return path.length === 7 && method === "POST" && path[4] === "mail" && uuid.test(path[5] ?? "") && path[6] === "review";
+  }
+  if (path[0] === "enterprise" && path[1] === "mail" && path[2] === "mailboxes" && uuid.test(path[3] ?? "")) {
+    if (path.length === 5) return path[4] === "grants" && method === "GET" ||
+      ["grants", "sync", "revoke"].includes(path[4]) && method === "POST";
+    if (path[4] !== "messages" || !uuid.test(path[5] ?? "") || !/^[0-9]{1,8}$/.test(path[6] ?? "")) return false;
+    if (path.length === 7) return method === "GET";
+    if (path.length === 8) return method === "POST" && ["analyze","link","followup","drafts"].includes(path[7]);
+    if (!uuid.test(path[8] ?? "")) return false;
+    if (path.length === 9) return method === "GET" && path[7] === "attachments";
+    return path.length === 10 && method === "POST" && (
+      path[7] === "attachments" && path[9] === "review" ||
+      path[7] === "records" && ["review","complete"].includes(path[9]) ||
+      path[7] === "drafts" && ["request","decide","queue","cancel"].includes(path[9]));
+  }
   if (path[0] === "enterprise" && path[1] === "litigation" && path[2] === "matters" && uuid.test(path[3] ?? "")) {
     if (path.length === 4) return method === "GET";
     if (path.length === 5) return method === "POST" &&

@@ -1,0 +1,13 @@
+{
+  "suite": "scripts/test_workpapers_governance.py::Calculations",
+  "passed": 2,
+  "asserted": [
+    "exact decimal",
+    "unknown",
+    "division by zero",
+    "currency isolation",
+    "cycle rejection",
+    "operator allowlist",
+    "confidential dependency denial"
+  ]
+}

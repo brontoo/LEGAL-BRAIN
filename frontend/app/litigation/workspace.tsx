@@ -78,15 +78,15 @@ function RowList({rows,empty,render}:{rows:RecordRow[];empty:string;render:(row:
   return rows.length?<div className="lit-record-list">{rows.map(render)}</div>:<p className="lit-empty">{empty}</p>;
 }
 
-export function LitigationWorkspace(){
+export function LitigationWorkspace({initialSelected="",initialProceedings=false}:{initialSelected?:string;initialProceedings?:boolean}){
   const [language,setLanguage]=useState<"ar"|"en">("ar");
-  const [view,setView]=useState("dashboard");
-  const [section,setSection]=useState<Section>("overview");
+  const [view,setView]=useState(initialSelected?"detail":"dashboard");
+  const [section,setSection]=useState<Section>(initialProceedings?"proceedings":"overview");
   const [catalog,setCatalog]=useState<Catalog>();
   const [dashboard,setDashboard]=useState<Dashboard>();
   const [register,setRegister]=useState<List>();
   const [detail,setDetail]=useState<Details>();
-  const [active,setActive]=useState("");
+  const [active,setActive]=useState(initialSelected);
   const [recordType,setRecordType]=useState("");
   const [profile,setProfile]=useState<keyof typeof portraits>("litigation_strategist");
   const [filter,setFilter]=useState("offset=0");
@@ -130,10 +130,11 @@ export function LitigationWorkspace(){
     const reload=()=>{const expected=generation();void loadDetail(active,expected)
       .catch(e=>{if(expected===generation()){setDetail(undefined);setEvidence(undefined);setError(e.message);}});};
     const scrub=()=>{advance();setDetail(undefined);setEvidence(undefined);if(document.visibilityState==="visible")reload();};
+    if(initialSelected)reload();
     const poll=window.setInterval(reload,15000);
     document.addEventListener("visibilitychange",scrub);
     return ()=>{window.clearInterval(poll);document.removeEventListener("visibilitychange",scrub);};
-  },[active,view,loadDetail,advance,generation]);
+  },[active,view,loadDetail,advance,generation,initialSelected]);
 
   function changeView(next:string){
     advance();setView(next);setActive("");setEvidence(undefined);setDetail(undefined);setError("");setMessage("");
@@ -233,7 +234,7 @@ export function LitigationWorkspace(){
     if(!detail)return null;
     const branch=(parent:string|null):ReactNode=>detail.proceedings.filter(p=>p.parent_id===parent).map(p=><li key={p.id}>
       <article className="lit-record"><header><h3>{p.reference}</h3><span className="lit-state">{label(p.state)}</span></header>
-        <p>{label(p.level)} · {label(p.forum)} {p.profile.circuit&&" · "+p.profile.circuit}</p>{transition(p,true)}</article>
+        <p>{label(p.level)} · {label(p.forum)} {p.profile.circuit&&" · "+p.profile.circuit}</p>{transition(p,true)} <Link className={buttonClass} href={"/mail?target_kind=proceeding&target="+p.id}>{t("Correspondence","المراسلات")}</Link></article>
       {detail.proceedings.some(child=>child.parent_id===p.id)&&<ul>{branch(p.id)}</ul>}</li>);
     return <><ul className="lit-tree">{branch(null)}</ul>
       {!detail.proceedings.length&&<p className="lit-empty">{t("No visible proceedings","لا توجد إجراءات متاحة")}</p>}
@@ -278,7 +279,7 @@ export function LitigationWorkspace(){
   function office(){
     const person=portraits[profile];
     const results=detail?.entries.filter(row=>["opponent_analysis","judgment_analysis"].includes(row.kind))??[];
-    return <><div className="lit-team">{Object.values(portraits).map(member=><button key={member.id} type="button"
+    return <><div className="lit-team">{Object.values(portraits).filter(member=>!["mail_courier","corporate_records_officer"].includes(member.id)).map(member=><button key={member.id} type="button"
       aria-pressed={member.id===profile} onClick={()=>setProfile(member.id as keyof typeof portraits)}>
       {member.portrait?<div aria-hidden="true" className="lit-portrait" style={{backgroundImage:"url("+member.portrait+")"}}/>:
         <div className="lit-portrait lit-placeholder"><Scale aria-hidden="true" size={22}/><small>{t("Temporary portrait","صورة مؤقتة")}</small></div>}
@@ -308,7 +309,7 @@ export function LitigationWorkspace(){
       {section==="overview"&&<><div className="lit-overview">{[["description","Dispute","النزاع"],["represented","Represented party","الطرف الممثل"],
         ["opponent","Opposing party","الخصم"],["requested_outcome","Requested outcome","النتيجة المطلوبة"]].map(([id,en,ar])=>
         <article key={id} className="lit-record"><h3>{t(en,ar)}</h3><p dir="auto">{detail.matter.profile?.[id]||t("Unrecorded","غير مسجل")}</p></article>)}</div>
-        {transition(detail.matter,false)}<h3>{t("Activity history","سجل النشاط")}</h3><ol className="lit-history">{detail.history.map(item=>
+        {transition(detail.matter,false)}<Link className={buttonClass} href={"/corporate?matter="+detail.matter.matter_id}>{t("Recorded representation","التمثيل المسجّل")}</Link><Link className={buttonClass} href={"/mail?target_kind=matter&target="+detail.matter.matter_id}>{t("Correspondence","المراسلات")}</Link><h3>{t("Activity history","سجل النشاط")}</h3><ol className="lit-history">{detail.history.map(item=>
           <li key={item.id}><time dir="ltr">{item.created_at.slice(0,10)}</time> <strong>{item.outcome?label(item.outcome):item.code}</strong>
             {item.reason&&<p dir="auto">{item.reason}</p>}</li>)}</ol></>}
       {section==="proceedings"&&proceedingTree()}

@@ -1,0 +1,3 @@
+# Excel import and reconciliation
+
+The preview inspects a bounded XLSX package with workbook type, XML and relationship checks. Staging records the workbook digest, original private bytes, sheet, cell mappings, row numbers and findings. Review requires a create, update, skip or review choice per row. The transaction revalidates typed corrections, checks current versions and prevents duplicate creation that appeared after staging. Retries return the same committed report. Imports currently target custom sheets; connected stores use their native mutation APIs. Workbook formulas are treated as untrusted and require explicit replacement.

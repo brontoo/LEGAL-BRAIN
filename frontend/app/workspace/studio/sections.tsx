@@ -92,8 +92,8 @@ export function ResearchHits({rows,t,onAttach,onOCR}:{
 }
 
 export function BlockPreview({block,t}: {block:Block;t:Translator}) {
-  if(block.kind==="table") return <table><tbody>{block.rows.map((row,index)=>
-    <tr key={index}>{row.map((cell,i)=><td key={i}>{cell}</td>)}</tr>)}</tbody></table>;
+  if(block.kind==="table") return <table dir={block.direction}><tbody>{block.rows.map((row,index)=>
+    <tr key={index}>{row.map((cell,i)=><td key={i} dir="auto">{cell}</td>)}</tr>)}</tbody></table>;
   if(block.kind==="page_break") return <p className="studio-muted">{t("Page break","فاصل صفحة")}</p>;
   return <div dir="auto" className="studio-preview-text">{block.runs.length?block.runs.map((r,i)=>
     <span key={i} style={{fontWeight:r.bold?"bold":undefined,fontStyle:r.italic?"italic":undefined,

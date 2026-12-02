@@ -148,8 +148,8 @@ export function BlockEditor({block,onChange,onMove,onSelection,t}: {
       <button disabled={block.locked} onClick={()=>{editor?.chain().focus().unsetLink().run();setShowLink(false);}}>{t("Remove link","إزالة الرابط")}</button>
     </div>}
     {block.kind==="table"?<div className="studio-table-edit">
-      <table><tbody>{block.rows.map((row,y)=><tr key={y}>{row.map((cell,x)=><td key={x}>
-        <input aria-label={t("Table cell","خلية الجدول")+" "+(y+1)+", "+(x+1)} disabled={block.locked} value={cell} maxLength={180}
+      <table dir={block.direction}><tbody>{block.rows.map((row,y)=><tr key={y}>{row.map((cell,x)=><td key={x}>
+        <input dir="auto" aria-label={t("Table cell","خلية الجدول")+" "+(y+1)+", "+(x+1)} disabled={block.locked} value={cell} maxLength={180}
           onChange={e=>field("rows",block.rows.map((line,i)=>i===y?line.map((value,j)=>j===x?e.target.value:value):line))}/>
       </td>)}</tr>)}</tbody></table>
       <div className="studio-format">

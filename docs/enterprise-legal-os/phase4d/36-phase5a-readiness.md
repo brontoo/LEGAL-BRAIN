@@ -1,0 +1,3 @@
+# Phase 5A implementation handoff
+
+Status is `NOT_APPROVED`. A later Phase 5A should build from authenticated, typed records for confirmed deadlines, dates under review, actors, approvals and evidence links. Suggested first delivery is a read-only legal operations agenda with dated source types, authority scope and event provenance. Next, support individually authorized assignment and acknowledgement. Keep candidates distinct from verified external deadlines. Treat rescheduling, revoked evidence, duplicated jobs, stale transitions, and time-zone rules as separate acceptance cases. Qualify UAE calendars with lawyers before relying on regulatory dates. Preserve all nine office profiles and keep completed activity tied to actual operations.

@@ -1,0 +1,17 @@
+{
+  "workpaper": {
+    "base": "active organization and entity",
+    "mutation": "expected version and scoped workpaper role",
+    "export": "export scope and source reauthorization",
+    "restricted_column": "confidential operation permission",
+    "import": "sheet write, review, submit"
+  },
+  "corporate": {
+    "record": "entity access plus visible source evidence",
+    "ownership": "both entity scopes",
+    "sensitive": "governance sensitive permission",
+    "approval": "transaction reviewer separate from proposer",
+    "mail": "mailbox and corporate grant",
+    "worker": "active version and source authorization"
+  }
+}

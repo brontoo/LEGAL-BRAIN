@@ -4,9 +4,10 @@ import os
 from scripts.test_litigation import DATE, ROOT, Litigation, deadline_payload
 
 
-def seed_workspace():
-    Litigation.setUpClass()
-    test = Litigation()
+def seed_workspace(existing=None):
+    if existing is None:
+        Litigation.setUpClass()
+    test = existing or Litigation()
     case = test.case("Fictional Cedar payment dispute", department="Commercial")
     path = test.path(case)
     test.grant(case, "reviewer")
@@ -50,7 +51,7 @@ def seed_workspace():
         test.review(case,test.entry(case,kind,payload,source=ref))
     test.call("POST",path+"/draft",{"title":"Fictional Cedar defence memorandum","document_type":"defence",
              "language":"ar","objective":"Review alleged payment and confirm the procedural record."},want=201)
-    return Litigation.client.app
+    return test.client.app
 
 
 if __name__ == "__main__":

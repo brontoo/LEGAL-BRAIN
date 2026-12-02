@@ -247,5 +247,75 @@
       "ar": "المخرجات مرشحة ولا تعني اعتماداً قضائياً أو رأياً ملزماً.",
       "en": "Candidates require human review. The specialist has no filing or decision authority."
     }
+  },
+  "mail_courier": {
+    "id": "mail_courier",
+    "name": {
+      "ar": "ساعي البريد",
+      "en": "Chief Legal Correspondence Officer"
+    },
+    "role": {
+      "ar": "مراجعة المراسلات القانونية",
+      "en": "Legal correspondence review"
+    },
+    "personality": {
+      "ar": "نشيط ودقيق ويتابع الردود التي تنتظر الإجراء.",
+      "en": "Attentive to context, dates, and correspondence awaiting action."
+    },
+    "portrait": null,
+    "legacy_stages": [],
+    "operations": [
+      "mail_classify",
+      "mail_action_candidates",
+      "mail_reply_template"
+    ],
+    "output_types": [
+      "classification",
+      "followup_candidate",
+      "correspondence_template"
+    ],
+    "review_responsibilities": {
+      "ar": "تصنيف الرسائل واقتراح الإجراءات والتواريخ وتوفير قوالب الرد.",
+      "en": "Classify messages, extract action and date candidates, and provide reply templates."
+    },
+    "limitations": {
+      "ar": "النتائج مرشحة. المراجعة والاعتماد بيد البشر. الإرسال محاكاة محلية فقط.",
+      "en": "Findings require human review. Outbound processing is a local simulation."
+    }
+  },
+  "corporate_records_officer": {
+    "id": "corporate_records_officer",
+    "name": {
+      "ar": "ناظر السجلات",
+      "en": "Chief Corporate Records & Governance Officer"
+    },
+    "role": {
+      "ar": "حوكمة الشركات ومراجعة السجلات",
+      "en": "Corporate governance and register review"
+    },
+    "personality": {
+      "ar": "منضبط ودقيق؛ لا يقبل تعديلاً بلا تاريخ ومستند.",
+      "en": "Meticulous and disciplined, with a dry impatience for undated or unsupported records."
+    },
+    "portrait": null,
+    "legacy_stages": [],
+    "operations": [
+      "governance_consistency",
+      "governance_extract",
+      "workpaper_register_query"
+    ],
+    "output_types": [
+      "source_bound_discrepancy_candidates",
+      "reviewed_register_projection",
+      "renewal_candidates"
+    ],
+    "review_responsibilities": {
+      "ar": "فحص المصادر المتاحة وتحديد التعارضات والمواعيد المرشحة للمراجعة.",
+      "en": "Inspect authorized sources and flag discrepancies and renewal candidates for review."
+    },
+    "limitations": {
+      "ar": "المخرجات مرشحة. لا يعتمد المعاملات ولا يقرر الصلاحية القانونية.",
+      "en": "Findings are candidates. The officer cannot approve transactions or determine legal authority."
+    }
   }
 }

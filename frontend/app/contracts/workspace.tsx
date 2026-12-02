@@ -90,10 +90,10 @@ const tabList=[
   ["relationships","Relationships","العلاقات"],["execution","Execution","تسجيل التوقيع"],["audit","Audit history","سجل التدقيق"],
 ] as const;
 
-export function ContractWorkspace(){
+export function ContractWorkspace({initialSelected=""}:{initialSelected?:string}){
   const [lang,setLang]=useState<Lang>("ar");
   const t:Translate=(en,ar)=>lang==="ar"?ar:en;
-  const [screen,setScreen]=useState("dashboard");
+  const [screen,setScreen]=useState(initialSelected?"detail":"dashboard");
   const [kit,setKit]=useState<Catalog>();
   const [rows,setRows]=useState<Row[]>([]);
   const [dash,setDash]=useState<Dashboard>();
@@ -101,7 +101,7 @@ export function ContractWorkspace(){
   const [requests,setRequests]=useState<Intake[]>([]);
   const [parties,setParties]=useState<Party[]>([]);
   const [detail,setDetail]=useState<Detail>();
-  const [active,setActive]=useState<string>();
+  const [active,setActive]=useState<string|undefined>(initialSelected||undefined);
   const [tab,setTab]=useState<string>("overview");
   const [view,setView]=useState("table");
   const [filters,setFilters]=useState<Record<string,string>>({});
@@ -231,7 +231,7 @@ export function ContractWorkspace(){
 
   const officePanel=<section className="clm-office" aria-label={t("Intelligent Legal Office","المكتب القانوني الذكي")}>
     <h2>{t("Intelligent Legal Office","المكتب القانوني الذكي")}</h2>
-    <div className="clm-team">{Object.values(registry).filter(person=>person.id!=="litigation_strategist").map(person=><button key={person.id}
+    <div className="clm-team">{Object.values(registry).filter(person=>!["litigation_strategist","mail_courier","corporate_records_officer"].includes(person.id)).map(person=><button key={person.id}
       aria-pressed={profile===person.id} onClick={()=>setProfile(person.id as keyof typeof registry)}>
       {person.portrait?
         // eslint-disable-next-line @next/next/no-img-element
@@ -371,6 +371,8 @@ export function ContractWorkspace(){
     const selectVersion=(key:string,en:string,ar:string,initial?:string)=>options(key,en,ar,originOptions,initial);
     const warnings=["request","cancelled","archived","closeout","terminated","rejected"];
     const mayEdit=!warnings.includes(d.state)&&canManage;
+    const corporateAuthority="/corporate?contract="+d.id;
+    const relatedMail="/mail?target_kind=contract&target="+d.id;
     const studioLink=workingVersion?.origin==="studio"?"/workspace?contractDraft="+workingVersion.document_id:null;
     const renderVersion=(v:Version)=>{
       return <article className="clm-item" key={v.id}>
@@ -463,7 +465,7 @@ export function ContractWorkspace(){
     return <div className="clm-stack">
       <header className="clm-surface clm-contract-head"><button onClick={()=>navigate("register")}><ArrowLeft size={15}/>{t("Back to register","العودة للسجل")}</button>
         <div className="clm-surface-title"><div><small>{d.reference} · {clean(d.category)}</small><h2>{d.title}</h2></div><div className="clm-actions">
-          {studioLink&&<Link className="clm-button" href={studioLink}>{t("Open Drafting Studio","فتح استوديو الصياغة")}</Link>}
+          <Link className="clm-button" href={corporateAuthority}>{t("Recorded signing authority","صلاحية التوقيع المسجلة")}</Link><Link className="clm-button" href={relatedMail}>{t("Correspondence","المراسلات")}</Link>{studioLink&&<Link className="clm-button" href={studioLink}>{t("Open Drafting Studio","فتح استوديو الصياغة")}</Link>}
           <button aria-expanded={office} onClick={()=>setOffice(!office)}><Users size={15}/>{t("Office panel","لوحة المكتب")}</button>
           <Badge value={d.state} lang={lang}/></div></div>
         <nav className="clm-tabs" aria-label={t("Contract sections","أقسام العقد")}>{tabList.map(([key,en,ar])=>

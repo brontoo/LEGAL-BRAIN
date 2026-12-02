@@ -1,0 +1,18 @@
+{
+  "Corporate entity management": "PASSED_EXECUTED_SCOPE",
+  "Shareholder history": "PASSED_EXECUTED_SCOPE",
+  "License management": "PASSED_EXECUTED_SCOPE",
+  "Management appointments": "PASSED_EXECUTED_SCOPE",
+  "Signatory authority": "PASSED_EXECUTED_SCOPE",
+  "Corporate transaction management": "PASSED_EXECUTED_SCOPE",
+  "Notarization records": "PASSED_EXECUTED_SCOPE",
+  "Powers of attorney": "PASSED_EXECUTED_SCOPE",
+  "Corporate compliance candidates": "PASSED_EXECUTED_SCOPE",
+  "Intelligent Law Office": "PASSED_EXECUTED_SCOPE",
+  "Ownership visualization": "PARTIAL",
+  "MOA and AOA management": "PARTIAL",
+  "Corporate document assembly": "PARTIAL",
+  "Corporate document intelligence": "PARTIAL",
+  "Corporate consistency review": "PARTIAL",
+  "Cross-module integration": "PARTIAL"
+}

@@ -1,0 +1,121 @@
+{
+  "xlsx": {
+    "custom-workpaper.xlsx": [
+      {
+        "name": "Register",
+        "rows": 4,
+        "columns": 4,
+        "rtl": true,
+        "freeze": "A2"
+      },
+      {
+        "name": "Summary",
+        "rows": 8,
+        "columns": 2,
+        "rtl": true,
+        "freeze": null
+      }
+    ],
+    "litigation-register.xlsx": [
+      {
+        "name": "Register",
+        "rows": 2,
+        "columns": 4,
+        "rtl": false,
+        "freeze": "A2"
+      },
+      {
+        "name": "Summary",
+        "rows": 4,
+        "columns": 2,
+        "rtl": false,
+        "freeze": null
+      }
+    ],
+    "workpaper-import.xlsx": [
+      {
+        "name": "Fixture",
+        "rows": 4,
+        "columns": 3,
+        "rtl": false,
+        "freeze": null
+      }
+    ]
+  },
+  "pdf": {
+    "application/corporate-governance-ar.pdf": {
+      "pages": 1,
+      "page_points": [
+        842.0,
+        595.0
+      ],
+      "characters": 951,
+      "all_pages_nonempty": true
+    },
+    "application/corporate-transaction-history.pdf": {
+      "pages": 1,
+      "page_points": [
+        595.0,
+        842.0
+      ],
+      "characters": 554,
+      "all_pages_nonempty": true
+    },
+    "application/resolution-ar.pdf": {
+      "pages": 1,
+      "page_points": [
+        595.0,
+        842.0
+      ],
+      "characters": 218,
+      "all_pages_nonempty": true
+    },
+    "application/resolution-bilingual.pdf": {
+      "pages": 1,
+      "page_points": [
+        595.0,
+        842.0
+      ],
+      "characters": 471,
+      "all_pages_nonempty": true
+    },
+    "libreoffice/resolution-ar.pdf": {
+      "pages": 1,
+      "page_points": [
+        595.3,
+        841.9
+      ],
+      "characters": 218,
+      "all_pages_nonempty": true
+    },
+    "libreoffice/resolution-bilingual.pdf": {
+      "pages": 1,
+      "page_points": [
+        595.3,
+        841.9
+      ],
+      "characters": 475,
+      "all_pages_nonempty": true
+    }
+  },
+  "docx": {
+    "resolution-ar.docx": {
+      "tables": 0,
+      "rtl_paragraphs": 7,
+      "embedded_attachments": 0,
+      "contains_confirmed_company": true
+    },
+    "resolution-bilingual.docx": {
+      "tables": 1,
+      "rtl_paragraphs": 7,
+      "embedded_attachments": 0,
+      "contains_confirmed_company": true
+    }
+  },
+  "openpyxl": "3.1.5",
+  "office_render": "LibreOffice 26.8.0.0.alpha0",
+  "microsoft_excel": "NOT_RUN",
+  "microsoft_word": "NOT_RUN",
+  "browser_export": "PASSED",
+  "transactional_import": "PASSED_EXECUTED_SCOPE"
+}

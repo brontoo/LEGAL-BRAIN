@@ -1,0 +1,11 @@
+{
+  "Connected workpapers": "PASSED_EXECUTED_SCOPE",
+  "Custom workpaper builder": "PASSED_EXECUTED_SCOPE",
+  "Formula engine": "PASSED_EXECUTED_SCOPE",
+  "Excel import": "PASSED_EXECUTED_SCOPE",
+  "Excel export": "PASSED_EXECUTED_SCOPE",
+  "PDF export": "PASSED_EXECUTED_SCOPE",
+  "Professional data grid": "PARTIAL",
+  "Workpaper analytics": "PARTIAL",
+  "Natural-language workpaper intelligence": "PARTIAL"
+}
