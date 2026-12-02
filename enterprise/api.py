@@ -351,6 +351,7 @@ def install(app):
 
     from knowledge.api import router as knowledge_router
     from studio.api import router as studio_router
+    from mailcenter.api import router as mail_router
     from litigation.api import router as litigation_router
     from clm.api import router as clm_router
     import clm.workflows  # Registers workflow endpoints on the CLM router.
@@ -360,6 +361,7 @@ def install(app):
     app.include_router(studio_router)
     app.include_router(clm_router)
     app.include_router(litigation_router)
+    app.include_router(mail_router)
     app.add_middleware(EnterpriseGuard)
 
     @app.exception_handler(RequestValidationError)

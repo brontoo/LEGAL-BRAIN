@@ -51,6 +51,9 @@ class Access:
     _contracts: set[tuple[UUID,UUID,str]] = field(default_factory=set, compare=False, repr=False)
     _contract_versions: set[tuple[UUID,UUID,UUID]] = field(default_factory=set, compare=False, repr=False)
     _litigation: set[tuple[UUID, str, UUID]] = field(default_factory=set, compare=False, repr=False)
+    _mail: set = field(default_factory=set, compare=False, repr=False)
+    _mail_attachments: set = field(default_factory=set, compare=False, repr=False)
+    _mail_targets: set = field(default_factory=set, compare=False, repr=False)
     _lock: Lock = field(default_factory=Lock, compare=False, repr=False)
 
     def include_sources(self, ids):
@@ -94,6 +97,29 @@ class Access:
           end,false)) as ok from unnest(%s::uuid[],%s::text[],%s::uuid[]) x(matter,kind,identity)""",
           (self.scope.organization,self.scope.entity)*3 + (list(matters),list(kinds),list(identities))).fetchone()["ok"]
 
+    def include_mail(self, mailbox, message=None, revision=None, operation="read"):
+        with self._lock:
+            self._mail.add((mailbox,message,revision,operation))
+
+    def include_mail_target(self, kind, matter, proceeding, contract):
+        with self._lock:
+            self._mail_targets.add((kind,matter,proceeding,contract))
+
+    def include_mail_attachment(self, mailbox, message, revision, attachment):
+        with self._lock:
+            self._mail_attachments.add((mailbox,message,revision,attachment))
+
+    def mail_still_visible(self, conn):
+        scope = (self.scope.organization,self.scope.entity)
+        return all(conn.execute("""select legal_brain.mail_box_access(%s,%s,%s,%s)
+           and (case when %s::uuid is null then true else legal_brain.mail_source(%s,%s,%s,%s,%s) end) as ok""",
+           (*scope,box,mode,message,*scope,box,message,revision)).fetchone()["ok"]
+           for box,message,revision,mode in self._mail) and all(
+           conn.execute("select legal_brain.mail_target(%s,%s,%s,%s,%s,%s) as ok",
+                        (*scope,*target)).fetchone()["ok"] for target in self._mail_targets) and all(
+           conn.execute("select legal_brain.mail_attachment(%s,%s,%s,%s,%s,%s) is not null as ok",
+                        (*scope,*attachment)).fetchone()["ok"] for attachment in self._mail_attachments)
+
     def sources(self):
         with self._lock:
             return sorted(self._chunk_ids)
@@ -123,6 +149,7 @@ class Access:
             return (self.store.authorize(conn, self.scope, self.permission) == self.subject
                     and self.check_sources(conn, self.sources())
                     and self.litigation_still_visible(conn)
+                    and self.mail_still_visible(conn)
                     and all(conn.execute("select legal_brain.clm_access(%s,%s,%s,%s) as ok",
                         (self.scope.organization,*item)).fetchone()["ok"] for item in self._contracts)
                     and all(conn.execute("select legal_brain.clm_version_access(%s,%s,%s,%s) as ok",
