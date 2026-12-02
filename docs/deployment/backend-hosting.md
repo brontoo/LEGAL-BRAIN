@@ -7,3 +7,11 @@ Use the existing `Dockerfile` for the candidate application boundary. Review act
 Direct requests to the official runtime docs were blocked by Cloud egress. Account-specific function limits and an actual FastAPI serverless bundle were unverified. This release keeps the backend intact and leaves hosting blocked pending an authorized service and budget.
 
 [FastAPI hosted framework](https://vercel.com/docs/frameworks/backend/fastapi) · [Vercel function limits](https://vercel.com/docs/functions/limitations)
+
+## Fly.io qualification
+
+`fly.toml` declares the web process on port 8080, idle autostop and a 1 GiB shared VM. The Docker entrypoint runs Uvicorn, and the build installs Arabic and English Tesseract and Poppler. This qualifies the service layout for further testing. In-memory E5 inference, cache persistence, private export storage, streamed responses, cold starts and resource sizing remain open. Treat the declared 1 GiB as unqualified for E5. Verify machine and volume use with the approved organization's Fly credentials before replacing or resizing anything.
+
+`python -m enterprise.worker` processes one leased job or eligible reminder and exits. It requires a separately scheduled invocation with `LEGAL_BRAIN_WORKER_DATABASE_URL`. The existing Fly configuration schedules no worker. The `knowledge.worker` command explicitly requires a disposable Unix-socket database and cannot be pointed at hosted Supabase. A hosted synthetic Knowledge Hub can use permissioned seed records, but hosted synchronization remains unqualified. Keep live providers disconnected.
+
+The December 3 local image build measured 2,044,754,072 bytes. Under a 1 GiB limit the core imports and document parser worked with no network. These tests did not load E5 weights or verify sustained worker, streaming, storage or cold-start performance on Fly. [Container validation](deployment-validation.md)

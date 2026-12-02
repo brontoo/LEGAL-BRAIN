@@ -6,4 +6,10 @@ After access is restored, verify the team and inspect the project slug before cr
 
 Set server variables through Vercel and its authorized backend service. Use the exact protected Preview origin accepted by same-origin checks. Keep `NEXT_PUBLIC_LEGAL_BRAIN_DEMO=false`. Confirm Preview protection, exact Git SHA, backend connectivity and approved synthetic accounts before allowing testers. Keep updates Git-connected and use protection on future branch previews. The automatic Git trigger and hosted deployment were blocked.
 
+## Resume in the authorized local session
+
+Use official Vercel sign-in and confirm the team and its project before making a change. Confirm Fly ownership with its authorized organization and confirm the target Supabase project is synthetic before applying SQL. Set credentials in the provider secret stores. Use the GitHub integration to create a protected Preview of the verified checkpoint `fcd0445b9dbaa085afc6a2ea9858bd28e500ef5a` on `release/vercel-integration`. The release branch may also carry a later, documentation-only retry record. Record the actual Git SHA in Vercel deployment metadata. Keep production promotion disabled.
+
+Use the protected Preview URL as the exact allowed frontend origin. Before enabling tester access, verify the backend and database identities, application sign-in, SameSite/HttpOnly/Secure cookies, scoped data access and a leased worker job. Confirm the Git-triggered build using provider metadata. Keep data synthetic throughout.
+
 [Requested team](https://vercel.com/elavukatoo-7058s-projects) · [Environment inventory](environment-variables.md)
