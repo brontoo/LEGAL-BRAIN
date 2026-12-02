@@ -85,5 +85,12 @@
       "status": "Handoff only",
       "remaining": "No implementation was found in local branches or fetched GitHub heads"
     }
-  ]
+  ],
+  "deployment_retry": {
+    "date_asia_dubai": "2026-12-03",
+    "checked_commit": "fcd0445b9dbaa085afc6a2ea9858bd28e500ef5a",
+    "status": "BLOCKED",
+    "next_executor": "AUTHORIZED_LOCAL_CODEX",
+    "browser_evidence_scope": "LOCAL_SYNTHETIC"
+  }
 }

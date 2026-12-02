@@ -15,5 +15,29 @@
   "database_hosted": "UNVERIFIED",
   "synthetic_local_tests_passed": 1670,
   "frontend_input_checks_passed": 45,
-  "gitleaks_findings": 0
+  "gitleaks_findings": 0,
+  "deployment_retry": {
+    "date_asia_dubai": "2026-12-03",
+    "checked_commit": "fcd0445b9dbaa085afc6a2ea9858bd28e500ef5a",
+    "proxy_connect_status": {
+      "vercel": 403,
+      "fly": 403,
+      "supabase": 403
+    },
+    "provider_bindings_observed": [],
+    "github_deployments_observed_for_checked_commit": 0,
+    "github_webhook_access": "DENIED",
+    "selected_continuation": "AUTHORIZED_LOCAL_CODEX",
+    "local_executor_attached": false,
+    "local_validation": {
+      "worker_and_migration_tests_passed": 2,
+      "container_parser_ocr_tests_passed": 6,
+      "initial_container_build": "CLOUD_CERTIFICATE_TRUST_FAILURE",
+      "retry_container_build": "PASSED_WITH_EPHEMERAL_BUILD_TRUST",
+      "container_size_bytes": 2044754072,
+      "container_memory_limit_bytes": 1073741824,
+      "production_guard": "REJECTED_MISSING_ENTERPRISE_CONFIGURATION",
+      "e5_weights": "NOT_RUN"
+    }
+  }
 }
