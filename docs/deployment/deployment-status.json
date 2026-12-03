@@ -36,10 +36,30 @@
     "phase_3b_to_4d_candidate": "HOSTED_APPLIED",
     "hosted_additive_migrations_applied": [
       "ae35a4ae95117cd26962f2faf9231750ea9292a58897a6a21adc65b765356037",
-      "3660ac1d755958583d71aba8eb4ea6a5ac2b105d7127a94bd9778c061b7c5954"
+      "3660ac1d755958583d71aba8eb4ea6a5ac2b105d7127a94bd9778c061b7c5954",
+      "74ce0496606ddcc6b0ec59d7cc0e85fb286b38059116cab863b38a25443b5d35",
+      "10bf4089d67e9e72a3ffc1135e794b6fdec25c6a2e49afaacccc83abcbbbc363"
     ],
-    "corpus_integration": "REVIEWED_PUBLIC_ADAPTER_ACTIVE_PUBLICATION_PENDING",
-    "published_corpus_records": 0
+    "corpus_integration": "OWNER_SCOPED_REVIEWED_AUTHORITY_EXCERPTS_ACTIVE",
+    "published_corpus_sources": 2,
+    "published_corpus_records": 4,
+    "private_review_groups": 3057,
+    "legacy_containment_migration_sha256": "188a8e7529fbf2eac29c1184ccc7448b1f0f1b733f7e49fa70c6b8ed5e351970",
+    "legacy_tables_anonymous_denied": 6,
+    "legacy_tables_unauthorized_authenticated_denied": 6,
+    "legacy_service_role_zero_row_probes_passed": 6,
+    "legacy_rpcs_with_public_execution_removed": 8,
+    "valid_original_hnsw_indexes": 5,
+    "hosted_retrieval_verified": {
+      "arabic_keyword_search": [12658, 14822],
+      "english_keyword_search": [14822],
+      "grouped_passages": [12658, 12659, 14821, 14822],
+      "legacy_citation_verified": true,
+      "librarian_scoped_research_verified": true,
+      "missing_and_revoked_source_grant_http_status": 404,
+      "signed_out_session_http_status": 401,
+      "legacy_vector_model_compatibility_verified": false
+    }
   },
   "frontend_preview": {
     "status": "READY",
