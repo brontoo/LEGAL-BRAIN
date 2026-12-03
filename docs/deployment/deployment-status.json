@@ -49,6 +49,9 @@
     "legacy_tables_unauthorized_authenticated_denied": 6,
     "legacy_service_role_zero_row_probes_passed": 6,
     "legacy_rpcs_with_public_execution_removed": 8,
+    "legacy_rpcs_anonymous_http_401": 8,
+    "legacy_rpcs_unauthorized_authenticated_http_403": 8,
+    "legacy_service_role_rpc_zero_result_probes_passed": 7,
     "valid_original_hnsw_indexes": 5,
     "hosted_retrieval_verified": {
       "arabic_keyword_search": [12658, 14822],
@@ -60,6 +63,13 @@
       "signed_out_session_http_status": 401,
       "legacy_vector_model_compatibility_verified": false
     }
+  },
+  "corpus_activation_preview_evidence": {
+    "deployment_id": "dpl_BCx9ku2sLWawtvvBhNv8HdEj5pmd",
+    "git_commit": "1966066f355c615e12428cb90ccdf91e93a280d6",
+    "trigger": "git",
+    "status": "READY",
+    "stable_alias_protection_response": 302
   },
   "frontend_preview": {
     "status": "READY",
