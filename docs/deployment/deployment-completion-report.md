@@ -2,6 +2,18 @@
 
 ## Current hosting decision
 
+### Protected activation
+
+The stable Vercel release alias is connected to the live Singapore FastAPI service. Preview deployment `dpl_3apkpY9HWpUjeynArujEXwB2qmU1` was Ready at `2b6bf01703298d2e87b243819ee02806b8004d3d` with the branch-only backend URL, exact origin, ingress secret and demo flag. The owner Supabase identity is bound to its evaluation entity with an active advisor membership. [Open the protected Preview](https://legal-brain-git-release-vercel-2ff3b5-elavukatoo-7058s-projects.vercel.app/login)
+
+Singapore Fly web Machine `48ee74dc0e5938` passed HTTPS liveness and rejected an unauthenticated session request. Private worker Machine `683e761c622628` runs `python -m enterprise.worker --serve` with an always restart policy and no public service. A synthetic document integrity job submitted through the authenticated application API completed on the first attempt. A repeated idempotency key returned the same job. The authenticated backend returned scoped results for the Knowledge Hub, Studio, Contracts, Litigation, Mail, Workpapers and Corporate Affairs. The synthetic confidential export matched its version, a cross-organization request was rejected, and logout invalidated the session. [Backend health](https://legal-brain-preview-api.fly.dev/health)
+
+The owner approved a USD 40 incremental provisioning cap before variable usage and tax. Current Singapore machine rates total USD 36.93 for 30 continuous days, with one 4 GiB web VM and one 512 MiB worker. The web Machine autostops when idle. The existing Fly service and Vercel production branch were preserved. [Fly pricing](https://docs.fly.io/about/pricing)
+
+Corpus publication requires a reviewed original record, a verified public authority reference, an exact digest, and an explicit recipient in the relevant organization and entity. The reviewed-source adapter provides exact table and record identifiers in citation evidence and denies access after revocation or source drift. Confidential corpus publication remains disabled pending separate legacy grant containment and client impact approval. No corpus records were published during activation.
+
+### Initial build and recovery
+
 The existing Mumbai LEGAL-BRAIN Supabase project is the authoritative repository. A verified TLS PostgreSQL connection produced an EFS-encrypted custom archive and a separate role definitions export. A local encrypted PostgreSQL 17 recovery restored all six public tables and five valid HNSW indexes. The recovered rows matched the source IDs, contents and vectors. Supabase still lists no physical backups and PITR is disabled. Keep the owner-controlled encrypted archive and recovery key outside the workspace. [Database inventory and reconciliation](database-configuration.md)
 
 The additive Phase 3B–4D candidate committed in the private schema as migration `ae35a4ae95117cd26962f2faf9231750ea9292a58897a6a21adc65b765356037`, creating 73 tables including the migration ledger. A post-commit read-only check matched all six table fingerprints and their 25,992 rows. Separate restricted application and worker logins connected with verified TLS. Both lack direct corpus table access. Only the worker can execute the job claim operation. A read-only smoke test of the existing vector RPC found an exact match without returning any legal source contents. Retrieval within the application still requires approved source mappings and verified citations.
@@ -12,7 +24,7 @@ Fly Depot built the real FastAPI image from `a98a5466340cc9aabfb1e6ce7ae7557bc7d
 
 A separate Depot smoke run loaded the pinned image and passed FastAPI liveness and unauthorized session rejection, verified Arabic and English Tesseract packs, generated PDF, DOCX and XLSX files, and ran 1,024-dimensional E5 inference on synthetic Arabic and English text. Peak process RSS was 2,175 MiB. The existing 1 GiB machines cannot run the measured inference workload. The real one-shot worker also connected from Windows to the hosted PostgreSQL queue with its own verified TLS credential and returned idle. Fly runtime and scheduled job execution remain unverified.
 
-The owner can set their credential in the existing Supabase project's Auth dashboard. Run the [owner activation script](../../scripts/activate_hosted_evaluation_owner.sql) as the authorized operator with the confirmed Auth UUID, display name and exact issuer. It binds an advisor membership and entity grant in the separate evaluation organization. Hosted application login, corpus citations, module workflows, scheduled job execution and authenticated screenshots remain pending.
+The owner uses the confirmed Supabase Auth email and password after Vercel signs them into the protected Preview. The [owner activation script](../../scripts/activate_hosted_evaluation_owner.sql) records how the scoped membership was created. The stable release alias is the configured sign-in origin.
 
 ## December 3 authenticated Windows audit
 

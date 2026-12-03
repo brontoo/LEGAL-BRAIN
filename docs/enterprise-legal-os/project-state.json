@@ -27,7 +27,7 @@
     "mail_courier",
     "corporate_records_officer"
   ],
-  "hosted_deployment_status": "PROTECTED_FRONTEND_READY_FULL_STACK_PENDING",
+  "hosted_deployment_status": "PROTECTED_HOSTED_EVALUATION_ACTIVE",
   "enterprise_production_status": "NOT_APPROVED",
   "phase5a": "HANDOFF_ONLY",
   "requirements": [
@@ -98,7 +98,7 @@
     "preview_deployment_id": "dpl_5tRW573i5v3KsKxdgnET4trFpNMs",
     "preview_commit": "b2e0dcfc4ca0d280fbe8ed83a42ecb839b922aa6",
     "preview_git_trigger_verified": true,
-    "full_stack_status": "PENDING_FLY_ACTIVATION_OWNER_MAPPING_AND_CORPUS_INTEGRATION"
+    "full_stack_status": "ACTIVE_CORE_EVALUATION_CORPUS_PUBLICATION_PENDING"
   },
   "database_architecture": {
     "target": "EXISTING_LEGAL_BRAIN_SUPABASE",
