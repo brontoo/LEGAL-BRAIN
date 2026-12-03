@@ -8,7 +8,7 @@ Set server variables through Vercel and its authorized backend service. Use the 
 
 ## Resume in the authorized local session
 
-Use official Vercel sign-in and confirm the team and its project before making a change. Confirm Fly ownership with its authorized organization and confirm the target Supabase project is synthetic before applying SQL. Set credentials in the provider secret stores. Use the GitHub integration to create a protected Preview of the verified checkpoint `fcd0445b9dbaa085afc6a2ea9858bd28e500ef5a` on `release/vercel-integration`. The release branch may also carry a later, documentation-only retry record. Record the actual Git SHA in Vercel deployment metadata. Keep production promotion disabled.
+Use the existing Git-triggered protected Preview on `release/vercel-integration`. Confirm Fly ownership and follow the [preservation gate](database-configuration.md) for the existing authoritative Supabase project before applying SQL. Keep credentials in the provider secret stores. Record the actual Git SHA in Vercel deployment metadata. Keep production promotion disabled.
 
 Use the protected Preview URL as the exact allowed frontend origin. Before enabling tester access, verify the backend and database identities, application sign-in, SameSite/HttpOnly/Secure cookies, scoped data access and a leased worker job. Confirm the Git-triggered build using provider metadata. Keep data synthetic throughout.
 

@@ -158,9 +158,14 @@ def verify(body: EvidenceRequest):
         access.audit(conn, "knowledge.verify", target=row["document_id"])
         evidence = {**p, "text": row["chunk_content"], "verification":
                     "REVIEWED_CANDIDATE" if row["review"] else "METADATA_UNVERIFIED"}
+        anchor = {"chunk_id": row["id"], "version_id": row["version_id"],
+                  "start": p["start"], "end": p["end"]}
+        if p.get("legacy_locator"):
+            anchor["legacy_locator"] = p["legacy_locator"]
+        else:
+            anchor["page"] = p["page"]
         return {"evidence": quotation_dimensions(body.quote, evidence, requested_reference=body.reference),
-                "anchor": {"chunk_id": row["id"], "version_id": row["version_id"], "page": p["page"],
-                           "start": p["start"], "end": p["end"]}}
+                "anchor": anchor}
 
 
 class Review(BaseModel):

@@ -1,8 +1,15 @@
-"""Run one leased integrity job using a separate restricted worker login."""
+"""Process leased operations using a separate restricted worker login."""
 
+import argparse
+import logging
 import os
+import signal
+from threading import Event
 
-from .database import Database
+from .database import Database, StoreUnavailable
+
+
+logger = logging.getLogger(__name__)
 
 
 def run_one(store):
@@ -39,5 +46,49 @@ def run_one(store):
                             (job["job_id"], job["lease_id"])).fetchone()["outcome"]
 
 
+def serve(store):
+    """Poll serially. PostgreSQL leases protect jobs across worker restarts."""
+    stopping = Event()
+
+    def stop(_signal, _frame):
+        stopping.set()
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    logger.info("Worker started")
+    retry_delay = 2
+    while not stopping.is_set():
+        try:
+            outcome = run_one(store)
+        except StoreUnavailable:
+            logger.warning("Worker database unavailable. Retrying in %s seconds.", retry_delay)
+            stopping.wait(retry_delay)
+            retry_delay = min(retry_delay * 2, 30)
+            continue
+        retry_delay = 2
+        if outcome == "idle":
+            stopping.wait(5)
+        else:
+            logger.info("Worker operation outcome %s", outcome)
+    logger.info("Worker stopped")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--serve", action="store_true", help="Poll continuously for hosted jobs")
+    args = parser.parse_args()
+    store = Database(os.environ["LEGAL_BRAIN_WORKER_DATABASE_URL"], worker=True)
+    if args.serve:
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+        try:
+            serve(store)
+        except Exception as exc:
+            logger.error("Worker stopped after an unexpected %s", type(exc).__name__)
+            return 1
+    else:
+        print(run_one(store))
+    return 0
+
+
 if __name__ == "__main__":
-    print(run_one(Database(os.environ["LEGAL_BRAIN_WORKER_DATABASE_URL"], worker=True)))
+    raise SystemExit(main())

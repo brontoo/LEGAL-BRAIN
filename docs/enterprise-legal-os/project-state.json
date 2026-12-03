@@ -27,7 +27,7 @@
     "mail_courier",
     "corporate_records_officer"
   ],
-  "hosted_deployment_status": "BLOCKED",
+  "hosted_deployment_status": "PROTECTED_HOSTED_EVALUATION_ACTIVE",
   "enterprise_production_status": "NOT_APPROVED",
   "phase5a": "HANDOFF_ONLY",
   "requirements": [
@@ -92,5 +92,26 @@
     "status": "BLOCKED",
     "next_executor": "AUTHORIZED_LOCAL_CODEX",
     "browser_evidence_scope": "LOCAL_SYNTHETIC"
+  },
+  "authenticated_local_audit": {
+    "date_asia_dubai": "2026-12-03",
+    "preview_deployment_id": "dpl_5tRW573i5v3KsKxdgnET4trFpNMs",
+    "preview_commit": "b2e0dcfc4ca0d280fbe8ed83a42ecb839b922aa6",
+    "preview_git_trigger_verified": true,
+    "full_stack_status": "ACTIVE_PROTECTED_PREVIEW_WITH_REVIEWED_PUBLIC_CORPUS"
+  },
+  "database_architecture": {
+    "target": "EXISTING_LEGAL_BRAIN_SUPABASE",
+    "legal_corpus_schema": "public",
+    "enterprise_schema": "legal_brain",
+    "evaluation_boundary": "SEPARATE_ORGANIZATION_AND_ENTITIES",
+    "public_corpus_recovery_verified": true,
+    "hosted_additive_migrations_applied": true,
+    "legacy_corpus_api_contained": true,
+    "original_chunks_preserved": 25990,
+    "original_embeddings_preserved": 25990,
+    "owner_approved_source_count": 2,
+    "owner_approved_passage_count": 4,
+    "private_review_group_count": 3057
   }
 }
