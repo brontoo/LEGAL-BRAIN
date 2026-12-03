@@ -7,14 +7,14 @@
   "scope": "elavukatoo-7058s-projects",
   "intended_project": "legal-brain",
   "deployment_status": "PROTECTED_HOSTED_EVALUATION_ACTIVE",
-  "deployment_id": "dpl_3apkpY9HWpUjeynArujEXwB2qmU1",
-  "deployed_commit": "2b6bf01703298d2e87b243819ee02806b8004d3d",
+  "deployment_id": "dpl_37EeMcJQVTELAdnQdTmWU9DbnoeA",
+  "deployed_commit": "361c58500209129f981353486746180edb49438e",
   "deployment_url": "https://legal-brain-git-release-vercel-2ff3b5-elavukatoo-7058s-projects.vercel.app",
   "github_automatic_deploy": "VERIFIED_GIT_TRIGGER",
   "backend_hosted": "ACTIVE_SINGAPORE",
   "backend_url": "https://legal-brain-preview-api.fly.dev",
   "backend_machine": "48ee74dc0e5938",
-  "backend_image_digest": "sha256:575cc002d709d16fdeeaa1da000ce859cdfc2da204b2fbc421cca60a0d2bdd35",
+  "backend_image_digest": "sha256:cb865cedb65e73dbd3808fd2494d64d74350112c6c269c9509b1601caa9934da",
   "backend_build_smoke_peak_rss_mib": 2175,
   "worker_hosted_database": "PRIVATE_SINGAPORE_WORKER_COMPLETED_SYNTHETIC_JOB",
   "worker_machine": "683e761c622628",
@@ -34,8 +34,12 @@
     "public_corpus_recovery_verified": true,
     "post_migration_corpus_fingerprints_match": true,
     "phase_3b_to_4d_candidate": "HOSTED_APPLIED",
-    "hosted_additive_migrations_applied": ["ae35a4ae95117cd26962f2faf9231750ea9292a58897a6a21adc65b765356037"],
-    "corpus_integration": "SOURCE_AUTHORIZATION_AND_CITATION_ADAPTER_PENDING"
+    "hosted_additive_migrations_applied": [
+      "ae35a4ae95117cd26962f2faf9231750ea9292a58897a6a21adc65b765356037",
+      "3660ac1d755958583d71aba8eb4ea6a5ac2b105d7127a94bd9778c061b7c5954"
+    ],
+    "corpus_integration": "REVIEWED_PUBLIC_ADAPTER_ACTIVE_PUBLICATION_PENDING",
+    "published_corpus_records": 0
   },
   "frontend_preview": {
     "status": "READY",
@@ -46,7 +50,12 @@
     "prior_preview_application_login_http_status": 200,
     "prior_preview_unauthenticated_session_http_status": 401,
     "preview_origin_demo_and_ingress_configured": true,
-    "backend_url_configured": true
+    "backend_url_configured": true,
+    "authenticated_login_logout_verified": true,
+    "secure_httponly_samesite_strict_cookie_verified": true,
+    "authenticated_module_navigation_count": 8,
+    "office_profiles_verified": 9,
+    "original_portraits_byte_verified": 5
   },
   "production_observed": {
     "deployment_id": "dpl_8weh5Uai34Mm9DqRjGC5RMJiGcY4",
