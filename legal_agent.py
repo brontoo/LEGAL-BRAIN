@@ -67,14 +67,14 @@ _model: Optional[SentenceTransformer] = None
 _model_lock = threading.Lock()
 
 
-def get_supabase() -> Client:
+def get_supabase(*, model_context=False) -> Client:
     """اتصال Supabase — يُنشأ مرة واحدة عند أول استخدام."""
     from enterprise.database import ResourceDenied, current_access
     from enterprise.scoped_data import ScopedData
 
     access = current_access.get()
     if access is not None:
-        return ScopedData(access)
+        return ScopedData(access, model_context=model_context)
     if os.environ.get("LEGAL_BRAIN_DATABASE_URL"):
         raise ResourceDenied()
     global _supabase
@@ -111,7 +111,22 @@ def encode_query(text: str) -> list:
     والمقطع، وإغفالها يُفسد جودة الاسترجاع. (المقابل "passage: " يُستخدم عند
     التخزين في سكربتات الاستيعاب.)
     """
-    return get_model().encode(f"query: {text}").tolist()
+    from enterprise.database import current_access
+
+    access = current_access.get()
+    if access is None:
+        return get_model().encode(f"query: {text}").tolist()
+    from knowledge.intelligence import encode_query_vector, pinned_manifest
+
+    config = pinned_manifest()
+    if config:
+        with access.transaction() as conn:
+            installed = conn.execute("select to_regclass('legal_brain.corpus_embedding_qualifications') is not null as ok").fetchone()["ok"]
+            qualified = installed and conn.execute("""select exists(select from legal_brain.corpus_embedding_qualifications
+                                                        where manifest=%s) as ok""", (config[1],)).fetchone()["ok"]
+        if qualified and (vector := encode_query_vector(text, config)) is not None:
+            return vector
+    raise ValueError("scoped_semantic_encoder_unavailable")
 
 # ==============================================================================
 # جامع الأدلة — يربط ما استُرجع بما سيقتبسه النموذج
@@ -301,14 +316,14 @@ def _search(tool_key: str, query: str) -> str:
             authorize_search(access, tool_key)
         except ResourceDenied:
             return "تعذّر البحث ضمن النطاق المتاح."
-    if retrieval_config.enabled():
+    if access is not None or retrieval_config.enabled():
         session = current_session()
         if session is None:
             # Direct tool use gets an isolated scope too. No global evidence/cache.
             with retrieval_session():
                 return _search(tool_key, query)
         request = RetrievalRequest(query, tool_key, session.context)
-        result = HybridRetrievalEngine(get_supabase(), encode_query).search(request, session)
+        result = HybridRetrievalEngine(get_supabase(model_context=True), encode_query).search(request, session)
         if not result.candidates:
             return ("لم تتوفر مصادر مؤهلة؛ تحقق من نطاق البحث والمصادر المتاحة."
                     if result.status in ("no_eligible_sources", "empty_query", "unsupported_jurisdiction")

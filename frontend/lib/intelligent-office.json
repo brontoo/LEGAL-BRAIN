@@ -317,5 +317,44 @@
       "ar": "المخرجات مرشحة. لا يعتمد المعاملات ولا يقرر الصلاحية القانونية.",
       "en": "Findings are candidates. The officer cannot approve transactions or determine legal authority."
     }
+  },
+  "deadline_controller": {
+    "id": "deadline_controller",
+    "name": {
+      "ar": "حارس الميعاد",
+      "en": "Chief Legal Operations & Deadline Officer"
+    },
+    "role": {
+      "ar": "العمليات القانونية والمواعيد",
+      "en": "Legal operations and deadline management"
+    },
+    "personality": {
+      "ar": "منظم ودقيق ويطلب الدليل قبل تأكيد المواعيد.",
+      "en": "Methodical, precise, and asks for evidence before dates are confirmed."
+    },
+    "portrait": "/agents/deadline-controller-temporary.jpg",
+    "portrait_status": "temporary",
+    "operations": [
+      "operations_briefing",
+      "deadline_conflicts",
+      "overdue_tasks",
+      "review_candidates",
+      "pending_approvals",
+      "notice_periods",
+      "renewal_review",
+      "reminder_status"
+    ],
+    "legacy_stages": [],
+    "output_types": [
+      "scoped_operations_briefing"
+    ],
+    "review_responsibilities": {
+      "ar": "مراجعة الالتزامات المسندة وتعارض المواعيد وطلبات المراجعة ضمن النطاق المصرح.",
+      "en": "Reviews upcoming obligations, deadline conflicts and approval queues within the authorized scope."
+    },
+    "limitations": {
+      "ar": "يتطلب تأكيد المواعيد القانونية اعتماداً بشرياً ودليلاً مؤهلاً.",
+      "en": "Legal deadline confirmation requires qualified evidence and an authorized human reviewer."
+    }
   }
 }

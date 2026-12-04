@@ -29,38 +29,65 @@ CHUNK_SORT = {"name": "document_name, chunk_index, id", "size": "length(chunk_co
 
 
 class ScopedData:
-    def __init__(self, access):
+    def __init__(self, access, *, model_context=False):
         self.access = access
+        self.model_context = model_context
+
+    def retrieval_chunks(self):
+        if not self.model_context:
+            return CHUNKS
+        # Deny unpublished, unknown and internal material at the model-context boundary.
+        # The base scoped CTE independently enforces RLS before ranking.
+        return CHUNKS + """
+            , model_visible as materialized (
+             select * from scoped where metadata#>>'{phase3c,classification}'
+                       in ('public_authority','verified_judicial')
+            )
+        """
+
 
     def rpc(self, name, args):
         return SimpleNamespace(execute=lambda: SimpleNamespace(data=self._fetch(name, args)))
 
     def _fetch(self, name, data):
+        relation = "model_visible" if self.model_context else "scoped"
         with self.access.transaction() as conn:
             if name in MATCH or name == "hybrid_semantic_v1":
                 family = MATCH.get(name) or data["p_family"]
                 vector = data.get("query_embedding", data.get("p_embedding"))
                 embedding = "[" + ",".join(str(float(x)) for x in vector) + "]"
-                query = CHUNKS + """
-                    select id,family,document_name,chunk_content,metadata, similarity
+                from knowledge.intelligence import pinned_manifest
+
+                config = pinned_manifest()
+                params = [embedding]
+                if config:
+                    profile = """exists(select from legal_brain.corpus_embedding_qualifications q
+                      where (q.org_id,q.entity_id,q.document_id,q.version_id)=
+                            (source.org_id,source.entity_id,source.document_id,source.version_id)
+                       and q.manifest=%s)"""
+                    params.append(config[1])
+                else:
+                    profile = "embedding_profile='e5-large-v1'" if not self.model_context else "false"
+                query = self.retrieval_chunks() + f"""
+                    select id,family,document_name,chunk_content,metadata,least(1.0,similarity) as similarity
                     from (select *, (1-(embedding <=> %s::vector)) as similarity
-                          from scoped where family=%s and embedding is not null and embedding_profile='e5-large-v1') matches
+                          from {relation} source where {profile} and family=%s and embedding is not null) matches
                     where similarity >= %s order by similarity desc,id limit %s
                 """
-                params = (embedding, family, data.get("match_threshold", data.get("p_threshold")),
-                          min(100, data.get("match_count", data.get("p_limit"))))
+                params.extend((family,data.get("match_threshold",data.get("p_threshold")),
+                               min(100,data.get("match_count",data.get("p_limit")))))
             elif name == "hybrid_lexical_v1":
                 from psycopg.types.json import Jsonb
 
-                query = CHUNKS + """
+                query = self.retrieval_chunks() + f"""
                     select id,family,document_name,chunk_content,metadata
-                    from scoped where family=%s and (
+                    from {relation} where family=%s and (
                      to_tsvector('simple',coalesce(search_text,document_name||' '||chunk_content)) @@ plainto_tsquery('simple',%s)
                      or exists (select 1 from jsonb_array_elements(%s::jsonb) as r
-                       where (case r->>'kind' when 'article' then metadata#>>'{retrieval_v1,article_reference}'
-                        when 'clause' then metadata#>>'{retrieval_v1,clause_reference}'
-                        when 'case' then metadata#>>'{phase3c,case_number}'
-                        else metadata#>>'{retrieval_v1,instrument_id}' end)=r->>'value'))
+                       where (case r->>'kind' when 'article' then coalesce(metadata#>>'{{phase3c,article}}',metadata#>>'{{retrieval_v1,article_reference}}')
+                        when 'clause' then metadata#>>'{{retrieval_v1,clause_reference}}'
+                        when 'case' then metadata#>>'{{phase3c,case_number}}'
+                        else metadata#>>'{{retrieval_v1,instrument_id}}' end)=r->>'value'))
                     order by id limit %s
                 """
                 params = (data["p_family"], data["p_query"], Jsonb(data["p_references"]), min(data["p_limit"], 100))

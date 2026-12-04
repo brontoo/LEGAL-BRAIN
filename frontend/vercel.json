@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "feature/phase3c-plus-knowledge-intelligence": false,
+      "feature/phase5a-legal-operations-calendar": false
+    }
+  }
+}

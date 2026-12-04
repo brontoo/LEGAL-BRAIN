@@ -115,7 +115,7 @@ export function Studio({onGuided}: {onGuided:()=>void}) {
       .then(async ([kit,list,me])=>{
         setCatalog(kit);setDocuments(list);setUser(me);
         const params=new URLSearchParams(window.location.search);
-        const target=params.get("litigationDraft")??params.get("contractDraft");
+        const target=params.get("draft")??params.get("litigationDraft")??params.get("contractDraft");
         if(!target||!list.some(item=>item.id===target))return;
         const value=await api<Details>(studio+"/documents/"+target,undefined,signal.signal);
         setDetails(value);setDraft(value.current.payload);setSelected(value.current.payload.blocks[0]?.id??"");

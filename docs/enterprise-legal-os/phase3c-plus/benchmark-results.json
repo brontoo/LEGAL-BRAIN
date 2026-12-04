@@ -1,0 +1,97 @@
+{
+  "k": 5,
+  "proposed_not_scored": 100,
+  "scored": 6,
+  "by_language": {
+    "ar": {
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "reciprocal_rank": 1.0,
+      "citation_validity": 1.0,
+      "milliseconds": 146.54
+    },
+    "en": {
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "reciprocal_rank": 1.0,
+      "citation_validity": 1.0,
+      "milliseconds": 117.1667
+    }
+  },
+  "failure_counts": {},
+  "authorization_failures": 0,
+  "cases": [
+    {
+      "id": "ar-article",
+      "language": "ar",
+      "mode": "lexical",
+      "milliseconds": 199.93,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "reciprocal_rank": 1.0,
+      "citation_validity": 1.0,
+      "authorized": true,
+      "failure": null
+    },
+    {
+      "id": "ar-diacritics",
+      "language": "ar",
+      "mode": "lexical",
+      "milliseconds": 122.08,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "reciprocal_rank": 1.0,
+      "citation_validity": 1.0,
+      "authorized": true,
+      "failure": null
+    },
+    {
+      "id": "ar-text",
+      "language": "ar",
+      "mode": "lexical",
+      "milliseconds": 117.61,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "reciprocal_rank": 1.0,
+      "citation_validity": 1.0,
+      "authorized": true,
+      "failure": null
+    },
+    {
+      "id": "en-reference",
+      "language": "en",
+      "mode": "lexical",
+      "milliseconds": 120.53,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "reciprocal_rank": 1.0,
+      "citation_validity": 1.0,
+      "authorized": true,
+      "failure": null
+    },
+    {
+      "id": "en-passage",
+      "language": "en",
+      "mode": "lexical",
+      "milliseconds": 112.02,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "reciprocal_rank": 1.0,
+      "citation_validity": 1.0,
+      "authorized": true,
+      "failure": null
+    },
+    {
+      "id": "en-fallback",
+      "language": "en",
+      "mode": "lexical",
+      "milliseconds": 118.95,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "reciprocal_rank": 1.0,
+      "citation_validity": 1.0,
+      "authorized": true,
+      "failure": null
+    }
+  ]
+}

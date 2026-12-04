@@ -1,8 +1,8 @@
 {
   "repository": "brontoo/LEGAL-BRAIN",
   "visibility": "PUBLIC",
-  "development_branch": "feature/phase4d-workpapers-corporate-affairs",
-  "development_checkpoint": "c416334407d426c05c0c51cba657c355a0978e21",
+  "development_branch": "feature/phase5a-legal-operations-calendar",
+  "development_checkpoint": "7635b3420805c513273b7e13fc5242bf2ad86aac",
   "release_branch": "release/vercel-integration",
   "recovery_branch": "backup/legal-brain-pre-vercel-deployment-20261202",
   "checkpoints": {
@@ -14,7 +14,8 @@
     "4A": "02f4c76ea75f149ed1e654cdb5716e0d281ff5e1",
     "4B": "4ce845ed731764c10fea17e7feb2d93a48efaeea",
     "4C": "e4185ef54c9866c9d86c1e9337acba8eff262cb3",
-    "4D": "c416334407d426c05c0c51cba657c355a0978e21"
+    "4D": "c416334407d426c05c0c51cba657c355a0978e21",
+    "3C+": "7635b3420805c513273b7e13fc5242bf2ad86aac"
   },
   "office_registry": [
     "library",
@@ -25,11 +26,12 @@
     "contract_counsel",
     "litigation_strategist",
     "mail_courier",
-    "corporate_records_officer"
+    "corporate_records_officer",
+    "deadline_controller"
   ],
   "hosted_deployment_status": "PROTECTED_HOSTED_EVALUATION_ACTIVE",
   "enterprise_production_status": "NOT_APPROVED",
-  "phase5a": "HANDOFF_ONLY",
+  "phase5a": "ISOLATED_SYNTHETIC",
   "requirements": [
     {
       "phase": "3A",
@@ -82,8 +84,8 @@
     {
       "phase": "5A",
       "title": "Legal operations agenda and evidence-bound dates",
-      "status": "Handoff only",
-      "remaining": "No implementation was found in local branches or fetched GitHub heads"
+      "status": "Isolated synthetic scope exercised",
+      "remaining": "Hosted activation, live legal-rule qualification and broader workflow automation"
     }
   ],
   "deployment_retry": {
@@ -113,5 +115,20 @@
     "owner_approved_source_count": 2,
     "owner_approved_passage_count": 4,
     "private_review_group_count": 3057
+  },
+  "knowledge_intelligence": {
+    "branch": "feature/phase3c-plus-knowledge-intelligence",
+    "base": "c58cabf0c9a26d47a1d820a00c3430a0e5fb195a",
+    "development": "ISOLATED_SYNTHETIC",
+    "hosted_activation": "PENDING_REVIEW",
+    "legacy_embedding_compatibility": "NOT_QUALIFIED"
+  },
+  "development_checkpoint_type": "VERIFIED_STACK_BASE",
+  "legal_operations": {
+    "branch": "feature/phase5a-legal-operations-calendar",
+    "base": "7635b3420805c513273b7e13fc5242bf2ad86aac",
+    "hosted_activation": "PENDING_REVIEW",
+    "legal_rule_qualification": "SYNTHETIC_ONLY",
+    "phase5b": "NOT_APPROVED"
   }
 }

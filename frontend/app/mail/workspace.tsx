@@ -235,7 +235,7 @@ export function MailWorkspace({initialTarget,initialMessage,initialMailbox}:{ini
   function office(){
     const person=members[profile];
     return <div className="mail-office">
-      <div className="mail-team">{Object.values(members).filter(member=>member.id!=="corporate_records_officer").map(member=><button key={member.id} type="button" aria-pressed={member.id===profile}
+      <div className="mail-team">{Object.values(members).filter(member=>!["corporate_records_officer","deadline_controller"].includes(member.id)).map(member=><button key={member.id} type="button" aria-pressed={member.id===profile}
         onClick={()=>setProfile(member.id as keyof typeof members)}>
         {member.portrait?<span className="mail-portrait" style={{backgroundImage:"url("+member.portrait+")"}} aria-hidden="true"/>:
           <span className="mail-portrait placeholder"><MailCheck size={22}/><small>{t("Temporary portrait","صورة مؤقتة")}</small></span>}

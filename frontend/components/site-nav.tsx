@@ -75,7 +75,7 @@ export function SiteNav({ permissions, signedIn, mobile = false }: { permissions
         {!DEMO_MODE && signedIn && permissions.includes("mail.read") && <li className="border-b border-slate-800 px-5 py-3">
           <Link href="/mail" aria-current={pathname === "/mail" ? "page" : undefined} className="text-sm text-slate-200">البريد القانوني</Link>
         </li>}
-        {!DEMO_MODE && signedIn && [["/workpapers","workpaper.read","أوراق العمل القانونية"],["/corporate","governance.read","شؤون الشركات"]]
+        {!DEMO_MODE && signedIn && [["/workpapers","workpaper.read","أوراق العمل القانونية"],["/corporate","governance.read","شؤون الشركات"],["/operations","operations.read","العمليات والمواعيد"]]
           .filter(([,permission])=>permissions.includes(permission)).map(([href,,label])=><li key={href} className="border-b border-slate-800 px-5 py-3">
             <Link href={href} aria-current={pathname === href ? "page" : undefined} className="text-sm text-slate-200">{label}</Link></li>)}
         {ITEMS.filter((item) => DEMO_MODE || signedIn && (!ROUTE_PERMISSION[item.href]
