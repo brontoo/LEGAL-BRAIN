@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useWords } from "@/components/workspace-locale";
 import { previewFetch } from "@/lib/preview-fetch";
 import { DEMO_MODE, DEMO_QUESTION } from "@/lib/preview";
 
@@ -116,6 +118,7 @@ async function readError(response: Response): Promise<string> {
 }
 
 export default function Chat() {
+  const t = useWords();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState(DEMO_MODE ? DEMO_QUESTION : "");
   const [sending, setSending] = useState(false);
@@ -296,16 +299,15 @@ export default function Chat() {
   const hasTurns = turns.length > 0;
 
   return (
-    <div className="space-y-6">
+    <div className="lb-assistant space-y-6">
       {/* ── ١ · الترويسة وحال الجلسة ───────────────────────────────────── */}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-heading text-3xl tracking-tight text-slate-100">
-            المحادثة القانونية
+            {t(["Legal Assistant","المساعد القانوني"])}
           </h1>
           <p className="mt-1 text-sm leading-relaxed text-slate-400">
-            اسأل سؤالك، ويأتي الجواب ومعه ما استُند إليه من الأرشيف: اسم المستند
-            والنصّ المنقول منه حرفياً. وما لا سند له يُقال عنه ذلك صراحةً.
+            {t(["Ask a legal question and inspect the sources behind the answer.","اطرح سؤالاً قانونياً وافحص المصادر التي يستند إليها الجواب."])}
           </p>
         </div>
 
@@ -314,32 +316,31 @@ export default function Chat() {
           <button
             type="button"
             onClick={startNewSession}
-            title="ابدأ محاورة جديدة بسياق فارغ"
+            title={t(["Start a new conversation","ابدأ محادثة جديدة"])}
             className="border border-slate-800 px-4 py-2 text-xs text-slate-300 transition-colors hover:border-amber-500/40 hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40"
           >
-            محاورة جديدة
+            {t(["New conversation","محادثة جديدة"])}
           </button>
         )}
       </header>
 
+      <div className="lb-assistant-grid"><div className="min-w-0 space-y-4">
       {/* ── ٢ · المحاورة ──────────────────────────────────────────────── */}
       {!hasTurns && !error && (
         <Card className="gap-4 border border-slate-800 bg-slate-900 p-8 ring-0">
           <EngravedIcon name="quill-ink" className="size-7 text-amber-500" />
-          <p className="font-heading text-xl text-slate-100">لا محاورة بعد.</p>
+          <p className="font-heading text-xl text-slate-100">{t(["Start a conversation","ابدأ محادثة"])}</p>
           <p className="max-w-2xl text-sm leading-relaxed text-slate-400">
-            اكتب سؤالك في الشريط أسفل الشاشة. يعمل الفريق على الأرشيف المستوعب
-            وحده: ما وُجد فيه يُنقل نصّه ويُعرض مع اسم مستنده، وما لم يوجد يُقال
-            إنّه من معرفة النموذج العامة ولا يُعتمد مرجعاً.
+            {t(["Enter your question below. Source passages appear alongside the response when available.","اكتب سؤالك أدناه. تظهر مقاطع المصادر بجانب الجواب عند توفرها."])}
           </p>
         </Card>
       )}
 
       {turns.map((turn) => (
-        <section key={turn.id} className="space-y-4">
+        <section key={turn.id} id={`turn-${turn.id}`} className="space-y-4">
           {/* السؤال — كتلة واحدة تُقرأ كمدخل في ملف، لا فقاعة محادثة */}
           <div className="border border-slate-800 bg-slate-900/60 p-4">
-            <p className="text-[10px] tracking-[0.2em] text-slate-600">السؤال</p>
+            <p className="text-[10px] tracking-[0.2em] text-slate-600">{t(["Question","السؤال"])}</p>
             <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-slate-100">
               {turn.question}
             </p>
@@ -351,7 +352,7 @@ export default function Chat() {
             <div className="border border-slate-800 bg-slate-900 p-4">
               <p className="flex items-center gap-2 text-xs text-slate-400">
                 <Loader2 className="size-3.5 animate-spin text-amber-500" aria-hidden="true" />
-                {notice || "في الانتظار..."}
+                {notice || t(["Waiting for response…","في انتظار الجواب…"])}
               </p>
             </div>
           )}
@@ -361,7 +362,7 @@ export default function Chat() {
       {error && (
         <DataNotice
           tone="error"
-          title="تعذّر إتمام الطلب"
+          title={t(["Request failed","تعذّر إتمام الطلب"])}
           detail={error}
         />
       )}
@@ -369,7 +370,7 @@ export default function Chat() {
       <div ref={bottomRef} />
 
       {/* ── ٣ · شريط السؤال — مثبَّت أسفل الشاشة، وهو حال الانتظار نفسه ── */}
-      <div className="sticky bottom-0 -mx-8 border-t border-slate-800 bg-slate-950 px-8 py-4">
+      <div className="sticky bottom-0 border-t border-slate-800 bg-slate-950 py-4">
         {/*
           ⚠️ **والحقل يُعطَّل أثناء الانتظار** — لا يبقى قابلاً للكتابة فوق
           سؤالٍ لم يُجب عنه. وهذا هو ما يمنع أن يبدو الإدخال خاملاً والخادم
@@ -382,8 +383,8 @@ export default function Chat() {
           onKeyDown={onKeyDown}
           disabled={sending}
           rows={3}
-          aria-label="اكتب سؤالك القانوني"
-          placeholder="اكتب سؤالك... (Enter للإرسال · Shift+Enter لسطر جديد)"
+          aria-label={t(["Your legal question","اكتب سؤالك القانوني"])}
+          placeholder={t(["Ask a question… Enter to send · Shift+Enter for a new line","اكتب سؤالك… Enter للإرسال · Shift+Enter لسطر جديد"])}
           className="min-h-[84px] resize-none border-slate-800 bg-slate-900 text-slate-100 focus-visible:border-amber-500/40"
         />
 
@@ -397,15 +398,15 @@ export default function Chat() {
             {sending ? (
               <>
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                {notice || "المنصّة تعمل على سؤالك..."}
+                {notice || t(["Researching your question…","جارٍ البحث في سؤالك…"])}
                 <span className="text-slate-500">
-                  — الطلب قد يستغرق دقائق، والشاشة ستبقى على هذه الحال حتى يصل.
+                  {t(["The request may take a few minutes.","قد يستغرق الطلب بضع دقائق."])}
                 </span>
               </>
             ) : (
               <>
                 <AlertTriangle className="size-3.5 text-slate-600" aria-hidden="true" />
-                الجواب يُعرض بما ثبت له من سند فقط؛ وما لا سند له يُوسم.
+                {t(["Review citations and any passages marked as unsupported.","راجع الاستشهادات والمقاطع المشار إليها على أنها غير مسندة."])}
               </>
             )}
           </p>
@@ -419,7 +420,7 @@ export default function Chat() {
               className="border-slate-700 px-5 text-slate-200"
             >
               <Square className="size-3.5" aria-hidden="true" />
-              إيقاف الانتظار
+              {t(["Stop waiting","أوقف الانتظار"])}
             </Button>
           ) : (
             <Button
@@ -430,11 +431,20 @@ export default function Chat() {
               className="bg-amber-600 px-6 text-white hover:bg-amber-700"
             >
               <Send className="size-4" aria-hidden="true" />
-              أرسل السؤال
+              {t(["Send question","أرسل السؤال"])}
             </Button>
           )}
         </div>
       </div>
     </div>
+    <aside className="lb-panel lb-assistant-side">
+      <h2>{t(["Conversation history","سجل المحادثة"])}</h2>
+      {hasTurns?<ul className="lb-register">{turns.map(turn=><li key={turn.id}>
+        <a href={`#turn-${turn.id}`} dir="auto">{turn.question.slice(0,80)}</a>
+      </li>)}</ul>:<p>{t(["Questions in this conversation will appear here.","ستظهر أسئلة هذه المحادثة هنا."])}</p>}
+      <Link className="lb-textlink" href="/library?focus=search">{t(["Inspect legal sources","افحص المصادر القانونية"])}</Link>
+      <Link className="lb-textlink" href="/office">{t(["Find a legal specialist","ابحث عن اختصاصي قانوني"])}</Link>
+    </aside>
+    </div></div>
   );
 }

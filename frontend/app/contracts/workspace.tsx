@@ -1,5 +1,7 @@
 "use client";
 
+import { useWorkspaceLocale } from "@/components/workspace-locale";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BriefcaseBusiness, CalendarDays, Check, ClipboardList, Download, FileText, GitCompare, LayoutList,
@@ -90,10 +92,10 @@ const tabList=[
   ["relationships","Relationships","العلاقات"],["execution","Execution","تسجيل التوقيع"],["audit","Audit history","سجل التدقيق"],
 ] as const;
 
-export function ContractWorkspace({initialSelected=""}:{initialSelected?:string}){
-  const [lang,setLang]=useState<Lang>("ar");
+export function ContractWorkspace({initialSelected="",initialOffice=false}:{initialSelected?:string;initialOffice?:boolean}){
+  const [lang,setLang]=useState<Lang>(useWorkspaceLocale());
   const t:Translate=(en,ar)=>lang==="ar"?ar:en;
-  const [screen,setScreen]=useState(initialSelected?"detail":"dashboard");
+  const [screen,setScreen]=useState(initialSelected?"detail":initialOffice?"office":"dashboard");
   const [kit,setKit]=useState<Catalog>();
   const [rows,setRows]=useState<Row[]>([]);
   const [dash,setDash]=useState<Dashboard>();
@@ -645,7 +647,7 @@ export function ContractWorkspace({initialSelected=""}:{initialSelected?:string}
     </nav>
     {error&&<p role="alert" className="clm-error">{t("Operation unavailable","تعذّر الإجراء")} · {error}<button onClick={()=>setError("")}>{t("Dismiss","إغلاق")}</button></p>}
     {status&&<p className="clm-status" role="status"><Check size={16}/>{status}</p>}
-    <main className="clm-main">
+    <div className="clm-main">
       {screen==="dashboard"&&<div className="clm-stack">
         <section className="clm-surface"><div className="clm-surface-title"><div><h2>{t("Contract dashboard","لوحة متابعة العقود")}</h2>
           <p>{t("Authorized portfolio · 30-day outlook","المحفظة المصرّح بها · أفق ٣٠ يوماً")}{dash?" · "+dash.as_of:""}</p></div>
@@ -685,6 +687,6 @@ export function ContractWorkspace({initialSelected=""}:{initialSelected?:string}
         <dl className="clm-summary">{Object.entries(kit?.categories??{}).map(([key,template])=><div key={key}>
           <dt>{t(clean(key),states[key]??clean(key))}</dt><dd>{t("Studio template","قالب الاستوديو")} · {clean(template)}</dd></div>)}</dl>
       </section>}
-    </main>
+    </div>
   </section>;
 }

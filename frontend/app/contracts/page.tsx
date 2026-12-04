@@ -8,7 +8,7 @@ export default async function ContractsPage({searchParams}:{
   searchParams:Promise<Record<string,string|string[]|undefined>>;
 }) {
   if (DEMO_MODE) redirect("/");
-  const {contract}=await searchParams;
+  const {contract,view}=await searchParams;
   const selected=typeof contract==="string"&&uuid.test(contract)?contract:"";
-  return <ContractWorkspace initialSelected={selected}/>;
+  return <ContractWorkspace initialOffice={view==="office"} initialSelected={selected}/>;
 }

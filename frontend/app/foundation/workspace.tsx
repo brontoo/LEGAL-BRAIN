@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useWorkspaceLocale } from "@/components/workspace-locale";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Profile } from "@/lib/enterprise-server";
@@ -8,20 +11,49 @@ import type { Profile } from "@/lib/enterprise-server";
 type RecordItem = { id: string; title: string };
 type Member = { user_id: string; display_name: string; role_id: string; active: boolean };
 
-export function Foundation({ profile, selectedOrganization, selectedEntity }: {
-  profile: Profile; selectedOrganization?: string; selectedEntity?: string;
+export function Foundation({ profile, selectedOrganization, selectedEntity, record, approvals }: {
+  profile: Profile; selectedOrganization?: string; selectedEntity?: string; record?: string; approvals: boolean;
 }) {
-  const [english, setEnglish] = useState(false);
+  const [english, setEnglish] = useState(useWorkspaceLocale() === "en");
   const [org, setOrg] = useState(selectedOrganization ?? "");
   const [entity, setEntity] = useState(selectedEntity ?? "");
   const [notice, setNotice] = useState<"denied" | "expired" | "failed" | "saved">();
   const [title, setTitle] = useState("");
   const [records, setRecords] = useState<RecordItem[]>([]);
+  const [recordData,setRecordData] = useState<{ title: string; versions: {id:string;filename:string;sequence:number}[] }>();
+  const [approvalRows,setApprovalRows] = useState<{id:string;document_id:string;status:string;current_version:boolean}[]>();
+  const [protectedNotice,setProtectedNotice] = useState(false);
   const [members, setMembers] = useState<Member[]>([]);
   const t = (ar: string, en: string) => english ? en : ar;
   const selected = profile.organizations.find((item) => item.id === org);
   const applied = selectedOrganization === org && (selectedEntity ?? "") === entity;
   const permits = (capability: string) => applied && selected?.permissions.includes(capability);
+
+  useEffect(() => {
+    if ((!record && !approvals) || !selectedEntity) return;
+    const controller = new AbortController();
+    async function read<T>(path: string): Promise<T> {
+      const response = await fetch("/api/enterprise/"+path,{cache:"no-store",signal:controller.signal});
+      if (!response.ok) throw new Error();
+      return await response.json();
+    }
+    async function load() {
+      if (record) {
+        const [documents, versions] = await Promise.all([
+          read<RecordItem[]>("documents"),
+          read<{id:string;filename:string;sequence:number}[]>(`documents/${record}/versions`),
+        ]);
+        const selected = documents.find(row=>row.id===record);
+        if (!selected) throw new Error();
+        setRecordData({title:selected.title,versions});
+      } else {
+        const rows = await read<{id:string;document_id:string;status:string;current_version:boolean}[]>("approvals");
+        setApprovalRows(rows.filter(row=>row.status==="pending" && row.current_version));
+      }
+    }
+    void load().catch(()=>{if (!controller.signal.aborted) setProtectedNotice(true);});
+    return () => controller.abort();
+  }, [record,approvals,selectedEntity]);
 
   async function request(path: string, method = "GET", data?: object) {
     setNotice(undefined);
@@ -43,7 +75,7 @@ export function Foundation({ profile, selectedOrganization, selectedEntity }: {
       <div className="foundation-panel">
         <div className="foundation-actions">
           <Button variant="outline" onClick={() => setEnglish(!english)}>{t("English", "العربية")}</Button>
-          <Button variant="outline" onClick={async () => { if (await request("logout", "POST")) window.location.replace("/login"); }}>
+          <Button variant="outline" onClick={async () => { if (await request("logout", "POST")) window.location.replace("/"); }}>
             {t("تسجيل الخروج", "Sign out")}
           </Button>
         </div>
@@ -90,6 +122,20 @@ export function Foundation({ profile, selectedOrganization, selectedEntity }: {
             <Button type="submit">{t("إنشاء مسألة", "Create matter")}</Button>
           </form>
         )}
+        {record && <section className="lb-panel" aria-label={t("إصدارات المستند","Document versions")}>
+          <h2>{recordData?.title ?? t("إصدارات المستند","Document versions")}</h2>
+          {recordData && <ul className="lb-register">{recordData.versions.map(version=><li key={version.id}>
+            <a dir="auto" href={`/api/enterprise/documents/${record}/versions/${version.id}/content`}>{version.filename}</a>
+            <span>v{version.sequence}</span>
+          </li>)}</ul>}
+          {recordData && !recordData.versions.length && <p>{t("لا إصدارات مصرح بها.","No authorized versions.")}</p>}
+        </section>}
+        {approvals && !record && <section className="lb-panel"><h2>{t("الاعتمادات المعلقة","Pending approvals")}</h2>
+          {approvalRows?.length ? <ul className="lb-register">{approvalRows.map(row=><li key={row.id}>
+            <Link href={`/foundation?document=${row.document_id}`}>{t("افتح سجل المستند","Open document record")}</Link>
+          </li>)}</ul> : approvalRows && <p>{t("لا اعتمادات معلقة.","No pending approvals.")}</p>}
+        </section>}
+        {protectedNotice&&<p role="alert">{t("السجل غير متاح في النطاق الحالي.","The record is unavailable in this scope.")}</p>}
         {records.length > 0 && <ul>{records.map((record) => <li key={record.id}>{record.title}</li>)}</ul>}
         {members.length > 0 && <ul>{members.map((member) => (
           <li key={member.user_id}>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useWorkspaceLocale } from "@/components/workspace-locale";
+
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Inbox, MailCheck, Paperclip, UsersRound } from "lucide-react";
@@ -73,9 +75,9 @@ function useGeneration(){
   return {advance:useCallback(()=>++tracker.current,[]),generation:useCallback(()=>tracker.current,[])};
 }
 
-export function MailWorkspace({initialTarget,initialMessage,initialMailbox}:{initialTarget:string;initialMessage?:Message;initialMailbox?:string}){
-  const [language,setLanguage]=useState<"ar"|"en">("ar");
-  const [view,setView]=useState(initialMessage?"detail":"register");
+export function MailWorkspace({initialTarget,initialMessage,initialMailbox,initialOffice=false}:{initialTarget:string;initialMessage?:Message;initialMailbox?:string;initialOffice?:boolean}){
+  const [language,setLanguage]=useState<"ar"|"en">(useWorkspaceLocale());
+  const [view,setView]=useState(initialMessage?"detail":initialOffice?"office":"register");
   const [boxes,setBoxes]=useState<Mailbox[]>([]);
   const [selectedBox,setSelectedBox]=useState(initialMailbox??"");
   const [list,setList]=useState<Register>();
@@ -358,7 +360,7 @@ export function MailWorkspace({initialTarget,initialMessage,initialMailbox}:{ini
     {error&&<p className="mail-alert" role="alert">{t("Request unavailable.","تعذر إتمام الطلب.")} <span dir="ltr">{error.replaceAll("_"," ")}</span>
       {error==="select_entity_scope_for_mail"&&<Link className="mail-link" href="/foundation">{t("Select an entity scope","اختيار نطاق الكيان")}</Link>}</p>}
     {notice&&<p className="mail-status" role="status">{notice}</p>}
-    <main className="mail-main">
+    <div className="mail-main">
      {view==="register"&&<section className="mail-surface"><h2>{t("Correspondence register","سجل المراسلات")}</h2>
        <form className="mail-filters" onSubmit={e=>{e.preventDefault();setFilter(String(new FormData(e.currentTarget).get("q")??""));setOffset(0);}}>
          <label>{t("Search correspondence","بحث المراسلات")}<Input name="q" defaultValue={filter}/></label>
@@ -405,6 +407,6 @@ export function MailWorkspace({initialTarget,initialMessage,initialMailbox}:{ini
      {view==="office"&&<section className="mail-surface"><header className="mail-heading"><h2>{t("Intelligent Law Office","مكتب المحاماة الذكي")}</h2>
        {detail&&<Button variant="outline" className="mail-button" onClick={()=>navigate("detail")}>{t("Back to correspondence","العودة إلى المراسلة")}</Button>}</header>
        {activeMailbox&&<p dir="auto">{detail?.message.subject} · {activeMailbox.label}</p>}{office()}</section>}
-    </main>
+    </div>
   </section>;
 }

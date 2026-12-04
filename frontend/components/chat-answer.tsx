@@ -27,6 +27,7 @@
  *    ناقصة، لا أنّ الاسترجاع لم يجرِ.
  */
 
+import { useWords } from "@/components/workspace-locale";
 import { AlertTriangle, Quote as QuoteGlyph, ShieldAlert } from "lucide-react";
 import { EngravedIcon } from "@/components/engraved-icon";
 import { Card } from "@/components/ui/card";
@@ -204,6 +205,7 @@ function AnswerBody({ text, onPaper }: { text: string; onPaper: boolean }) {
  *    (`ref`) والمعرّف (`chunk_id`) والنصّ المنقول حرفياً.
  */
 function CitationCard({ citation }: { citation: VerifiedCitation }) {
+  const t = useWords();
   return (
     <Card
       size="sm"
@@ -213,7 +215,7 @@ function CitationCard({ citation }: { citation: VerifiedCitation }) {
         <div className="flex min-w-0 items-center gap-2">
           <EngravedIcon name="papers" className="size-4 text-amber-500" />
           <span className="break-words font-medium text-slate-200">
-            {citation.document_name || "بلا اسم"}
+            {citation.document_name || t(["Untitled source","بلا اسم"])}
           </span>
         </div>
 
@@ -240,7 +242,7 @@ function CitationCard({ citation }: { citation: VerifiedCitation }) {
         </p>
       ) : (
         <p className="px-4 text-xs text-slate-500">
-          لم يُرفق نصّ مقتبس مع هذا السند — راجعه في المستند نفسه.
+          {t(["Open the original document to inspect this reference. No quotation was supplied.","لم يُرفق نصّ مقتبس مع هذا السند — راجعه في المستند نفسه."])}
         </p>
       )}
     </Card>
@@ -249,6 +251,7 @@ function CitationCard({ citation }: { citation: VerifiedCitation }) {
 
 /** سند مرفوض — يُعرض بالسبب الذي كتبه الخادم، فلا يبقى الرفض سرّاً. */
 function RejectedRow({ citation }: { citation: RejectedCitation }) {
+  const t = useWords();
   return (
     <li className="border border-slate-800 bg-slate-950/60 p-3 space-y-1">
       <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
@@ -257,7 +260,7 @@ function RejectedRow({ citation }: { citation: RejectedCitation }) {
             {citation.ref}
           </span>
         )}
-        <span className="text-seal">لم يثبت</span>
+        <span className="text-seal">{t(["Unverified","لم يثبت"])}</span>
       </div>
       {citation.quoted_span && (
         <p dir="auto" className="text-xs leading-relaxed text-slate-500 line-through">
@@ -265,7 +268,7 @@ function RejectedRow({ citation }: { citation: RejectedCitation }) {
         </p>
       )}
       <p dir="auto" className="text-xs leading-relaxed text-slate-400">
-        {citation.reason || "لم يذكر الخادم سبباً للرفض."}
+        {citation.reason || t(["The server supplied no reason.","لم يذكر الخادم سبباً للرفض."])}
       </p>
     </li>
   );
@@ -281,6 +284,7 @@ function RejectedRow({ citation }: { citation: RejectedCitation }) {
  *    صورة مصغَّرة أو بلون واحد.
  */
 export function ChatAnswerView({ answer }: { answer: ChatAnswer }) {
+  const t = useWords();
   const cited = answer.hasCitations;
 
   /**
@@ -297,8 +301,8 @@ export function ChatAnswerView({ answer }: { answer: ChatAnswer }) {
       <EngravedIcon name="checked-shield" className="mt-0.5 size-4 text-amber-500" />
       <div className="min-w-0 space-y-1">
         <p className="text-sm font-medium text-amber-500">
-          مسنود: {answer.verified.length.toLocaleString("ar-AE")} سندٌ منقول حرفياً
-          من المكتبة.
+          {t([`Verified quotations from the library: ${answer.verified.length.toLocaleString("en-GB")}`,
+            `اقتباسات حرفية محققة من المكتبة: ${answer.verified.length.toLocaleString("ar-AE")}`])}
         </p>
         {answer.summary && (
           <p dir="auto" className="text-xs text-slate-400">
@@ -313,21 +317,17 @@ export function ChatAnswerView({ answer }: { answer: ChatAnswer }) {
       <div className="min-w-0 space-y-1">
         <p className="text-sm font-bold text-seal">
           {retrievalOnly
-            ? "بلا سند: لم يثبت اقتباسٌ واحد من المكتبة."
-            : "بلا سند: لم يُسترجَع شيء من المكتبة."}
+            ? t(["Unsupported: no quotation from the library was verified.","بلا سند: لم يثبت اقتباسٌ واحد من المكتبة."])
+            : t(["Unsupported: the library returned no passages.","بلا سند: لم يُسترجَع شيء من المكتبة."])}
         </p>
         <p className="text-sm leading-relaxed text-slate-200">
-          الجواب مبنيّ على معرفة النموذج العامة وحدها، فلا يُعتمد مرجعاً ولا
-          يُنقل منه إلى مستند.
+          {t(["This response draws on general model knowledge. Verify it against legal sources before relying on it.",
+            "يستند هذا الجواب إلى معرفة النموذج العامة. تحقّق منه بالرجوع إلى المصادر القانونية قبل الاعتماد عليه."])}
         </p>
         {retrievalOnly && (
           <p className="text-xs leading-relaxed text-slate-400">
-            المكتبة أُنتجت منها{" "}
-            <span className="font-mono tabular-nums text-slate-300">
-              {answer.retrieved.toLocaleString("ar-AE")}
-            </span>{" "}
-            مقطعاً لهذا السؤال، لكنّ الجواب لم يقتبس منها ما يثبت — فقد تغطّي
-            السؤال ولا تقرّره.
+            {t([`Retrieved passages with no verified quotation: ${answer.retrieved.toLocaleString("en-GB")}`,
+              `مقاطع مسترجعة دون اقتباس محقق: ${answer.retrieved.toLocaleString("ar-AE")}`])}
           </p>
         )}
       </div>
@@ -343,12 +343,12 @@ export function ChatAnswerView({ answer }: { answer: ChatAnswer }) {
           <div className="flex items-start gap-3 text-amber-300">
             <AlertTriangle className="mt-0.5 size-5 shrink-0" />
             <div className="min-w-0 space-y-2">
-              <p className="font-medium">لم يُنتج الخادم جواباً — والنصّ الآتي نصّه هو.</p>
+              <p className="font-medium">{t(["The server did not produce an answer.","لم يُنتج الخادم جواباً — والنصّ الآتي نصّه هو."])}</p>
               <p dir="auto" className="text-sm leading-relaxed opacity-90">
                 {answer.text || "—"}
               </p>
               <p className="text-xs opacity-80">
-                هذا تعذّرٌ في الإنتاج لا جوابٌ مختصر: لا يُقرأ إجابةً ولا يُبنى عليه.
+                {t(["The text below describes the error.","هذا تعذّرٌ في الإنتاج لا جوابٌ مختصر: لا يُقرأ إجابةً ولا يُبنى عليه."])}
               </p>
             </div>
           </div>
@@ -361,7 +361,7 @@ export function ChatAnswerView({ answer }: { answer: ChatAnswer }) {
         <article
           className={`relative border p-6 ${
             cited
-              ? "border-slate-700 bg-[#F2EADA] shadow-2xl"
+              ? "border-slate-800 bg-[#fbf9f2]"
               : "border-slate-800 bg-slate-900"
           }`}
         >
@@ -384,10 +384,10 @@ export function ChatAnswerView({ answer }: { answer: ChatAnswer }) {
               }`}
             >
               {answer.languageSummary && (
-                <p dir="auto">التدقيق اللغوي: {answer.languageSummary}</p>
+                <p dir="auto">{t(["Language review","التدقيق اللغوي"])} · {answer.languageSummary}</p>
               )}
               {answer.attributionSummary && (
-                <p dir="auto">نسبة النصوص إلى موادّها: {answer.attributionSummary}</p>
+                <p dir="auto">{t(["Authority attribution","نسبة النصوص إلى موادّها"])} · {answer.attributionSummary}</p>
               )}
             </div>
           )}
@@ -398,7 +398,7 @@ export function ChatAnswerView({ answer }: { answer: ChatAnswer }) {
         <section className="space-y-3">
           <h3 className="flex items-center gap-2 text-[11px] tracking-[0.2em] text-slate-500">
             <QuoteGlyph className="size-3.5" aria-hidden="true" />
-            ما استُند إليه في الأرشيف
+            {t(["Archive evidence","ما استُند إليه في الأرشيف"])}
           </h3>
 
           {cited ? (
@@ -408,30 +408,29 @@ export function ChatAnswerView({ answer }: { answer: ChatAnswer }) {
           ) : (
             <p className="border border-slate-800 bg-slate-900 p-4 text-xs leading-relaxed text-slate-400">
               {retrievalOnly
-                ? "لا سند مكتوب يمكن عرضه: المقاطع التي استُرجعت لم يُنقل منها نصٌّ يثبت. اقرأ المصادر مباشرة في الأرشيف قبل الاعتماد على الجواب."
-                : "لا شيء: لم تُسترجَع من المكتبة أيّة مقاطع لهذا السؤال، فلا مصدر يُعرض ولا مصدر يُقرأ."}
+                ? t(["The retrieved passages did not yield a verified quotation. Consult the sources directly before relying on this answer.","لا سند مكتوب يمكن عرضه: المقاطع التي استُرجعت لم يُنقل منها نصٌّ يثبت. اقرأ المصادر مباشرة في الأرشيف قبل الاعتماد على الجواب."])
+                : t(["The library returned no passages for this question.","لا شيء: لم تُسترجَع من المكتبة أيّة مقاطع لهذا السؤال، فلا مصدر يُعرض ولا مصدر يُقرأ."])}
             </p>
           )}
 
           {answer.malformed > 0 && (
             <p className="text-xs text-amber-500">
-              أسطر أسانيد لم يُقرأ منها{" "}
-              {answer.malformed.toLocaleString("ar-AE")} — سندٌ ضائع، راجعه في المستند.
+              {t([`Unreadable citation lines: ${answer.malformed.toLocaleString("en-GB")}`,
+                `أسطر استشهاد لم تُقرأ: ${answer.malformed.toLocaleString("ar-AE")}`])}
             </p>
           )}
 
           {answer.unbacked > 0 && (
             <p className="text-xs text-seal">
-              موادّ ذُكرت في المتن ولم ترد في أيّ مقطع مسترجَع:{" "}
-              {answer.unbacked.toLocaleString("ar-AE")} — أي أنّ أرقامها لا سند لها
-              في المكتبة.
+              {t([`Article references absent from retrieved passages: ${answer.unbacked.toLocaleString("en-GB")}`,
+                `مواد ذُكرت في المتن ولم ترد في المقاطع المسترجعة: ${answer.unbacked.toLocaleString("ar-AE")}`])}
             </p>
           )}
 
           {answer.rejected.length > 0 && (
             <div className="space-y-2">
               <h4 className="text-xs font-semibold text-slate-400">
-                اقتباسات لم تثبت — ولم تُحسب في الجواب
+                {t(["Unverified quotations excluded from the answer","اقتباسات لم تثبت — ولم تُحسب في الجواب"])}
               </h4>
               <ul className="space-y-2">
                 {answer.rejected.map((citation, index) => (

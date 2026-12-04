@@ -2,7 +2,7 @@
 
 The goal is a source-backed, bilingual working environment for corporate legal departments. LEGAL BRAIN combines legal research, drafting, document review and operational matters with scoped authorization and human decisions.
 
-Active development uses `feature/phase5a-legal-operations-calendar`, stacked on Phase 3C+ at `7635b3420805c513273b7e13fc5242bf2ad86aac`. The release branch is `release/vercel-integration`. The dated recovery branch is `backup/legal-brain-pre-vercel-deployment-20261202`.
+Active development uses `feature/phase6c-premium-ui-ux` from the integrated release checkpoint `844acbba1f48084917a1701daf7febd270ba7b3a`. The release branch is `release/vercel-integration`. The dated recovery branch is `backup/legal-brain-pre-vercel-deployment-20261202`.
 
 ## Requirements baseline
 
@@ -48,4 +48,8 @@ The protected Vercel release Preview connects to the active Singapore FastAPI se
 
 ## Phase 5A development checkpoint
 
-The operations branch adds the integrated bilingual calendar, task board, internal intake, evidence-bound deadline review, internal notifications, and a tenth office specialist backed by real scoped records. The hosted release is still at `c58cabf0c9a26d47a1d820a00c3430a0e5fb195a`. [Completion evidence](phase5a/completion.md) · [Coordinated activation](phase5a/activation.md) · [Phase 5B handoff](phase5a/phase5b-readiness.md)
+The operations branch adds the integrated bilingual calendar, task board, internal intake, evidence-bound deadline review, internal notifications, and a tenth office specialist backed by real scoped records. The Phase 5A handoff used hosted release checkpoint `c58cabf0c9a26d47a1d820a00c3430a0e5fb195a`. Subsequent Git merges are recorded below. [Completion evidence](phase5a/completion.md) · [Coordinated activation](phase5a/activation.md) · [Phase 5B handoff](phase5a/phase5b-readiness.md)
+
+## Phase 6C integrated checkpoint
+
+GitHub release head `844acbba1f48084917a1701daf7febd270ba7b3a` contains the merged Phase 3C+ and Phase 5A implementations. Phase 6C builds from that integrated source in `feature/phase6c-premium-ui-ux`. The roadmap moves directly to the premium workspace and coordinated release. Hosted activation at `https://legal-brain-six.vercel.app/` is pending protected full-stack acceptance. [Implementation](phase6c/README.md) · [Release handoff](phase6c/release-handoff.md)

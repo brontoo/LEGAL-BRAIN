@@ -1,8 +1,8 @@
 {
   "repository": "brontoo/LEGAL-BRAIN",
   "visibility": "PUBLIC",
-  "development_branch": "feature/phase5a-legal-operations-calendar",
-  "development_checkpoint": "7635b3420805c513273b7e13fc5242bf2ad86aac",
+  "development_branch": "feature/phase6c-premium-ui-ux",
+  "development_checkpoint": "844acbba1f48084917a1701daf7febd270ba7b3a",
   "release_branch": "release/vercel-integration",
   "recovery_branch": "backup/legal-brain-pre-vercel-deployment-20261202",
   "checkpoints": {
@@ -130,5 +130,16 @@
     "hosted_activation": "PENDING_REVIEW",
     "legal_rule_qualification": "SYNTHETIC_ONLY",
     "phase5b": "NOT_APPROVED"
+  },
+  "phase6c": {
+    "development": "LOCAL_SYNTHETIC_CANDIDATE",
+    "hosted_activation": "PENDING_AUTHORIZED_PROVIDER_ACCESS",
+    "primary_origin": "https://legal-brain-six.vercel.app",
+    "excluded": [
+      "5B",
+      "6A",
+      "6B",
+      "6D"
+    ]
   }
 }

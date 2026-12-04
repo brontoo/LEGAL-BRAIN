@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DEMO_MODE } from "@/lib/preview";
+import { resolveScope } from "@/lib/workspace-access";
 import { demoResponse } from "@/lib/demo-api";
 import {
   backend, cookieOptions, Profile, SCOPE_COOKIE, SESSION_COOKIE,
@@ -194,7 +195,14 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
   } else {
     headers.set("authorization", `Bearer ${token}`);
   }
-  const scope = request.cookies.get(SCOPE_COOKIE)?.value.split(".") ?? [];
+  const savedScope = request.cookies.get(SCOPE_COOKIE)?.value ?? "";
+  let scope = savedScope.split(".");
+  if (!login && !uuid.test(scope[1] ?? "") && !["enterprise/session", "enterprise/logout", "enterprise/selection"].includes(route)) {
+    const session = await upstreamSession(token).catch(() => null);
+    if (!session?.ok) return problem(session?.status === 401 ? 401 : 502, "session_unavailable");
+    const selected = resolveScope(await session.json() as Profile, savedScope);
+    if (selected?.entity) scope = [selected.organization.id, selected.entity.id];
+  }
   ["organization", "entity", "matter"].forEach((name, index) => {
     if (uuid.test(scope[index] ?? "")) headers.set(`x-legal-brain-${name}`, scope[index]);
   });
@@ -220,9 +228,12 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
     if (login && upstream.ok) {
       const result = await upstream.json();
       if (!sessionToken.test(result.session)) return problem(502, "identity_unavailable");
-      const response = NextResponse.json({ signed_in: true }, { headers: { "cache-control": "no-store" } });
+      const session = await upstreamSession(result.session).catch(() => null);
+      const selected = session?.ok ? resolveScope(await session.json() as Profile, savedScope) : undefined;
+      const response = NextResponse.json({ signed_in: true, scope_ready: !!selected?.entity }, { headers: { "cache-control": "no-store" } });
       response.cookies.set(SESSION_COOKIE, result.session, { ...cookieOptions, maxAge: 1800 });
-      response.cookies.set(SCOPE_COOKIE, "", { ...cookieOptions, maxAge: 0 });
+      response.cookies.set(SCOPE_COOKIE, selected?.entity ? [selected.organization.id, selected.entity.id, selected.matter].filter(Boolean).join(".") : "",
+        { ...cookieOptions, maxAge: selected?.entity ? 1800 : 0 });
       return response;
     }
     if (route === "enterprise/logout" && (upstream.ok || upstream.status === 401)) {

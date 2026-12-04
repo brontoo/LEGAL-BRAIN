@@ -1,5 +1,7 @@
 "use client";
 
+import { useWorkspaceLocale } from "@/components/workspace-locale";
+
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -124,9 +126,9 @@ function visibleActions(item:Item){
   return ["start","assign","reschedule","submit","complete"].filter(value=>item.state!=="in_progress"||value!=="start");
 }
 
-export function Operations({office,item}:{office:boolean;item?:string}){
-  const [english,setEnglish]=useState(false);
-  const [tab,setTab]=useState<Tab>(office?"office":"overview");
+export function Operations({office,item,view}:{office:boolean;item?:string;view?:Tab}){
+  const [english,setEnglish]=useState(useWorkspaceLocale() === "en");
+  const [tab,setTab]=useState<Tab>(office?"office":view??"overview");
   const [mode,setMode]=useState<Mode>("month");
   const [focus,setFocus]=useState(()=>zoneDay(new Date().toISOString(),"Asia/Dubai"));
   const [zone,setZone]=useState("Asia/Dubai");
@@ -324,7 +326,7 @@ export function Operations({office,item}:{office:boolean;item?:string}){
   const activeRoles=Object.values(registry);
   const cells=Array.from({length:span.count},(_,index)=>addDays(span.start,index));
 
-  return <main className="ops" lang={english?"en":"ar"} dir={english?"ltr":"rtl"}>
+  return <section className="ops" lang={english?"en":"ar"} dir={english?"ltr":"rtl"}>
     <header className="ops-header"><div><h1>{t("Legal Operations","مركز العمليات القانونية")}</h1>
       <p>{t("Calendar, tasks and source-backed deadlines","التقويم والمهام والمواعيد المرتبطة بالمصادر")}</p></div>
       <Button variant="outline" onClick={()=>setEnglish(!english)}>{t("العربية","English")}</Button></header>
@@ -496,5 +498,5 @@ export function Operations({office,item}:{office:boolean;item?:string}){
       <details><summary>{t("History and rescheduling","السجل وإعادة الجدولة")}</summary>
         {detail.history.map(row=><p key={row.revision} dir="auto">v{row.revision} · {word(actions,row.operation,t)} · {row.prior_due??"—"} → {row.due_at??"—"}</p>)}</details>
     </section>}
-  </main>;
+  </section>;
 }
