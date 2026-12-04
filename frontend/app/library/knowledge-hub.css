@@ -33,3 +33,7 @@ body:has(.knowledge-hub) > main > div:last-child { padding: 0; }
 .kh-viewer a { color:#164a83; text-decoration:underline; }
 .kh-viewer details { margin-block:.8rem; }
 .knowledge-hub :focus-visible { outline:2px solid #1271bd; outline-offset:3px; }
+.kh-admin { max-width: 100%; }
+.kh-admin h3 { font-weight: 650; }
+.kh-admin-controls { margin-block: .8rem; }
+.kh-admin progress { width: min(28rem, 100%); accent-color: #284e7f; }

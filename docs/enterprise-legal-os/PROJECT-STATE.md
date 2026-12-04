@@ -40,4 +40,8 @@ Next.js is the user-facing proxy, FastAPI owns authorization and legal workflows
 
 The protected Vercel release Preview connects to the active Singapore FastAPI service and the authoritative Supabase database. The owner identity is bound to its evaluation entity. The separate private worker completed an authenticated synthetic integrity job. Supabase blocks anonymous and general signed-in access to the six legacy tables and eight legacy search RPCs. The owner's Knowledge Hub scope includes two UAE federal laws with four reviewed provisions linked to the original corpus. The private batch review queue covers all 25,990 original chunks. Judicial and confidential candidates remain restricted pending provenance and access review. [Deployment evidence](../deployment/deployment-completion-report.md) · [Preservation and reconciliation](../deployment/database-configuration.md)
 
+## Phase 3C+ development checkpoint
+
+`feature/phase3c-plus-knowledge-intelligence` adds scoped administration, independent human review and publication, a bounded evidence check queue, and exact-version qualification for semantic and hybrid search. The existing hosted release remains separate. The new workflows are supported by isolated synthetic testing. Hosted embedding compatibility and activation remain pending. [Implementation and limitations](phase3c-plus/README.md) · [Activation and preservation](phase3c-plus/activation.md)
+
 [Machine-readable state](project-state.json) · [Phase 4D report](phase4d/37-phase4d-completion-report.md) · [Phase 5A handoff](phase4d/36-phase5a-readiness.md) · [Deployment](../deployment/README.md)

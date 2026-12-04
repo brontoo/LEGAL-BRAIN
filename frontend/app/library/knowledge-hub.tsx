@@ -4,11 +4,14 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import "./knowledge-hub.css";
+import { KnowledgeAdmin, type CorpusConnector } from "./knowledge-admin";
+import registry from "@/lib/intelligent-office.json";
 
 type Hit = {
   id: number; document_id: string; version_id: string; document_name: string; chunk_content: string;
   passage: { kind: string; page: number; start: number; end: number; article?: string; case_number?: string };
   review: { jurisdiction?: string; court?: string; reviewed?: boolean; limitation?: string };
+  authority_status: string; lexical_rank: number | null; semantic_rank: number | null;
   temporal_status: string; updated_at: string; exact: boolean;
 };
 type Detail = {
@@ -26,7 +29,11 @@ const categories = [
   ["notice", "إنذار", "Notice"], ["corporate", "وثيقة شركة", "Corporate document"],
   ["template", "نموذج", "Template"], ["commentary", "تعليق", "Commentary"],
 ];
-const places = [
+const authority: Record<string,[string,string]> = {
+  official:["تشريع رسمي متحقق","Verified official legislation"], judicial:["مرجع قضائي متحقق","Verified judicial authority"],
+  internal:["مادة داخلية مصرح بها","Authorized internal reference"], quarantined:["معزول","Quarantined"],
+};
+const places: [string, string, string][] = [
   ["uae_federal", "اتحادي", "UAE federal"], ["abu_dhabi", "أبوظبي", "Abu Dhabi"], ["dubai", "دبي", "Dubai"],
   ["sharjah", "الشارقة", "Sharjah"], ["ajman", "عجمان", "Ajman"], ["ras_al_khaimah", "رأس الخيمة", "Ras Al Khaimah"],
   ["fujairah", "الفجيرة", "Fujairah"], ["umm_al_quwain", "أم القيوين", "Umm Al Quwain"],
@@ -35,6 +42,10 @@ const places = [
 
 export function KnowledgeHub({ back }: { back: () => void }) {
   const [english, setEnglish] = useState(false);
+  const [administration, setAdministration] = useState(false);
+  const [adminConnectors, setAdminConnectors] = useState<CorpusConnector[]>([]);
+  const [mode, setMode] = useState("lexical");
+  const [fallback, setFallback] = useState(false);
   const [rows, setRows] = useState<Hit[] | null>(null);
   const [atLimit, setAtLimit] = useState(false);
   const [connectors, setConnectors] = useState<Connector[] | null>(null);
@@ -54,7 +65,7 @@ export function KnowledgeHub({ back }: { back: () => void }) {
   async function loadResearch(params: URLSearchParams, signal: AbortSignal) {
     const response = await fetch(`${endpoint}/search?${params}`, { cache: "no-store", signal });
     if (!response.ok) throw new Error();
-    return await response.json() as { rows: Hit[]; window_at_limit: boolean };
+    return await response.json() as { rows: Hit[]; window_at_limit: boolean; retrieval_mode: string; fallback: string | null };
   }
 
   useEffect(() => {
@@ -65,6 +76,9 @@ export function KnowledgeHub({ back }: { back: () => void }) {
       .catch(() => { if (!controller.signal.aborted) setError(true); });
     void fetch(`${endpoint}/connectors`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => { if (response.ok) setConnectors(await response.json()); })
+      .catch(() => undefined);
+    void fetch(`${endpoint}/admin`, { cache: "no-store", signal: controller.signal })
+      .then(async (response) => { if (response.ok) setAdminConnectors(await response.json()); })
       .catch(() => undefined);
     return () => { researchRequest.current?.abort(); viewerRequest.current?.abort(); };
   }, []);
@@ -79,6 +93,8 @@ export function KnowledgeHub({ back }: { back: () => void }) {
       const data = await loadResearch(params, controller.signal);
       setRows(data.rows);
       setAtLimit(data.window_at_limit);
+      setMode(data.retrieval_mode);
+      setFallback(Boolean(data.fallback));
     } catch {
       if (!controller.signal.aborted) setError(true);
     }
@@ -163,9 +179,12 @@ export function KnowledgeHub({ back }: { back: () => void }) {
         <h1>{t("مركز المعرفة القانونية", "Legal Knowledge Hub")}</h1>
         <div className="kh-actions">
           <Button variant="outline" onClick={() => setEnglish(!english)}>{t("English", "العربية")}</Button>
+          {adminConnectors.length>0 && <Button variant="outline" onClick={() => setAdministration(!administration)}>
+            {administration ? t("البحث القانوني", "Legal research") : t("إدارة المصادر", "Source administration")}</Button>}
           <Button variant="outline" onClick={back}>{t("الأرشيف السابق", "Existing archive")}</Button>
         </div>
       </header>
+      {administration && adminConnectors.length>0 ? <KnowledgeAdmin connectors={adminConnectors} english={english} places={places}/> : <>
       {error && <p role="alert">{t("تعذّر جلب البيانات أو تغيّر حق الوصول. أعد البحث.", "The request failed or access changed. Try searching again.")}</p>}
       {connectors && connectors.length > 0 && <section className="kh-connectors">
         <h2>{t("الموصلات المتاحة", "Available connectors")}</h2>
@@ -186,6 +205,16 @@ export function KnowledgeHub({ back }: { back: () => void }) {
           <option value="">{t("الكل", "All")}</option>
           {places.map(([key, ar, en]) => <option key={key} value={key}>{t(ar, en)}</option>)}
         </select></label>
+        <label>{t("طريقة البحث", "Retrieval mode")}<select name="mode">
+          <option value="lexical">{t("كلمات ومراجع", "Keyword and reference")}</option>
+          <option value="semantic">{t("دلالي", "Semantic")}</option>
+          <option value="hybrid">{t("مدمج", "Hybrid")}</option>
+        </select></label>
+        <label>{t("نطاق دور المكتب", "Office research scope")}<select name="office"><option value="">{t("جميع المصادر المتاحة", "All authorized sources")}</option>
+          {Object.values(registry).map((employee) => <option key={employee.id} value={employee.id}>{employee.name[english?"en":"ar"]}</option>)}
+        </select></label>
+        <label>{t("التجميع", "Grouping")}<select name="group"><option value="false">{t("المقاطع", "Passages")}</option>
+          <option value="true">{t("نتيجة لكل وثيقة", "One hit per document")}</option></select></label>
         <label>{t("المحكمة", "Court")}<Input name="court" maxLength={100} /></label>
         <label>{t("تاريخ الواقعة", "Relevant date")}<Input name="as_of" type="date" /></label>
         <label>{t("المراجعة", "Review")}<select name="verification">
@@ -201,6 +230,9 @@ export function KnowledgeHub({ back }: { back: () => void }) {
             setSaved([...new Set([query.trim(), ...saved])].slice(0, 5))}>{t("حفظ لهذه الجلسة", "Save for this session")}</Button>
         </div>
       </form>
+      {fallback && <p role="status">{t("نتائج البحث بالكلمات والمراجع. البحث الدلالي غير متاح لهذه النتائج.", "Keyword and reference results. Semantic ranking was unavailable for these results.")}</p>}
+      {mode==="semantic" && <p role="status">{t("نتائج بالترتيب الدلالي", "Semantically ranked results")}</p>}
+      {mode==="hybrid" && <p role="status">{t("ترتيب دلالي وكلمات ومراجع", "Combined semantic, keyword and reference ranking")}</p>}
       {saved.length > 0 && <div className="kh-actions">{saved.map((value) =>
         <Button variant="outline" key={value} onClick={() => { setQuery(value); void search(new URLSearchParams({ q: value })); }}>{value}</Button>
       )}</div>}
@@ -223,7 +255,8 @@ export function KnowledgeHub({ back }: { back: () => void }) {
               <td>{category ? t(category[1], category[2]) : hit.passage.kind}</td>
               <td>{jurisdiction ? t(jurisdiction[1], jurisdiction[2]) : hit.review.jurisdiction}{hit.review.court && <p>{hit.review.court}</p>}</td>
               <td>{hit.passage.article ?? hit.passage.case_number ?? "–"}</td>
-              <td>{hit.review.reviewed ? t("مرشح مراجع", "Reviewed candidate") : t("غير متحقق", "Unverified")}
+              <td>{authority[hit.authority_status] ? t(...authority[hit.authority_status]) :
+                hit.review.reviewed ? t("مرشح مراجع", "Reviewed candidate") : t("غير متحقق", "Unverified")}
                 {hit.temporal_status !== "APPLICABILITY_UNCERTAIN" && <p>{t("ضمن الفترة المسجلة", "Within recorded interval")}</p>}</td>
               <td><time dateTime={hit.updated_at}>{hit.updated_at.slice(0, 10)}</time></td>
             </tr>;
@@ -266,6 +299,7 @@ export function KnowledgeHub({ back }: { back: () => void }) {
           </details>
         </>}
       </section>}
+      </>}
     </section>
   );
 }

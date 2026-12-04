@@ -113,5 +113,12 @@
     "owner_approved_source_count": 2,
     "owner_approved_passage_count": 4,
     "private_review_group_count": 3057
+  },
+  "knowledge_intelligence": {
+    "branch": "feature/phase3c-plus-knowledge-intelligence",
+    "base": "c58cabf0c9a26d47a1d820a00c3430a0e5fb195a",
+    "development": "ISOLATED_SYNTHETIC",
+    "hosted_activation": "PENDING_REVIEW",
+    "legacy_embedding_compatibility": "NOT_QUALIFIED"
   }
 }

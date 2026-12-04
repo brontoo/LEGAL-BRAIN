@@ -46,6 +46,7 @@ class Access:
     generation: dict = field(default_factory=dict, compare=False, repr=False)
     _chunk_ids: set[int] = field(default_factory=set, compare=False, repr=False)
     _downloads: set[tuple[UUID, UUID, UUID]] = field(default_factory=set, compare=False, repr=False)
+    _corpus_connectors: set[UUID] = field(default_factory=set, compare=False, repr=False)
     _knowledge_pages: set[tuple[UUID, UUID, int]] = field(default_factory=set, compare=False, repr=False)
     _studio_versions: set[tuple[UUID, UUID, bool]] = field(default_factory=set, compare=False, repr=False)
     _contracts: set[tuple[UUID,UUID,str]] = field(default_factory=set, compare=False, repr=False)
@@ -66,6 +67,10 @@ class Access:
     def include_download(self, entity, document, version):
         with self._lock:
             self._downloads.add((entity, document, version))
+
+    def include_corpus(self, *connectors):
+        with self._lock:
+            self._corpus_connectors.update(connectors)
 
     def include_knowledge_page(self, document, version, page):
         with self._lock:
@@ -175,6 +180,8 @@ class Access:
         with self.store.transaction(self.digest, self.scope) as conn:
             return (self.store.authorize(conn, self.scope, self.permission) == self.subject
                     and self.check_sources(conn, self.sources())
+                    and all(conn.execute("select legal_brain.corpus_scope(%s) as ok",(item,)).fetchone()["ok"]
+                            for item in self._corpus_connectors)
                     and self.litigation_still_visible(conn)
                     and self.mail_still_visible(conn)
                     and self.governance_still_visible(conn)

@@ -98,6 +98,18 @@ function allowed(method: string, path: string[]) {
       && ((path.length === 5 && ["GET", "POST"].includes(method))
           || (path.length === 6 && path[5] === "image" && method === "GET"));
   }
+  if (path[0] === "enterprise" && path[1] === "knowledge" && path[2] === "admin") {
+    if (path.length === 3) return method === "GET";
+    if (!uuid.test(path[3] ?? "")) return false;
+    if (path.length === 4) return method === "GET";
+    if (path[4] === "groups") return path.length === 6 && method === "GET" && /^[a-f0-9]{64}$/.test(path[5]);
+    if (path[4] === "decisions") return path.length === 5 && method === "POST";
+    if (path[4] === "documents") return path.length === 7 && uuid.test(path[5]) && path[6] === "access" && method === "POST";
+    if (path[4] === "jobs") return (path.length === 5 && method === "POST") ||
+      (uuid.test(path[5] ?? "") && ((path.length === 6 && method === "GET") ||
+        (path.length === 7 && path[6] === "cancel" && method === "POST")));
+    return false;
+  }
   if (path[0] === "enterprise" && path[1] === "knowledge" && path[2] === "documents" && uuid.test(path[3] ?? "")) {
     return (path.length === 4 && method === "GET")
       || (path.length === 5 && path[4] === "review" && method === "POST")

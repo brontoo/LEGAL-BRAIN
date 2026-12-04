@@ -2412,7 +2412,7 @@ async def _analyze_clauses_request(request: Request):
     def search_external(retrieval_request):
         from retrieval import HybridRetrievalEngine
         from legal_agent import encode_query
-        return HybridRetrievalEngine(get_supabase(), encode_query).search(retrieval_request)
+        return HybridRetrievalEngine(get_supabase(model_context=True), encode_query).search(retrieval_request)
 
     try:
         report = await asyncio.to_thread(partial(analyze_document_clauses, analysis_request,
