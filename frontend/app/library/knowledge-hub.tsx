@@ -211,7 +211,7 @@ export function KnowledgeHub({ back }: { back: () => void }) {
           <option value="hybrid">{t("مدمج", "Hybrid")}</option>
         </select></label>
         <label>{t("نطاق دور المكتب", "Office research scope")}<select name="office"><option value="">{t("جميع المصادر المتاحة", "All authorized sources")}</option>
-          {Object.values(registry).map((employee) => <option key={employee.id} value={employee.id}>{employee.name[english?"en":"ar"]}</option>)}
+          {Object.values(registry).filter(employee=>employee.id!=="deadline_controller").map((employee) => <option key={employee.id} value={employee.id}>{employee.name[english?"en":"ar"]}</option>)}
         </select></label>
         <label>{t("التجميع", "Grouping")}<select name="group"><option value="false">{t("المقاطع", "Passages")}</option>
           <option value="true">{t("نتيجة لكل وثيقة", "One hit per document")}</option></select></label>

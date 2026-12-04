@@ -36,6 +36,19 @@ const fixedRoutes = new Set([
 
 function allowed(method: string, path: string[]) {
   if (fixedRoutes.has(`${method} ${path.join("/")}`)) return true;
+  if (path[0] === "enterprise" && path[1] === "operations") {
+    if (path.length === 3) {
+      return (method === "GET" && ["people","agenda","briefing","policies","notifications"].includes(path[2])) ||
+        (method === "POST" && ["tasks","requests","deadlines"].includes(path[2]));
+    }
+    if (path[2] === "items" && uuid.test(path[3] ?? "")) return (path.length === 4 && method === "GET") ||
+      (path.length === 5 && method === "POST" && ["action","dependencies","reminders"].includes(path[4]));
+    if (path[2] === "notifications" && uuid.test(path[3] ?? "")) return path.length === 5 && method === "POST" &&
+      ["cancel","acknowledge"].includes(path[4]);
+    if (path[2] === "policies" && method === "POST") return (path.length === 4 && ["sla","rules"].includes(path[3])) ||
+      (path.length === 7 && path[3] === "rules" && uuid.test(path[4]) && /^[0-9]{1,9}$/.test(path[5]) && path[6] === "approve");
+    return false;
+  }
   if (path[0] === "enterprise" && path[1] === "workpapers") {
     if (path[2] === "registers") return path.length === 5 && /^[a-z_]+$/.test(path[3]) && method === "POST" && ["query","export"].includes(path[4]);
     if (path[2] !== "sheets" || !uuid.test(path[3] ?? "")) return false;

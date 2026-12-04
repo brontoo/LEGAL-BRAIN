@@ -129,6 +129,22 @@ PLATFORM_ROUTES = (
     ("GET", "/enterprise/studio/style", "studio.style.write"),
     ("POST", "/enterprise/studio/style", "studio.style.write"),
     ("POST", "/enterprise/studio/style/promote", "studio.style.write"),
+    ("GET", "/enterprise/operations/people", "operations.read"),
+    ("GET", "/enterprise/operations/agenda", "operations.read"),
+    ("GET", "/enterprise/operations/briefing", "operations.read"),
+    ("GET", f"/enterprise/operations/items/{ID}", "operations.read"),
+    ("POST", "/enterprise/operations/tasks", "operations.manage"),
+    ("POST", "/enterprise/operations/requests", "operations.intake"),
+    ("POST", "/enterprise/operations/deadlines", "operations.manage"),
+    ("GET", "/enterprise/operations/policies", "operations.read"),
+    ("POST", "/enterprise/operations/policies/sla", "operations.manage"),
+    ("POST", "/enterprise/operations/policies/rules", "operations.manage"),
+    ("POST", f"/enterprise/operations/policies/rules/{ID}/[0-9]{{1,9}}/approve", "operations.review"),
+    ("POST", f"/enterprise/operations/items/{ID}/action", "operations.read"),
+    ("POST", f"/enterprise/operations/items/{ID}/dependencies", "operations.manage"),
+    ("POST", f"/enterprise/operations/items/{ID}/reminders", "operations.manage"),
+    ("GET", "/enterprise/operations/notifications", "operations.read"),
+    ("POST", f"/enterprise/operations/notifications/{ID}/(?:cancel|acknowledge)", "operations.read"),
     ("GET", "/enterprise/knowledge/admin", "knowledge.review"),
     ("GET", f"/enterprise/knowledge/admin/{ID}", "knowledge.review"),
     ("GET", f"/enterprise/knowledge/admin/{ID}/groups/[a-f0-9]{{64}}", "knowledge.review"),
@@ -283,7 +299,7 @@ class EnterpriseGuard:
             return await fail(429, "legal_capacity")
         token = current_access.set(access)
         finished = False
-        sensitive = route[1].startswith(("/enterprise/knowledge/", "/enterprise/studio/", "/enterprise/clm/", "/enterprise/litigation/", "/enterprise/mail/", "/enterprise/workpapers/", "/enterprise/corporate/")) or route[0] == "GET" and route[1].endswith("/content") or route[0] == "POST" and route[1] in ("/generate", "/chat", "/analyze/clauses")
+        sensitive = route[1].startswith(("/enterprise/operations/", "/enterprise/knowledge/", "/enterprise/studio/", "/enterprise/clm/", "/enterprise/litigation/", "/enterprise/mail/", "/enterprise/workpapers/", "/enterprise/corporate/")) or route[0] == "GET" and route[1].endswith("/content") or route[0] == "POST" and route[1] in ("/generate", "/chat", "/analyze/clauses")
 
         async def protected_send(message):
             nonlocal finished
