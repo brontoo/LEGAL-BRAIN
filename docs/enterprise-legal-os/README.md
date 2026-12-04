@@ -9,3 +9,5 @@ The original five employees remain part of LEGAL BRAIN across redesigns, migrati
 المستشار بند joins the shared registry for implemented CLM extraction, review and obligation responsibilities. [Contract specialist architecture](phase4a/18-intelligent-office-contract-specialist.md)
 
 ناظر السجلات joins the shared registry for authorized corporate governance and workpaper quality review. Preserve the nine employees and their workflow responsibilities. [Corporate specialist architecture](phase4d/28-intelligent-office-corporate-specialist.md)
+
+حارس الميعاد (`deadline_controller`) joins for scoped operations briefings, calendar conflict review, overdue tasks, notice and renewal monitoring, and deadline review queues. Preserve the ten profiles and their existing workflow responsibilities. [Operations and deadline architecture](phase5a/README.md)

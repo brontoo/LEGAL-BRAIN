@@ -52,13 +52,13 @@ function useGate(){
   return {read:useCallback(()=>token.current,[]),next:useCallback(()=>++token.current,[])};
 }
 
-export function Corporate({contract,matter}:{contract:string;matter:string}){
+export function Corporate({contract,matter,initialTransaction}:{contract:string;matter:string;initialTransaction:string}){
   const [language,setLanguage]=useState("ar");
-  const [tab,setTab]=useState(contract||matter?"authority":"overview");
+  const [tab,setTab]=useState(initialTransaction?"transactions":contract||matter?"authority":"overview");
   const [catalog,setCatalog]=useState<Catalog>();
   const [snapshot,setSnapshot]=useState<Snapshot>();
   const [asof,setAsof]=useState("");
-  const [transaction,setTransaction]=useState("");
+  const [transaction,setTransaction]=useState(initialTransaction);
   const [detail,setDetail]=useState<Detail>();
   const [recordKind,setRecordKind]=useState("profile");
   const [history,setHistory]=useState<RecordRow[]>([]);
@@ -337,7 +337,7 @@ export function Corporate({contract,matter}:{contract:string;matter:string}){
         {tab==="review"&&<><h2>{t("Corporate discrepancy review","مراجعة التعارضات المؤسسية")}</h2>
           <Button className="wp-button" disabled={busy} onClick={()=>void run<Findings>("/intelligence/review",undefined,setFindings,false)}>{t("Compare visible corporate records","مقارنة السجلات المؤسسية المتاحة")}</Button>{findingsPanel()}</>}
         {tab==="office"&&<><h2>{t("Intelligent Law Office","مكتب المحاماة الذكي")}</h2>
-          <div className="wp-team">{Object.values(registry).map(member=><button key={member.id} aria-pressed={profile===member.id}
+          <div className="wp-team">{Object.values(registry).filter(member=>member.id!=="deadline_controller").map(member=><button key={member.id} aria-pressed={profile===member.id}
             onClick={()=>setProfile(member.id as keyof typeof registry)}>
             {member.portrait?<span className="wp-portrait" style={{backgroundImage:"url("+member.portrait+")"}} aria-hidden="true"/>:
               <span className="wp-portrait placeholder"><BookOpenCheck size={20}/>{t("Temporary portrait","صورة مؤقتة")}</span>}

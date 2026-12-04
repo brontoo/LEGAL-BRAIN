@@ -47,6 +47,7 @@ class Access:
     _chunk_ids: set[int] = field(default_factory=set, compare=False, repr=False)
     _downloads: set[tuple[UUID, UUID, UUID]] = field(default_factory=set, compare=False, repr=False)
     _corpus_connectors: set[UUID] = field(default_factory=set, compare=False, repr=False)
+    _operations: set[tuple] = field(default_factory=set, compare=False, repr=False)
     _knowledge_pages: set[tuple[UUID, UUID, int]] = field(default_factory=set, compare=False, repr=False)
     _studio_versions: set[tuple[UUID, UUID, bool]] = field(default_factory=set, compare=False, repr=False)
     _contracts: set[tuple[UUID,UUID,str]] = field(default_factory=set, compare=False, repr=False)
@@ -71,6 +72,23 @@ class Access:
     def include_corpus(self, *connectors):
         with self._lock:
             self._corpus_connectors.update(connectors)
+
+    def include_operations(self, kind, *reference):
+        with self._lock:
+            self._operations.add((kind, *reference))
+            if len(self._operations)>1600:
+                raise ResourceDenied()
+
+    def operations_still_visible(self, conn):
+        queries = {
+            "item": """select exists(select from legal_brain.ops_items
+                where (org_id,entity_id)=(%s,%s) and matter_id is not distinct from %s
+                  and id=%s and revision=%s) as ok""",
+            "source": "select legal_brain.ops_origin_visible(%s,%s,%s,%s,%s,%s) as ok",
+            "evidence": "select legal_brain.ops_evidence(%s,%s,%s,%s,%s) as ok",
+        }
+        return all(conn.execute(queries[kind],(self.scope.organization,self.scope.entity,*reference)).fetchone()["ok"]
+                   for kind,*reference in self._operations)
 
     def include_knowledge_page(self, document, version, page):
         with self._lock:
@@ -180,6 +198,7 @@ class Access:
         with self.store.transaction(self.digest, self.scope) as conn:
             return (self.store.authorize(conn, self.scope, self.permission) == self.subject
                     and self.check_sources(conn, self.sources())
+                    and self.operations_still_visible(conn)
                     and all(conn.execute("select legal_brain.corpus_scope(%s) as ok",(item,)).fetchone()["ok"]
                             for item in self._corpus_connectors)
                     and self.litigation_still_visible(conn)

@@ -2,7 +2,7 @@
 
 The goal is a source-backed, bilingual working environment for corporate legal departments. LEGAL BRAIN combines legal research, drafting, document review and operational matters with scoped authorization and human decisions.
 
-Development uses `feature/phase4d-workpapers-corporate-affairs`. The release branch is `release/vercel-integration`. The dated recovery branch is `backup/legal-brain-pre-vercel-deployment-20261202`.
+Active development uses `feature/phase5a-legal-operations-calendar`, stacked on Phase 3C+ at `7635b3420805c513273b7e13fc5242bf2ad86aac`. The release branch is `release/vercel-integration`. The dated recovery branch is `backup/legal-brain-pre-vercel-deployment-20261202`.
 
 ## Requirements baseline
 
@@ -16,7 +16,7 @@ Development uses `feature/phase4d-workpapers-corporate-affairs`. The release bra
 | 4B | Litigation Center, proceedings, scope, approvals and deadlines | Partial | Procedural calendar and judgment, appeal and enforcement coverage |
 | 4C | Mail Center, incremental synthetic sync and outbound approval | Partial | Binary scanning, live connectors and external dispatch remain disallowed |
 | 4D | Workpapers, corporate governance and ninth office specialist | Partial | Large-grid workflows, ownership detail, extraction quality and cross-module depth |
-| 5A | Legal operations agenda and evidence-bound dates | Handoff only | No implementation was found in local branches or fetched GitHub heads |
+| 5A | Legal Operations Center, calendar, service desk, evidence-bound dates and internal reminders | Isolated synthetic scope exercised | Hosted activation, live legal-rule qualification and broader workflow automation |
 
 ## Verified historical checkpoints
 
@@ -32,11 +32,11 @@ Development uses `feature/phase4d-workpapers-corporate-affairs`. The release bra
 
 ## Intelligent Law Office
 
-Keep أمين المكتبة (`library`), مُسوَدَّة أفندي (`drafter`), المفتش ثُغرة (`inspector`), سيبويه المُكشّر (`polisher`), المعلم أبو الختم (`sealer`), المستشار بند (`contract_counsel`), أبو الدفوع (`litigation_strategist`), ساعي البريد (`mail_courier`) and ناظر السجلات (`corporate_records_officer`). Preserve original portraits, temporary art, stable identifiers and actual authorized duties. حارس الميعاد is outside the implemented registry. [Repository guidance](../../AGENTS.md)
+Keep أمين المكتبة (`library`), مُسوَدَّة أفندي (`drafter`), المفتش ثُغرة (`inspector`), سيبويه المُكشّر (`polisher`), المعلم أبو الختم (`sealer`), المستشار بند (`contract_counsel`), أبو الدفوع (`litigation_strategist`), ساعي البريد (`mail_courier`) ناظر السجلات (`corporate_records_officer`) and حارس الميعاد (`deadline_controller`). Preserve original portraits, temporary art, stable identifiers and actual authorized duties. [Repository guidance](../../AGENTS.md)
 
 ## Architecture and eligibility
 
-Next.js is the user-facing proxy, FastAPI owns authorization and legal workflows, and PostgreSQL/pgvector stores scoped state. Persistent jobs and native OCR run outside the web tier. The existing LEGAL-BRAIN Supabase project is the authoritative legal repository. Add enterprise workloads in a private schema and keep synthetic operational writes in a separate evaluation organization. Existing legal-source access requires explicit review and scope grants. Real mail, Drive, legal transactions and filings remain restricted. Production is unapproved. Phase 5A can resume from the recorded handoff after release review.
+Next.js is the user-facing proxy, FastAPI owns authorization and legal workflows, and PostgreSQL/pgvector stores scoped state. Persistent jobs and native OCR run outside the web tier. The existing LEGAL-BRAIN Supabase project is the authoritative legal repository. Add enterprise workloads in a private schema and keep synthetic operational writes in a separate evaluation organization. Existing legal-source access requires explicit review and scope grants. Real mail, Drive, legal transactions and filings remain restricted. Production is unapproved.
 
 The protected Vercel release Preview connects to the active Singapore FastAPI service and the authoritative Supabase database. The owner identity is bound to its evaluation entity. The separate private worker completed an authenticated synthetic integrity job. Supabase blocks anonymous and general signed-in access to the six legacy tables and eight legacy search RPCs. The owner's Knowledge Hub scope includes two UAE federal laws with four reviewed provisions linked to the original corpus. The private batch review queue covers all 25,990 original chunks. Judicial and confidential candidates remain restricted pending provenance and access review. [Deployment evidence](../deployment/deployment-completion-report.md) · [Preservation and reconciliation](../deployment/database-configuration.md)
 
@@ -45,3 +45,7 @@ The protected Vercel release Preview connects to the active Singapore FastAPI se
 `feature/phase3c-plus-knowledge-intelligence` adds scoped administration, independent human review and publication, a bounded evidence check queue, and exact-version qualification for semantic and hybrid search. The existing hosted release remains separate. The new workflows are supported by isolated synthetic testing. Hosted embedding compatibility and activation remain pending. [Implementation and limitations](phase3c-plus/README.md) · [Activation and preservation](phase3c-plus/activation.md)
 
 [Machine-readable state](project-state.json) · [Phase 4D report](phase4d/37-phase4d-completion-report.md) · [Phase 5A handoff](phase4d/36-phase5a-readiness.md) · [Deployment](../deployment/README.md)
+
+## Phase 5A development checkpoint
+
+The operations branch adds the integrated bilingual calendar, task board, internal intake, evidence-bound deadline review, internal notifications, and a tenth office specialist backed by real scoped records. The hosted release is still at `c58cabf0c9a26d47a1d820a00c3430a0e5fb195a`. [Completion evidence](phase5a/completion.md) · [Coordinated activation](phase5a/activation.md) · [Phase 5B handoff](phase5a/phase5b-readiness.md)

@@ -47,7 +47,14 @@ def run_one(store):
         with store.transaction() as conn:
             available = conn.execute("""select coalesce(has_function_privilege(
                 current_user,to_regprocedure('legal_brain.corpus_run_one()'),'EXECUTE'),false) as ok""").fetchone()["ok"]
-            return conn.execute("select legal_brain.corpus_run_one() as outcome").fetchone()["outcome"] if available else "idle"
+            if available:
+                outcome=conn.execute("select legal_brain.corpus_run_one() as outcome").fetchone()["outcome"]
+                if outcome!="idle":
+                    return outcome
+        with store.transaction() as conn:
+            available=conn.execute("""select coalesce(has_function_privilege(
+                current_user,to_regprocedure('legal_brain.ops_deliver_reminder()'),'EXECUTE'),false) as ok""").fetchone()["ok"]
+            return conn.execute("select legal_brain.ops_deliver_reminder() as outcome").fetchone()["outcome"] if available else "idle"
     with store.transaction() as conn:
         return conn.execute("select legal_brain.complete_job(%s,%s) as outcome",
                             (job["job_id"], job["lease_id"])).fetchone()["outcome"]
