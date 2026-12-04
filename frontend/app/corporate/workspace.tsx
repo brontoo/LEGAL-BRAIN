@@ -1,5 +1,7 @@
 "use client";
 
+import { useWorkspaceLocale } from "@/components/workspace-locale";
+
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { BookOpenCheck, GitBranch, Landmark } from "lucide-react";
@@ -52,9 +54,9 @@ function useGate(){
   return {read:useCallback(()=>token.current,[]),next:useCallback(()=>++token.current,[])};
 }
 
-export function Corporate({contract,matter,initialTransaction}:{contract:string;matter:string;initialTransaction:string}){
-  const [language,setLanguage]=useState("ar");
-  const [tab,setTab]=useState(initialTransaction?"transactions":contract||matter?"authority":"overview");
+export function Corporate({contract,matter,initialTransaction,initialOffice=false}:{contract:string;matter:string;initialTransaction:string;initialOffice?:boolean}){
+  const [language,setLanguage]=useState(useWorkspaceLocale());
+  const [tab,setTab]=useState(initialTransaction?"transactions":contract||matter?"authority":initialOffice?"office":"overview");
   const [catalog,setCatalog]=useState<Catalog>();
   const [snapshot,setSnapshot]=useState<Snapshot>();
   const [asof,setAsof]=useState("");
@@ -291,7 +293,7 @@ export function Corporate({contract,matter,initialTransaction}:{contract:string;
       <aside className="wp-side"><h2>{t("Corporate registers","سجلات الشركات")}</h2>
         {panels.map(item=><button key={item} aria-current={item===tab?"page":undefined} onClick={()=>go(item)}>{label(item)}</button>)}
       </aside>
-      <main className="wp-main"><section className="wp-surface">
+      <div className="wp-main"><section className="wp-surface">
         {tab==="overview"&&<><h2><Landmark size={18}/>{t("Corporate dashboard","لوحة الشركات")}</h2>
           <div className="wp-list"><span>{t("Effective records","السجلات النافذة")} {snapshot?.records.length??0}</span>
             <span>{t("Visible transactions","المعاملات المتاحة")} {snapshot?.transactions.length??0}</span></div>
@@ -361,7 +363,7 @@ export function Corporate({contract,matter,initialTransaction}:{contract:string;
         </>}
         {!!history.length&&<section className="wp-panel"><h2>{t("Historical versions","الإصدارات التاريخية")}</h2>
           {history.map(row=>record(row,false))}</section>}
-      </section></main>
+      </section></div>
     </div>
   </Shell>;
 }

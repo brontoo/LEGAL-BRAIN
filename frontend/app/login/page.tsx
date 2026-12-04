@@ -4,11 +4,13 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useWorkspaceLocale } from "@/components/workspace-locale";
+import { isModule } from "@/lib/workspace-modules";
 import { DEMO_MODE } from "@/lib/preview";
 import "@/app/foundation/foundation.css";
 
 export default function Login() {
-  const [english, setEnglish] = useState(false);
+  const [english, setEnglish] = useState(useWorkspaceLocale() === "en");
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const t = (ar: string, en: string) => english ? en : ar;
@@ -24,7 +26,12 @@ export default function Login() {
         body: JSON.stringify({ email: fields.get("email"), password: fields.get("password") }),
       });
       if (!response.ok) throw new Error();
-      window.location.replace("/foundation");
+      const {scope_ready} = await response.json();
+      const requested = new URL(location.href).searchParams.get("next") ?? "/";
+      const destination = new URL(requested, location.origin);
+      const allowed = destination.origin === location.origin && (destination.pathname === "/" ||
+        destination.pathname === "/foundation" || isModule(destination.pathname.slice(1)));
+      window.location.replace(scope_ready && allowed ? destination.pathname + destination.search : "/foundation");
     } catch {
       setFailed(true);
       setBusy(false);

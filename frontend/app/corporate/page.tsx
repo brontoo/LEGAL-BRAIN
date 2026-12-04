@@ -10,5 +10,5 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
   const contract=typeof params.contract==="string"&&uuid.test(params.contract)?params.contract:"";
   const matter=typeof params.matter==="string"&&uuid.test(params.matter)?params.matter:"";
   const transaction=typeof params.transaction==="string"&&uuid.test(params.transaction)?params.transaction:"";
-  return <Corporate contract={contract} matter={matter} initialTransaction={transaction}/>;
+  return <Corporate initialOffice={params.view==="office"} contract={contract} matter={matter} initialTransaction={transaction}/>;
 }

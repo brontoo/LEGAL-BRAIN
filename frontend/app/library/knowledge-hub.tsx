@@ -1,5 +1,8 @@
 "use client";
 
+import { useWorkspaceLocale } from "@/components/workspace-locale";
+
+import { useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,8 +44,12 @@ const places: [string, string, string][] = [
 ];
 
 export function KnowledgeHub({ back }: { back: () => void }) {
-  const [english, setEnglish] = useState(false);
-  const [administration, setAdministration] = useState(false);
+  const params = useSearchParams();
+  const view = params.get("view");
+  const focus = params.get("focus");
+  const [english, setEnglish] = useState(useWorkspaceLocale() === "en");
+  const [panel, setPanel] = useState<{view:string|null;admin:boolean}>();
+  const administration = panel && panel.view === view ? panel.admin : view === "admin";
   const [adminConnectors, setAdminConnectors] = useState<CorpusConnector[]>([]);
   const [mode, setMode] = useState("lexical");
   const [fallback, setFallback] = useState(false);
@@ -62,6 +69,10 @@ export function KnowledgeHub({ back }: { back: () => void }) {
   const viewerRequest = useRef<AbortController | null>(null);
   const t = (ar: string, en: string) => english ? en : ar;
 
+  useEffect(() => {
+    if (focus === "search" && !administration) window.document.querySelector<HTMLInputElement>(".kh-query input")?.focus();
+  }, [focus,administration]);
+
   async function loadResearch(params: URLSearchParams, signal: AbortSignal) {
     const response = await fetch(`${endpoint}/search?${params}`, { cache: "no-store", signal });
     if (!response.ok) throw new Error();
@@ -78,7 +89,12 @@ export function KnowledgeHub({ back }: { back: () => void }) {
       .then(async (response) => { if (response.ok) setConnectors(await response.json()); })
       .catch(() => undefined);
     void fetch(`${endpoint}/admin`, { cache: "no-store", signal: controller.signal })
-      .then(async (response) => { if (response.ok) setAdminConnectors(await response.json()); })
+            .then(async (response) => {
+        if (!response.ok || controller.signal.aborted) return;
+        const list: CorpusConnector[] = await response.json();
+        setAdminConnectors(list);
+
+      })
       .catch(() => undefined);
     return () => { researchRequest.current?.abort(); viewerRequest.current?.abort(); };
   }, []);
@@ -179,7 +195,7 @@ export function KnowledgeHub({ back }: { back: () => void }) {
         <h1>{t("مركز المعرفة القانونية", "Legal Knowledge Hub")}</h1>
         <div className="kh-actions">
           <Button variant="outline" onClick={() => setEnglish(!english)}>{t("English", "العربية")}</Button>
-          {adminConnectors.length>0 && <Button variant="outline" onClick={() => setAdministration(!administration)}>
+          {adminConnectors.length>0 && <Button variant="outline" onClick={() => setPanel({view,admin:!administration})}>
             {administration ? t("البحث القانوني", "Legal research") : t("إدارة المصادر", "Source administration")}</Button>}
           <Button variant="outline" onClick={back}>{t("الأرشيف السابق", "Existing archive")}</Button>
         </div>
@@ -207,8 +223,8 @@ export function KnowledgeHub({ back }: { back: () => void }) {
         </select></label>
         <label>{t("طريقة البحث", "Retrieval mode")}<select name="mode">
           <option value="lexical">{t("كلمات ومراجع", "Keyword and reference")}</option>
-          <option value="semantic">{t("دلالي", "Semantic")}</option>
-          <option value="hybrid">{t("مدمج", "Hybrid")}</option>
+          <option value="semantic">{t("دلالي عند التأهيل", "Semantic when qualified")}</option>
+          <option value="hybrid">{t("مدمج عند التأهيل", "Hybrid when qualified")}</option>
         </select></label>
         <label>{t("نطاق دور المكتب", "Office research scope")}<select name="office"><option value="">{t("جميع المصادر المتاحة", "All authorized sources")}</option>
           {Object.values(registry).filter(employee=>employee.id!=="deadline_controller").map((employee) => <option key={employee.id} value={employee.id}>{employee.name[english?"en":"ar"]}</option>)}

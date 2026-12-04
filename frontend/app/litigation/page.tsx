@@ -8,7 +8,7 @@ export default async function LitigationPage({searchParams}:{
   searchParams:Promise<Record<string,string|string[]|undefined>>;
 }) {
   if (DEMO_MODE) redirect("/");
-  const {matter,section}=await searchParams;
+  const {matter,section,view}=await searchParams;
   const selected=typeof matter==="string"&&uuid.test(matter)?matter:"";
-  return <LitigationWorkspace initialSelected={selected} initialProceedings={section==="proceedings"}/>;
+  return <LitigationWorkspace initialOffice={view==="office"} initialSelected={selected} initialProceedings={section==="proceedings"}/>;
 }

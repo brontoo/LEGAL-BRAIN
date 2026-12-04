@@ -1,5 +1,7 @@
 "use client";
 
+import { useWorkspaceLocale } from "@/components/workspace-locale";
+
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { BriefcaseBusiness, FileText, GitBranch, Landmark, Scale, UsersRound } from "lucide-react";
@@ -78,9 +80,9 @@ function RowList({rows,empty,render}:{rows:RecordRow[];empty:string;render:(row:
   return rows.length?<div className="lit-record-list">{rows.map(render)}</div>:<p className="lit-empty">{empty}</p>;
 }
 
-export function LitigationWorkspace({initialSelected="",initialProceedings=false}:{initialSelected?:string;initialProceedings?:boolean}){
-  const [language,setLanguage]=useState<"ar"|"en">("ar");
-  const [view,setView]=useState(initialSelected?"detail":"dashboard");
+export function LitigationWorkspace({initialSelected="",initialProceedings=false,initialOffice=false}:{initialSelected?:string;initialProceedings?:boolean;initialOffice?:boolean}){
+  const [language,setLanguage]=useState<"ar"|"en">(useWorkspaceLocale());
+  const [view,setView]=useState(initialSelected?"detail":initialOffice?"office":"dashboard");
   const [section,setSection]=useState<Section>(initialProceedings?"proceedings":"overview");
   const [catalog,setCatalog]=useState<Catalog>();
   const [dashboard,setDashboard]=useState<Dashboard>();
@@ -361,7 +363,7 @@ export function LitigationWorkspace({initialSelected="",initialProceedings=false
       aria-current={view===key?"page":undefined} onClick={()=>changeView(text(key))}><IconView size={16}/>{t(text(en),text(ar))}</Button>;})}</nav>
     {error&&<p className="lit-alert" role="alert">{t("Could not complete the request.","تعذر إكمال الطلب.")} <span dir="ltr">{error.replaceAll("_"," ")}</span></p>}
     {message&&<p className="lit-message" role="status">{message}</p>}
-    <main className="lit-main">
+    <div className="lit-main">
       {view==="dashboard"&&<><h2>{t("Litigation dashboard","لوحة التقاضي")}</h2>
         {dashboard&&<><div className="lit-stats">{Object.entries(dashboard.matter_states).filter(([,value])=>value>0).map(([key,value])=>
           <article key={key}><strong>{value}</strong><span>{label(key)}</span></article>)}</div>
@@ -417,6 +419,6 @@ export function LitigationWorkspace({initialSelected="",initialProceedings=false
               </section>}
             {detailContent()}</section>
         </div></>}
-    </main>
+    </div>
   </section>;
 }

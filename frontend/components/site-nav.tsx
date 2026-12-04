@@ -1,130 +1,130 @@
 "use client";
 
-/**
- * فهرس التنقّل — كصفحة محتويات في ملف قضية.
- * ============================================================================
- * ⚠️ ولماذا مكوّن منفصل؟ لأن تمييز الصفحة الحالية يحتاج `usePathname`، وهو
- *    خاص بالعميل. و`layout.tsx` مكوّن خادم.
-
- * ⚠️ وهذا ليس تجميلاً: النسخة السابقة **لم تكن تُظهر أي مؤشّر للصفحة الحالية**
- *    — الروابط الثلاثة متطابقة تماماً، فلا يعرف المستخدم أين هو. وهو نقص حقيقي
- *    كشفه إعادة التصميم.
- *
- * ⚠️ **والبند الرابع (`/chat`) أُضيف بهذا المعيار نفسه**: كان النداء `POST /chat`
- *    قائماً على الخادم **ولا واجهة له في المشروع كله** — أي عملٌ لا سبيل إلى
- *    الوصول إليه. والبند هنا هو الطريق، و`٠٤` يُكمل ترقيم الفهرس كما يُرقَّم
- *    ملفٌّ ورقي: لا بند بلا رقم.
- *
- * ⚠️ والأيقونة `quill-ink` **مشتركة مع مساحة الصياغة** عن قصد: كلتاهما كتابةٌ
- *    بيد المحامي. ولم تُخترع أيقونة من خارج المجموعة المنتقاة، لأن
- *    `engraved-icon.tsx` يمنع السحب الآلي (رخصة `CC BY 3.0` + انتقاء يدوي).
- *    فالتمييز يقوم على الرقم والعنوان، لا على الشكل وحده.
-
- * والفكرة البصرية: بدل «أزرار تنقّل» دائرية الزوايا، **فهرس مرقّم بخطّ فاصل**
- * كفهرس ملف ورقي: رقم، ثم سطر، ثم عنوان. والشريط النحاسي على الحافة اليمنى
- * (البداية في RTL) يعلّم البند الفعّال، كما يعلّم اللسانُ الصفحةَ في المصنّف.
- */
-
 import Link from "next/link";
-import { DEMO_MODE } from "@/lib/preview";
 import { usePathname } from "next/navigation";
-import { EngravedIcon, type EngravedIconName } from "@/components/engraved-icon";
+import {
+  Bell, Building2, CalendarDays, ChevronDown, ChevronRight, FilePenLine, Files,
+  Globe2, House, LibraryBig, LogIn, Mail, Menu, MessagesSquare, PanelLeftClose,
+  PanelLeftOpen, Scale, Search, Settings2, Table2, UsersRound, X,
+} from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { changeWorkspaceLocale, useWords, useWorkspaceLocale } from "./workspace-locale";
+import { isModule, modules, type ModuleId, type Words } from "@/lib/workspace-modules";
 
-/**
- * ⚠️ والأيقونات **منقوشة** لا مسطّحة: من `game-icons.net` برخصة **CC BY 3.0**،
- *    والإسناد في `/credits` **شرط للرخصة**. والانتقاء من الأيقونات النظيفة عند
- *    ١٦ بكسل وحدها — استُبعدت أيقونات تتحوّل إلى عجينة لفرط تفاصيلها.
- */
-const ITEMS: {
-  href: string;
-  index: string;
-  label: string;
-  icon: EngravedIconName;
-}[] = [
-  { href: "/", index: "٠١", label: "لوحة القيادة", icon: "tied-scroll" },
-  { href: "/workspace", index: "٠٢", label: "مساحة الصياغة", icon: "quill-ink" },
-  { href: "/library", index: "٠٣", label: "الأرشيف والمكتبة", icon: "open-book" },
-  { href: "/chat", index: "٠٤", label: "المحادثة القانونية", icon: "quill-ink" },
-];
+const icons = { Building2, CalendarDays, FilePenLine, Files, LibraryBig, Mail, MessagesSquare, Scale, Table2, UsersRound };
+const groups = {
+  workspace: ["Workspace", "مساحة العمل"],
+  research: ["Legal intelligence", "المعرفة والصياغة"],
+  management: ["Legal management", "الإدارة القانونية"],
+  operations: ["Operations", "العمليات"],
+} satisfies Record<string, Words>;
 
-const ROUTE_PERMISSION: Record<string, string> = {
-  "/contracts": "clm.read", "/workspace": "draft.generate", "/chat": "conversation.write", "/library": "archive.search",
+export function ModuleIcon({ module, size = 18 }: { module: ModuleId; size?: number }) {
+  const Icon = icons[modules[module].icon];
+  return <Icon size={size} aria-hidden />;
+}
+
+type ShellProps = {
+  children: ReactNode;
+  signedIn: boolean;
+  scopeName?: string;
+  name?: string;
+  permissions: string[];
 };
 
-export function SiteNav({ permissions, signedIn, mobile = false }: { permissions: string[]; signedIn: boolean; mobile?: boolean }) {
+export function WorkspaceShell({ children, signedIn, scopeName, name, permissions }: ShellProps) {
   const pathname = usePathname();
-
-  return (
-    <nav aria-label="التنقل الرئيسي" className="flex-1 overflow-y-auto" onClick={mobile ? event => {
-      if ((event.target as HTMLElement).closest("a")) event.currentTarget.closest("details")?.removeAttribute("open");
-    } : undefined}>
-      <div className="border-b border-slate-800 px-5 py-2.5">
-        <span className="text-[10px] tracking-[0.25em] text-slate-600">الفهرس</span>
-      </div>
-
-      <ul>
-        {!DEMO_MODE && signedIn && <li className="border-b border-slate-800 px-5 py-3">
-          <Link href="/foundation" aria-current={pathname === "/foundation" ? "page" : undefined} className="text-sm text-slate-200">إعدادات مساحة العمل</Link>
-        </li>}
-        {!DEMO_MODE && signedIn && permissions.includes("clm.read") && <li className="border-b border-slate-800 px-5 py-3">
-          <Link href="/contracts" aria-current={pathname === "/contracts" ? "page" : undefined} className="text-sm text-slate-200">إدارة العقود</Link>
-        </li>}
-        {!DEMO_MODE && signedIn && permissions.includes("litigation.read") && <li className="border-b border-slate-800 px-5 py-3">
-          <Link href="/litigation" aria-current={pathname === "/litigation" ? "page" : undefined} className="text-sm text-slate-200">مركز التقاضي</Link>
-        </li>}
-        {!DEMO_MODE && signedIn && permissions.includes("mail.read") && <li className="border-b border-slate-800 px-5 py-3">
-          <Link href="/mail" aria-current={pathname === "/mail" ? "page" : undefined} className="text-sm text-slate-200">البريد القانوني</Link>
-        </li>}
-        {!DEMO_MODE && signedIn && [["/workpapers","workpaper.read","أوراق العمل القانونية"],["/corporate","governance.read","شؤون الشركات"],["/operations","operations.read","العمليات والمواعيد"]]
-          .filter(([,permission])=>permissions.includes(permission)).map(([href,,label])=><li key={href} className="border-b border-slate-800 px-5 py-3">
-            <Link href={href} aria-current={pathname === href ? "page" : undefined} className="text-sm text-slate-200">{label}</Link></li>)}
-        {ITEMS.filter((item) => DEMO_MODE || signedIn && (!ROUTE_PERMISSION[item.href]
-          || (permissions.includes(ROUTE_PERMISSION[item.href]) || item.href === "/library" && permissions.includes("knowledge.admin")))).map((item) => {
-          const active = pathname === item.href;
-
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`group flex items-center gap-3 border-b border-slate-800/50 px-5 py-3.5 transition-colors ${
-                  active
-                    ? "border-s-2 border-s-amber-500 bg-slate-900 text-slate-100"
-                    : "border-s-2 border-s-transparent text-slate-400 hover:bg-slate-900/50 hover:text-slate-200"
-                }`}
-              >
-                <span
-                  className={`font-mono text-[11px] tabular-nums ${
-                    active ? "text-amber-500" : "text-slate-600 group-hover:text-slate-500"
-                  }`}
-                >
-                  {item.index}
-                </span>
-                {/* الأيقونة ترث لون النصّ عبر القناع — فلا صنف لون منفصل */}
-                <EngravedIcon name={item.icon} className="size-[18px]" />
-                <span className="text-base leading-none">{item.label}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-
-      {/*
-        ⚠️ الإعدادات **ليست** في الفهرس: صفحتها غير موجودة بعد (`/settings` بلا
-        ملف)، فالرابط يوعد بما لا يوجد. وهو نفس ما حذفناه من أزرار الأرشيف
-        (عرض · تحميل · حذف) — **زرّ لا يعمل أسوأ من غيابه**.
-
-        ⚠️ و`/credits` ليست في الفهرس لأنها **ليست مهمّة عمل**، لكن الرابط
-        لازم لأن رخصة الأيقونات (CC BY 3.0) **تشترط الإسناد**.
-      */}
-      <div className="px-5 py-4">
-        <Link
-          href="/credits"
-          className="text-[11px] text-slate-600 underline underline-offset-2 transition-colors hover:text-slate-400"
-        >
-          الإسناد والرخص
+  const [compact, setCompact] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const drawerToggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!mobile) return;
+    function close(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setMobile(false);
+      drawerToggle.current?.focus();
+    }
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [mobile]);
+  const locale = useWorkspaceLocale();
+  const words = useWords();
+  const route = pathname.split("/")[1];
+  const viewed = route==="explore" ? pathname.split("/")[2] : route;
+  const activeModule = isModule(viewed) ? viewed : undefined;
+  const current = activeModule ? modules[activeModule].name : route === "foundation" ? ["Workspace settings","إعدادات مساحة العمل"] as const :
+    route === "login" ? ["Sign in","تسجيل الدخول"] as const : route === "credits" ? ["Credits","الإسناد والرخص"] as const : ["Overview","نظرة عامة"] as const;
+  const label = words(["Primary navigation", "التنقل الرئيسي"]);
+  const login = "/login?next=" + encodeURIComponent(pathname);
+  return <div className="lb-frame" data-compact={compact} data-mobile={mobile}>
+    <a href="#workspace-content" className="lb-skip">{words(["Skip to content","انتقل إلى المحتوى"])}</a>
+    {mobile && <button type="button" className="lb-overlay" aria-label={words(["Close navigation","أغلق التنقل"])} onClick={()=>setMobile(false)}/>}
+    <aside className="lb-sidebar" id="workspace-navigation" aria-label={label}>
+      <div className="lb-brand">
+        <Link href="/" onClick={()=>setMobile(false)} aria-label="LEGAL BRAIN">
+          <span className="lb-mark"><Scale size={21} aria-hidden /></span>
+          <span className="lb-brand-name" dir="ltr">LEGAL <b>BRAIN</b></span>
         </Link>
+        <button type="button" className="lb-icon-button lb-desktop-toggle" onClick={()=>setCompact(!compact)}
+          aria-label={compact?words(["Expand navigation","وسّع التنقل"]):words(["Collapse navigation","اطوِ التنقل"])}
+          aria-controls="workspace-navigation" aria-expanded={!compact}>
+          {compact?<PanelLeftOpen size={17}/>:<PanelLeftClose size={17}/>}
+        </button>
+        <button type="button" className="lb-icon-button lb-mobile-toggle" onClick={()=>setMobile(false)}
+          aria-label={words(["Close navigation","أغلق التنقل"])}><X size={19}/></button>
       </div>
-    </nav>
-  );
+      <nav className="lb-nav" aria-label={label}>
+        {Object.entries(groups).map(([group, title])=><section key={group}>
+          <h2>{words(title)}</h2>
+          {group==="workspace"&&<Link href="/" className="lb-nav-link" title={words(["Overview","نظرة عامة"])}
+            aria-current={pathname==="/"?"page":undefined} onClick={()=>setMobile(false)}>
+            <House size={18} aria-hidden/><span>{words(["Overview","نظرة عامة"])}</span>
+          </Link>}
+          {(Object.keys(modules) as ModuleId[]).filter(id=>modules[id].group===group).map(id=>
+            <Link key={id} href={"/"+id} prefetch={false} onClick={()=>setMobile(false)} className="lb-nav-link" title={words(modules[id].name)}
+              aria-current={activeModule===id?"page":undefined}>
+              <ModuleIcon module={id}/><span>{words(modules[id].name)}</span>
+            </Link>)}
+          {group==="research" && permissions.includes("knowledge.review") &&
+            <Link href="/library?view=admin" prefetch={false} className="lb-subnav-link" onClick={()=>setMobile(false)}>
+              {words(["Knowledge administration","إدارة المعرفة"])}
+            </Link>}
+          {group==="operations" && signedIn && [["calendar","Calendar","التقويم"],["my","My tasks","مهامي"],["requests","Internal requests","الطلبات الداخلية"]].map(([key,en,ar])=>
+            <Link className="lb-subnav-link" key={key} href={`/operations?view=${key}`} onClick={()=>setMobile(false)}>{words([en,ar])}</Link>)}
+        </section>)}
+      </nav>
+      <div className="lb-aside-footer">
+        <Link href={signedIn?"/foundation":login} prefetch={false} onClick={()=>setMobile(false)}
+          className="lb-nav-link" title={signedIn?words(["Workspace settings","إعدادات مساحة العمل"]):words(["Sign in","تسجيل الدخول"])}>
+          {signedIn?<Settings2 size={18}/>:<LogIn size={18}/>}<span>{signedIn?words(["Workspace settings","إعدادات مساحة العمل"]):words(["Sign in","تسجيل الدخول"])}</span>
+        </Link>
+        <Link className="lb-credits" href="/credits" onClick={()=>setMobile(false)}>{words(["Credits and licences","الإسناد والرخص"])}</Link>
+      </div>
+    </aside>
+    <div className="lb-body">
+      <header className="lb-header">
+        <div className="lb-header-location">
+          <button type="button" className="lb-icon-button lb-mobile-toggle" ref={drawerToggle} aria-label={label}
+            aria-expanded={mobile} aria-controls="workspace-navigation" onClick={()=>setMobile(!mobile)}><Menu size={22}/></button>
+          <nav className="lb-breadcrumb" aria-label={words(["Breadcrumb","مسار التنقل"])}>
+            <Link href="/">{words(["Workspace","مساحة العمل"])}</Link>
+            <ChevronRight size={14} aria-hidden className="lb-arrow"/>
+            <span aria-current="page">{words(current)}</span>
+          </nav>
+        </div>
+        <div className="lb-header-tools">
+          <Link href="/library?focus=search" className="lb-header-search" prefetch={false} aria-label={words(["Search legal sources","ابحث في المراجع القانونية"])}>
+            <Search size={18} aria-hidden/><span>{words(["Search legal sources","ابحث في المراجع القانونية"])}</span>
+          </Link>
+          <button type="button" className="lb-icon-button lb-language-button" aria-label={locale==="ar"?"Switch to English":"التبديل إلى العربية"}
+            onClick={()=>changeWorkspaceLocale(locale==="ar"?"en":"ar")}><Globe2 size={18} aria-hidden/><span>{locale==="ar"?"EN":"ع"}</span></button>
+          {signedIn && <Link href="/operations?view=notifications" prefetch={false} className="lb-icon-button" aria-label={words(["Notifications","الإشعارات"])}><Bell size={19} aria-hidden/></Link>}
+          {signedIn?<Link href="/foundation" className="lb-identity" title={scopeName ?? words(["Choose scope","اختر النطاق"])}>
+            <span className="lb-avatar" aria-hidden>{name?.trim().slice(0,2) || "LB"}</span><span className="lb-scope-name" dir="auto">{scopeName ?? words(["Choose scope","اختر النطاق"])}</span><ChevronDown size={13} aria-hidden/>
+          </Link>:<Link className="lb-button lb-button-quiet lb-header-signin" href={login}>{words(["Sign in","تسجيل الدخول"])}</Link>}
+        </div>
+      </header>
+      <main className="lb-content" id="workspace-content" tabIndex={-1}>{children}</main>
+    </div>
+  </div>;
 }
