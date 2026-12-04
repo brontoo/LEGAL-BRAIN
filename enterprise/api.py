@@ -350,6 +350,8 @@ def install(app):
     from .ingress import EnterpriseGuard
 
     from knowledge.api import router as knowledge_router
+    from knowledge.administration import router as knowledge_admin_router
+    from operations.api import router as operations_router
     from studio.api import router as studio_router
     from workpapers.api import router as workpapers_router
     from corporate.api import router as corporate_router
@@ -360,6 +362,8 @@ def install(app):
 
     app.include_router(router)
     app.include_router(knowledge_router)
+    app.include_router(knowledge_admin_router)
+    app.include_router(operations_router)
     app.include_router(studio_router)
     app.include_router(clm_router)
     app.include_router(litigation_router)

@@ -1,0 +1,802 @@
+[
+  {
+    "id": "employment-ar-01",
+    "domain": "employment",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن الراحة الأسبوعية في نطاق علاقات العمل في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "employment-ar-02",
+    "domain": "employment",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن فترة التجربة في نطاق علاقات العمل في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "employment-ar-03",
+    "domain": "employment",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن إشعار الإنهاء في نطاق علاقات العمل في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "employment-ar-04",
+    "domain": "employment",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن دفع الأجر في نطاق علاقات العمل في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "employment-ar-05",
+    "domain": "employment",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن مكافأة نهاية الخدمة في نطاق علاقات العمل في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "employment-en-01",
+    "domain": "employment",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address weekly rest in UAE employment relationships?",
+    "expected": []
+  },
+  {
+    "id": "employment-en-02",
+    "domain": "employment",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address probation in UAE employment relationships?",
+    "expected": []
+  },
+  {
+    "id": "employment-en-03",
+    "domain": "employment",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address termination notice in UAE employment relationships?",
+    "expected": []
+  },
+  {
+    "id": "employment-en-04",
+    "domain": "employment",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address wage payment in UAE employment relationships?",
+    "expected": []
+  },
+  {
+    "id": "employment-en-05",
+    "domain": "employment",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address end-of-service benefits in UAE employment relationships?",
+    "expected": []
+  },
+  {
+    "id": "companies-ar-01",
+    "domain": "companies",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن تعيين المدير في نطاق قانون الشركات الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "companies-ar-02",
+    "domain": "companies",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن نقل الحصص في نطاق قانون الشركات الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "companies-ar-03",
+    "domain": "companies",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن حقوق الأقلية في نطاق قانون الشركات الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "companies-ar-04",
+    "domain": "companies",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن زيادة رأس المال في نطاق قانون الشركات الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "companies-ar-05",
+    "domain": "companies",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن انقضاء الشركة في نطاق قانون الشركات الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "companies-en-01",
+    "domain": "companies",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address director appointment in UAE company law?",
+    "expected": []
+  },
+  {
+    "id": "companies-en-02",
+    "domain": "companies",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address share transfer in UAE company law?",
+    "expected": []
+  },
+  {
+    "id": "companies-en-03",
+    "domain": "companies",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address minority rights in UAE company law?",
+    "expected": []
+  },
+  {
+    "id": "companies-en-04",
+    "domain": "companies",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address capital increase in UAE company law?",
+    "expected": []
+  },
+  {
+    "id": "companies-en-05",
+    "domain": "companies",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address dissolution in UAE company law?",
+    "expected": []
+  },
+  {
+    "id": "civil_transactions-ar-01",
+    "domain": "civil_transactions",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن حسن النية في نطاق المعاملات المدنية الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "civil_transactions-ar-02",
+    "domain": "civil_transactions",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن التقادم في نطاق المعاملات المدنية الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "civil_transactions-ar-03",
+    "domain": "civil_transactions",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن التعويض في نطاق المعاملات المدنية الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "civil_transactions-ar-04",
+    "domain": "civil_transactions",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن الإثراء بلا سبب في نطاق المعاملات المدنية الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "civil_transactions-ar-05",
+    "domain": "civil_transactions",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن القوة القاهرة في نطاق المعاملات المدنية الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "civil_transactions-en-01",
+    "domain": "civil_transactions",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address good faith in UAE civil transactions?",
+    "expected": []
+  },
+  {
+    "id": "civil_transactions-en-02",
+    "domain": "civil_transactions",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address limitation in UAE civil transactions?",
+    "expected": []
+  },
+  {
+    "id": "civil_transactions-en-03",
+    "domain": "civil_transactions",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address damages in UAE civil transactions?",
+    "expected": []
+  },
+  {
+    "id": "civil_transactions-en-04",
+    "domain": "civil_transactions",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address unjust enrichment in UAE civil transactions?",
+    "expected": []
+  },
+  {
+    "id": "civil_transactions-en-05",
+    "domain": "civil_transactions",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address force majeure in UAE civil transactions?",
+    "expected": []
+  },
+  {
+    "id": "real_estate-ar-01",
+    "domain": "real_estate",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن تسجيل الملكية في نطاق العقار في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "real_estate-ar-02",
+    "domain": "real_estate",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن التسجيل على الخارطة في نطاق العقار في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "real_estate-ar-03",
+    "domain": "real_estate",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن قيد الرهن في نطاق العقار في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "real_estate-ar-04",
+    "domain": "real_estate",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن صلاحية الوسيط في نطاق العقار في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "real_estate-ar-05",
+    "domain": "real_estate",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن حساب الضمان في نطاق العقار في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "real_estate-en-01",
+    "domain": "real_estate",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address ownership registration in UAE real estate?",
+    "expected": []
+  },
+  {
+    "id": "real_estate-en-02",
+    "domain": "real_estate",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address off-plan registration in UAE real estate?",
+    "expected": []
+  },
+  {
+    "id": "real_estate-en-03",
+    "domain": "real_estate",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address mortgage registration in UAE real estate?",
+    "expected": []
+  },
+  {
+    "id": "real_estate-en-04",
+    "domain": "real_estate",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address broker authority in UAE real estate?",
+    "expected": []
+  },
+  {
+    "id": "real_estate-en-05",
+    "domain": "real_estate",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address escrow in UAE real estate?",
+    "expected": []
+  },
+  {
+    "id": "tenancy-ar-01",
+    "domain": "tenancy",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن التجديد في نطاق الإيجار في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "tenancy-ar-02",
+    "domain": "tenancy",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن منازعات الأجرة في نطاق الإيجار في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "tenancy-ar-03",
+    "domain": "tenancy",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن إشعار الإخلاء في نطاق الإيجار في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "tenancy-ar-04",
+    "domain": "tenancy",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن التزامات الصيانة في نطاق الإيجار في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "tenancy-ar-05",
+    "domain": "tenancy",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن التأمين في نطاق الإيجار في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "tenancy-en-01",
+    "domain": "tenancy",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address renewal in UAE tenancy?",
+    "expected": []
+  },
+  {
+    "id": "tenancy-en-02",
+    "domain": "tenancy",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address rent disputes in UAE tenancy?",
+    "expected": []
+  },
+  {
+    "id": "tenancy-en-03",
+    "domain": "tenancy",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address eviction notice in UAE tenancy?",
+    "expected": []
+  },
+  {
+    "id": "tenancy-en-04",
+    "domain": "tenancy",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address maintenance duties in UAE tenancy?",
+    "expected": []
+  },
+  {
+    "id": "tenancy-en-05",
+    "domain": "tenancy",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address deposit in UAE tenancy?",
+    "expected": []
+  },
+  {
+    "id": "procedure-ar-01",
+    "domain": "procedure",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن الإعلان القضائي في نطاق الإجراءات المدنية الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "procedure-ar-02",
+    "domain": "procedure",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن ميعاد الاستئناف في نطاق الإجراءات المدنية الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "procedure-ar-03",
+    "domain": "procedure",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن الاختصاص في نطاق الإجراءات المدنية الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "procedure-ar-04",
+    "domain": "procedure",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن التدابير الوقتية في نطاق الإجراءات المدنية الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "procedure-ar-05",
+    "domain": "procedure",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن إشكالات التنفيذ في نطاق الإجراءات المدنية الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "procedure-en-01",
+    "domain": "procedure",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address service of process in UAE civil procedure?",
+    "expected": []
+  },
+  {
+    "id": "procedure-en-02",
+    "domain": "procedure",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address appeal period in UAE civil procedure?",
+    "expected": []
+  },
+  {
+    "id": "procedure-en-03",
+    "domain": "procedure",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address jurisdiction in UAE civil procedure?",
+    "expected": []
+  },
+  {
+    "id": "procedure-en-04",
+    "domain": "procedure",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address interim measures in UAE civil procedure?",
+    "expected": []
+  },
+  {
+    "id": "procedure-en-05",
+    "domain": "procedure",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address execution objections in UAE civil procedure?",
+    "expected": []
+  },
+  {
+    "id": "commercial-ar-01",
+    "domain": "commercial",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن الوكالة التجارية في نطاق القانون التجاري الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "commercial-ar-02",
+    "domain": "commercial",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن الاسم التجاري في نطاق القانون التجاري الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "commercial-ar-03",
+    "domain": "commercial",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن الشيكات في نطاق القانون التجاري الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "commercial-ar-04",
+    "domain": "commercial",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن الدفاتر التجارية في نطاق القانون التجاري الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "commercial-ar-05",
+    "domain": "commercial",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن الإعسار في نطاق القانون التجاري الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "commercial-en-01",
+    "domain": "commercial",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address commercial agency in UAE commercial law?",
+    "expected": []
+  },
+  {
+    "id": "commercial-en-02",
+    "domain": "commercial",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address trade name in UAE commercial law?",
+    "expected": []
+  },
+  {
+    "id": "commercial-en-03",
+    "domain": "commercial",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address cheques in UAE commercial law?",
+    "expected": []
+  },
+  {
+    "id": "commercial-en-04",
+    "domain": "commercial",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address business records in UAE commercial law?",
+    "expected": []
+  },
+  {
+    "id": "commercial-en-05",
+    "domain": "commercial",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address insolvency in UAE commercial law?",
+    "expected": []
+  },
+  {
+    "id": "evidence-ar-01",
+    "domain": "evidence",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن التوقيع الإلكتروني في نطاق قانون الإثبات الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "evidence-ar-02",
+    "domain": "evidence",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن تقرير الخبير في نطاق قانون الإثبات الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "evidence-ar-03",
+    "domain": "evidence",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن عبء الإثبات في نطاق قانون الإثبات الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "evidence-ar-04",
+    "domain": "evidence",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن الإقرار في نطاق قانون الإثبات الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "evidence-ar-05",
+    "domain": "evidence",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن صور المستندات في نطاق قانون الإثبات الإماراتي؟",
+    "expected": []
+  },
+  {
+    "id": "evidence-en-01",
+    "domain": "evidence",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address electronic signatures in UAE evidence law?",
+    "expected": []
+  },
+  {
+    "id": "evidence-en-02",
+    "domain": "evidence",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address expert reports in UAE evidence law?",
+    "expected": []
+  },
+  {
+    "id": "evidence-en-03",
+    "domain": "evidence",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address burden of proof in UAE evidence law?",
+    "expected": []
+  },
+  {
+    "id": "evidence-en-04",
+    "domain": "evidence",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address admissions in UAE evidence law?",
+    "expected": []
+  },
+  {
+    "id": "evidence-en-05",
+    "domain": "evidence",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address copies of records in UAE evidence law?",
+    "expected": []
+  },
+  {
+    "id": "governance-ar-01",
+    "domain": "governance",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن تعارض المصالح في نطاق حوكمة الشركات الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "governance-ar-02",
+    "domain": "governance",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن اجتماعات المجلس في نطاق حوكمة الشركات الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "governance-ar-03",
+    "domain": "governance",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن تفويض الصلاحيات في نطاق حوكمة الشركات الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "governance-ar-04",
+    "domain": "governance",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن الإشراف على التدقيق في نطاق حوكمة الشركات الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "governance-ar-05",
+    "domain": "governance",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن معاملات الأطراف ذات العلاقة في نطاق حوكمة الشركات الإماراتية؟",
+    "expected": []
+  },
+  {
+    "id": "governance-en-01",
+    "domain": "governance",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address conflict of interest in UAE corporate governance?",
+    "expected": []
+  },
+  {
+    "id": "governance-en-02",
+    "domain": "governance",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address board meetings in UAE corporate governance?",
+    "expected": []
+  },
+  {
+    "id": "governance-en-03",
+    "domain": "governance",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address delegated authority in UAE corporate governance?",
+    "expected": []
+  },
+  {
+    "id": "governance-en-04",
+    "domain": "governance",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address audit oversight in UAE corporate governance?",
+    "expected": []
+  },
+  {
+    "id": "governance-en-05",
+    "domain": "governance",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address related-party dealings in UAE corporate governance?",
+    "expected": []
+  },
+  {
+    "id": "contracts-ar-01",
+    "domain": "contracts",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن القبول في نطاق العقود في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "contracts-ar-02",
+    "domain": "contracts",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن الشروط المسبقة في نطاق العقود في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "contracts-ar-03",
+    "domain": "contracts",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن التعويض التعاقدي في نطاق العقود في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "contracts-ar-04",
+    "domain": "contracts",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن الفسخ في نطاق العقود في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "contracts-ar-05",
+    "domain": "contracts",
+    "language": "ar",
+    "status": "proposed_legal_review",
+    "query": "ما المصادر المتاحة بشأن حوالة الحق في نطاق العقود في الإمارات؟",
+    "expected": []
+  },
+  {
+    "id": "contracts-en-01",
+    "domain": "contracts",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address acceptance in UAE contracts?",
+    "expected": []
+  },
+  {
+    "id": "contracts-en-02",
+    "domain": "contracts",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address conditions precedent in UAE contracts?",
+    "expected": []
+  },
+  {
+    "id": "contracts-en-03",
+    "domain": "contracts",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address indemnity in UAE contracts?",
+    "expected": []
+  },
+  {
+    "id": "contracts-en-04",
+    "domain": "contracts",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address termination in UAE contracts?",
+    "expected": []
+  },
+  {
+    "id": "contracts-en-05",
+    "domain": "contracts",
+    "language": "en",
+    "status": "proposed_legal_review",
+    "query": "Which authorities address assignment in UAE contracts?",
+    "expected": []
+  }
+]

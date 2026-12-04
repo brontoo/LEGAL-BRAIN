@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from enterprise.database import ResourceDenied, current_access
 from enterprise.scoped_data import CHUNKS
 from retrieval.normalization import normalize
+from . import intelligence
 from .legal import CASE, INSTRUMENT, JURISDICTIONS, quotation_dimensions, temporal_status
 
 router = APIRouter(prefix="/enterprise/knowledge")
@@ -20,6 +21,7 @@ router = APIRouter(prefix="/enterprise/knowledge")
 RESEARCH = CHUNKS + """,
  candidates as materialized (
    select c.id,c.document_id,c.version_id,c.document_name,c.chunk_content, c.search_text,c.created_at,
+          c.org_id,c.entity_id,c.embedding,
           c.metadata->'phase3c' as passage,
           coalesce(r.metadata,'{}'::jsonb) as review, s.root_id,s.updated_at
    from scoped c join legal_brain.knowledge_sources s
@@ -34,62 +36,137 @@ RESEARCH = CHUNKS + """,
 """
 
 
+OFFICE_FILTERS = {
+    "library": (),
+    "drafter": ("legislation", "regulatory", "judicial", "memorandum", "contract", "template"),
+    "inspector": ("legislation", "regulatory", "judicial"),
+    "polisher": ("memorandum", "template", "commentary", "contract"),
+    "sealer": ("legislation", "regulatory", "judicial"),
+    "contract_counsel": ("legislation", "regulatory", "contract"),
+    "litigation_strategist": ("legislation", "regulatory", "judicial"),
+    "mail_courier": ("notice", "template"),
+    "corporate_records_officer": ("legislation", "regulatory", "corporate", "contract"),
+}
+
 @router.get("/search")
 def search(q: str = Query("", max_length=400), category: str = Query("", max_length=40),
            jurisdiction: str = Query("", max_length=24), as_of: date | None = None,
            court: str = Query("", max_length=100), verification: Literal["all", "unverified", "reviewed"] = "all",
-           order: Literal["relevance", "recent", "title"] = "relevance", limit: int = Query(40, ge=1, le=60)):
+           order: Literal["relevance", "recent", "title"] = "relevance", limit: int = Query(40, ge=1, le=60),
+           mode: Literal["lexical", "semantic", "hybrid"] = "lexical", group: bool = False,
+           office: str = Query("", max_length=32)):
     access = current_access.get()
     query = normalize(q)
+    if office and office not in OFFICE_FILTERS:
+        raise ResourceDenied()
     article = re.search(r"(?:article|المادة)\s*([\d]+(?:[./][\d]+)*)", query)
     case = CASE.search(query)
     instrument = INSTRUMENT.search(query)
+    year = (re.search(r"(?:of|لسنة|لسنه|لعام|year)\s*(\d{4})", query[instrument.end():])
+            if instrument else None)
     order_sql = {
-        "relevance": "exact desc, relevance desc, updated_at desc, id",
+        "relevance": "exact desc, score desc, updated_at desc, id",
         "recent": "updated_at desc,id",
         "title": "document_name,id",
     }[order]
+    config = intelligence.pinned_manifest() if mode != "lexical" and query else None
+    vector = None
+    fallback = None
+    if mode != "lexical":
+        fallback = "no_query" if not query else "encoder_or_qualification_missing"
+    if config:
+        with access.transaction() as conn:
+            # Stop before loading a model if this source scope lacks any approved compatibility.
+            ready = conn.execute("""select case when to_regclass('legal_brain.corpus_embedding_qualifications')
+                    is null then false else true end as installed""").fetchone()["installed"]
+            if ready:
+                ready = conn.execute("""select exists(select from legal_brain.corpus_embedding_qualifications
+                                      where manifest=%s) as ready""", (config[1],)).fetchone()["ready"]
+        if ready:
+            vector = intelligence.encode_query(q, config)
+            fallback = None if vector else "encoder_unavailable"
+
+    vector_join = """
+        left join legal_brain.corpus_embedding_qualifications v on
+        (v.org_id,v.entity_id,v.document_id,v.version_id,v.manifest)=
+        (c.org_id,c.entity_id,c.document_id,c.version_id,%(manifest)s)
+    """ if vector else ""
+    similarity_sql = """case when v.manifest is not null and c.embedding is not null then
+            1-(c.embedding <=> %(vector)s::vector) end""" if vector else "null::double precision"
     with access.transaction() as conn:
         rows = conn.execute(RESEARCH + f"""
-            , ranked as (
-            select *, ((%(article)s::text is not null or %(case)s::text is not null or %(instrument)s::text is not null)
-            and (%(article)s::text is null or passage->>'article'=%(article)s)
-            and (%(case)s::text is null or passage->>'case_number'=%(case)s)
-            and (%(instrument)s::text is null or passage->>'instrument_number'=%(instrument)s)) as reference_match,
-            to_tsvector('simple',coalesce(search_text,chunk_content)) @@ plainto_tsquery('simple',%(query)s) as lexical_match,
-            ts_rank(to_tsvector('simple',coalesce(search_text,chunk_content)),plainto_tsquery('simple',%(query)s)) as relevance
-            from candidates
-            where (%(category)s='' or passage->>'kind'=%(category)s)
-            and (%(jurisdiction)s='' or coalesce(review->>'jurisdiction',passage->>'jurisdiction')=%(jurisdiction)s)
-            and (%(court)s='' or strpos(lower(coalesce(review->>'court','')),lower(%(court)s))>0)
-            and (%(verification)s='all' or (%(verification)s='reviewed')=(review ? 'reviewed'))
-            and (%(as_of)s::text is null or review->>'effective_from' is null
-                 or (review->>'effective_from'<=%(as_of)s::text
-                     and (review->>'effective_to' is null or review->>'effective_to'>%(as_of)s::text)))
-            ), matched as (
-            select *, coalesce(reference_match,false) as exact from ranked where
-            (%(query)s='' or reference_match or lexical_match or strpos(passage->>'title_normalized',%(query)s)>0)
+            , eligible as materialized (
+              select c.*, ({similarity_sql}) as similarity,
+                ((%(article)s::text is not null or %(case)s::text is not null or %(instrument)s::text is not null)
+                  and (%(article)s::text is null or passage->>'article'=%(article)s)
+                  and (%(case)s::text is null or coalesce(review->>'case_number',passage->>'case_number')=%(case)s)
+                  and (%(instrument)s::text is null or coalesce(review->>'instrument_number',passage->>'instrument_number')=%(instrument)s)
+                  and (%(year)s::text is null or coalesce(review->>'instrument_year',passage->>'instrument_year')=%(year)s)
+                ) as reference_match,
+                to_tsvector('simple',coalesce(search_text,chunk_content)) @@ plainto_tsquery('simple',%(query)s) as lexical_match,
+                ts_rank(to_tsvector('simple',coalesce(search_text,chunk_content)),plainto_tsquery('simple',%(query)s)) as relevance
+              from candidates c {vector_join}
+              where (%(category)s='' or passage->>'kind'=%(category)s)
+              and (cardinality(%(office_categories)s::text[])=0 or passage->>'kind'=any(%(office_categories)s))
+              and (%(jurisdiction)s='' or coalesce(review->>'jurisdiction',passage->>'jurisdiction')=%(jurisdiction)s)
+              and (%(court)s='' or strpos(lower(coalesce(review->>'court','')),lower(%(court)s))>0)
+              and (%(verification)s='all' or (%(verification)s='reviewed')=(review ? 'reviewed'))
+              and (%(as_of)s::text is null or review->>'effective_from' is null
+                   or (review->>'effective_from'<=%(as_of)s::text
+                       and (review->>'effective_to' is null or review->>'effective_to'>%(as_of)s::text)))
+            ), lex as (
+              select id,row_number() over(order by reference_match desc nulls last,relevance desc,id) as rank
+              from eligible where %(query)s='' or reference_match or lexical_match
+                or strpos(passage->>'title_normalized',%(query)s)>0
+              order by rank limit 180
+            ), sem as (
+              select id,row_number() over(order by similarity desc,id) as rank
+              from eligible where similarity>=0.76 order by rank limit 180
+            ), scored as (
+              select e.*,coalesce(reference_match,false) as exact,
+                     (case when lx.rank is not null then 1.0/(60+lx.rank) else 0 end +
+                      case when sm.rank is not null then 1.0/(60+sm.rank) else 0 end) as score,
+                     lx.rank as lexical_rank,sm.rank as semantic_rank,
+                     exists(select from sem) as qualified
+              from eligible e left join lex lx using(id) left join sem sm using(id)
+              where ((%(mode)s<>'semantic' or not exists(select from sem)
+                      or reference_match) and lx.rank is not null) or sm.rank is not null
+            ), grouped as (
+              select *,row_number() over(partition by document_id order by {order_sql}) as document_rank
+              from scored
             )
             select id,document_id,version_id,document_name,chunk_content,passage,review,updated_at,
-                   exact,relevance
-            from matched order by {order_sql} limit %(limit)s
+                   exact,relevance,lexical_rank,semantic_rank,qualified
+            from grouped where not %(group)s or document_rank=1 order by {order_sql} limit %(limit)s
             """, dict(query=query, article=article.group(1) if article else None, case=case.group(1) if case else None,
-                      instrument=instrument.group(1) if instrument else None, category=category,
-                      jurisdiction=jurisdiction, court=court, verification=verification, limit=limit,
+                      instrument=instrument.group(1) if instrument else None, year=year.group(1) if year else None,
+                      category=category,jurisdiction=jurisdiction,court=court,verification=verification,
+                      office_categories=list(OFFICE_FILTERS.get(office, ())),
+                      mode=mode, group=group,manifest=config[1] if config else None,vector=vector,limit=limit,
                       as_of=as_of.isoformat() if as_of else None)).fetchall()
+        qualified = False
         filtered = []
         for row in rows:
-            fields = row.pop("review")
+            qualified = row.pop("qualified") or qualified
+            fields = row["review"]
             finding = temporal_status(fields, as_of)
             if as_of and finding == "OUTSIDE_RECORDED_INTERVAL":
                 continue
-            row["review"] = fields
             row["temporal_status"] = finding
+            row["authority_status"] = fields.get("trust") or {
+                "public_authority": "official", "verified_judicial": "judicial",
+                "internal_reference": "internal", "confidential_case": "internal",
+            }.get(row["passage"].get("classification"), "unverified")
             filtered.append(row)
+        qualified = qualified and any(row["semantic_rank"] is not None for row in filtered)
+        if vector and not qualified:
+            fallback = "no_ranked_semantic_candidates"
         access.include_sources(row["id"] for row in filtered)
         access.audit(conn, "knowledge.search")
         return {"status": "CANDIDATES_REQUIRE_LEGAL_REVIEW" if filtered else "INSUFFICIENT_EVIDENCE",
-                "rows": filtered, "limit": limit, "window_at_limit": len(rows) == limit}
+                "rows": filtered, "limit": limit, "window_at_limit": len(rows) == limit,
+                "requested_mode": mode, "retrieval_mode": mode if vector and qualified else "lexical",
+                "fallback": fallback, "office": office or None}
 
 
 @router.get("/documents/{document_id}")
@@ -121,13 +198,14 @@ def source_page(document_id: UUID, page: int):
     access = current_access.get()
     with access.transaction() as conn:
         row = conn.execute("""select p.page,p.version_id,p.original_text,p.method,p.parser_version,
-                   (p.org_id,p.entity_id,p.document_id) is not null as attributed
-                from legal_brain.knowledge_pages p where p.document_id=%s and p.page=%s""",
-                (document_id, page)).fetchone()
+                   true as attributed
+                from legal_brain.knowledge_pages p join legal_brain.knowledge_sources s
+                  on (p.org_id,p.entity_id,p.document_id,p.version_id)=
+                     (s.org_id,s.entity_id,s.document_id,s.current_version_id)
+                where p.document_id=%s and p.page=%s""", (document_id, page)).fetchone()
         if not row:
             raise ResourceDenied()
-        access.include_sources(chunk["id"] for chunk in conn.execute("""select id from legal_brain.knowledge_chunks
-               where document_id=%s and version_id=%s""", (document_id, row["version_id"])))
+        access.include_knowledge_page(document_id, row["version_id"], page)
         access.audit(conn, "knowledge.page", target=document_id)
         return row
 

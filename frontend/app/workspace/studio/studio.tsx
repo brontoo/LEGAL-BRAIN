@@ -1,5 +1,7 @@
 "use client";
 
+import { useWorkspaceLocale } from "@/components/workspace-locale";
+
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, Check, ChevronsUpDown, Download, FileText, Focus, History, LayoutPanelLeft, PenLine, Plus, Search, ShieldCheck, Users } from "lucide-react";
 import { BlockEditor } from "./editor";
@@ -46,7 +48,7 @@ type View = "editor" | "office";
 const entryEmpty=(category:string):WorkItem=>({category,text:"",status:"candidate"});
 
 export function Studio({onGuided}: {onGuided:()=>void}) {
-  const [locale,setLocale]=useState<Locale>("ar");
+  const [locale,setLocale]=useState<Locale>(useWorkspaceLocale());
   const t=(en:string,ar:string)=>locale==="ar"?ar:en;
   const [catalog,setCatalog]=useState<Catalog>();
   const [user,setUser]=useState<User>();
@@ -115,7 +117,12 @@ export function Studio({onGuided}: {onGuided:()=>void}) {
       .then(async ([kit,list,me])=>{
         setCatalog(kit);setDocuments(list);setUser(me);
         const params=new URLSearchParams(window.location.search);
-        const target=params.get("litigationDraft")??params.get("contractDraft");
+        const employee=params.get("office");
+        if(employee && ["library","drafter","inspector","polisher","sealer"].includes(employee)) {
+          setOfficePanel(true);
+          setMember(employee);
+        }
+        const target=params.get("draft")??params.get("litigationDraft")??params.get("contractDraft");
         if(!target||!list.some(item=>item.id===target))return;
         const value=await api<Details>(studio+"/documents/"+target,undefined,signal.signal);
         setDetails(value);setDraft(value.current.payload);setSelected(value.current.payload.blocks[0]?.id??"");
@@ -538,7 +545,7 @@ export function Studio({onGuided}: {onGuided:()=>void}) {
             }}>{t("Learn formatting from this approved version","استخلاص تنسيق الإصدار المعتمد")}</button>}</>}
         </details>
       </aside>}
-      <main className="studio-center">
+      <div className="studio-center">
         <div className="studio-documentbar">
           {!focus&&!leftOpen&&<button onClick={()=>setLeftOpen(true)}>{t("Show outline","إظهار الهيكل")}</button>}
           {!focus&&!rightOpen&&<button onClick={()=>setRightOpen(true)}>{t("Show research and review","إظهار البحث والمراجعة")}</button>}
@@ -560,7 +567,7 @@ export function Studio({onGuided}: {onGuided:()=>void}) {
             {draft.references.filter(ref=>ref.block===item.id).length>0&&<small className="studio-citation">{t("Evidence links","روابط أدلة")}: {draft.references.filter(ref=>ref.block===item.id).length}</small>}
           </section>)}
         </article>
-      </main>
+      </div>
       {!focus&&rightOpen&&<aside className="studio-right">
         <div className="studio-panel-heading"><h2>{t("Research and review","البحث والمراجعة")}</h2><button aria-label={t("Collapse review panel","طيّ لوحة المراجعة")} onClick={()=>setRightOpen(false)}><ChevronsUpDown size={16}/></button></div>
         <div className="studio-tabs">

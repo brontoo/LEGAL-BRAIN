@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DEMO_MODE } from "@/lib/preview";
+import { resolveScope } from "@/lib/workspace-access";
 import { demoResponse } from "@/lib/demo-api";
 import {
   backend, cookieOptions, Profile, SCOPE_COOKIE, SESSION_COOKIE,
@@ -36,6 +37,19 @@ const fixedRoutes = new Set([
 
 function allowed(method: string, path: string[]) {
   if (fixedRoutes.has(`${method} ${path.join("/")}`)) return true;
+  if (path[0] === "enterprise" && path[1] === "operations") {
+    if (path.length === 3) {
+      return (method === "GET" && ["people","agenda","briefing","policies","notifications"].includes(path[2])) ||
+        (method === "POST" && ["tasks","requests","deadlines"].includes(path[2]));
+    }
+    if (path[2] === "items" && uuid.test(path[3] ?? "")) return (path.length === 4 && method === "GET") ||
+      (path.length === 5 && method === "POST" && ["action","dependencies","reminders"].includes(path[4]));
+    if (path[2] === "notifications" && uuid.test(path[3] ?? "")) return path.length === 5 && method === "POST" &&
+      ["cancel","acknowledge"].includes(path[4]);
+    if (path[2] === "policies" && method === "POST") return (path.length === 4 && ["sla","rules"].includes(path[3])) ||
+      (path.length === 7 && path[3] === "rules" && uuid.test(path[4]) && /^[0-9]{1,9}$/.test(path[5]) && path[6] === "approve");
+    return false;
+  }
   if (path[0] === "enterprise" && path[1] === "workpapers") {
     if (path[2] === "registers") return path.length === 5 && /^[a-z_]+$/.test(path[3]) && method === "POST" && ["query","export"].includes(path[4]);
     if (path[2] !== "sheets" || !uuid.test(path[3] ?? "")) return false;
@@ -97,6 +111,18 @@ function allowed(method: string, path: string[]) {
     return path[2] === "ocr" && /^[0-9]{1,3}$/.test(path[4] ?? "")
       && ((path.length === 5 && ["GET", "POST"].includes(method))
           || (path.length === 6 && path[5] === "image" && method === "GET"));
+  }
+  if (path[0] === "enterprise" && path[1] === "knowledge" && path[2] === "admin") {
+    if (path.length === 3) return method === "GET";
+    if (!uuid.test(path[3] ?? "")) return false;
+    if (path.length === 4) return method === "GET";
+    if (path[4] === "groups") return path.length === 6 && method === "GET" && /^[a-f0-9]{64}$/.test(path[5]);
+    if (path[4] === "decisions") return path.length === 5 && method === "POST";
+    if (path[4] === "documents") return path.length === 7 && uuid.test(path[5]) && path[6] === "access" && method === "POST";
+    if (path[4] === "jobs") return (path.length === 5 && method === "POST") ||
+      (uuid.test(path[5] ?? "") && ((path.length === 6 && method === "GET") ||
+        (path.length === 7 && path[6] === "cancel" && method === "POST")));
+    return false;
   }
   if (path[0] === "enterprise" && path[1] === "knowledge" && path[2] === "documents" && uuid.test(path[3] ?? "")) {
     return (path.length === 4 && method === "GET")
@@ -169,7 +195,14 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
   } else {
     headers.set("authorization", `Bearer ${token}`);
   }
-  const scope = request.cookies.get(SCOPE_COOKIE)?.value.split(".") ?? [];
+  const savedScope = request.cookies.get(SCOPE_COOKIE)?.value ?? "";
+  let scope = savedScope.split(".");
+  if (!login && !uuid.test(scope[1] ?? "") && !["enterprise/session", "enterprise/logout", "enterprise/selection"].includes(route)) {
+    const session = await upstreamSession(token).catch(() => null);
+    if (!session?.ok) return problem(session?.status === 401 ? 401 : 502, "session_unavailable");
+    const selected = resolveScope(await session.json() as Profile, savedScope);
+    if (selected?.entity) scope = [selected.organization.id, selected.entity.id];
+  }
   ["organization", "entity", "matter"].forEach((name, index) => {
     if (uuid.test(scope[index] ?? "")) headers.set(`x-legal-brain-${name}`, scope[index]);
   });
@@ -195,9 +228,12 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
     if (login && upstream.ok) {
       const result = await upstream.json();
       if (!sessionToken.test(result.session)) return problem(502, "identity_unavailable");
-      const response = NextResponse.json({ signed_in: true }, { headers: { "cache-control": "no-store" } });
+      const session = await upstreamSession(result.session).catch(() => null);
+      const selected = session?.ok ? resolveScope(await session.json() as Profile, savedScope) : undefined;
+      const response = NextResponse.json({ signed_in: true, scope_ready: !!selected?.entity }, { headers: { "cache-control": "no-store" } });
       response.cookies.set(SESSION_COOKIE, result.session, { ...cookieOptions, maxAge: 1800 });
-      response.cookies.set(SCOPE_COOKIE, "", { ...cookieOptions, maxAge: 0 });
+      response.cookies.set(SCOPE_COOKIE, selected?.entity ? [selected.organization.id, selected.entity.id, selected.matter].filter(Boolean).join(".") : "",
+        { ...cookieOptions, maxAge: selected?.entity ? 1800 : 0 });
       return response;
     }
     if (route === "enterprise/logout" && (upstream.ok || upstream.status === 401)) {

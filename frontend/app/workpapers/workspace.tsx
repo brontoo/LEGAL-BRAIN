@@ -1,5 +1,7 @@
 "use client";
 
+import { useWorkspaceLocale } from "@/components/workspace-locale";
+
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -30,7 +32,7 @@ function useGate(){
 }
 
 export function Workpapers(){
-  const [language,setLanguage]=useState("ar");
+  const [language,setLanguage]=useState(useWorkspaceLocale());
   const [catalog,setCatalog]=useState<Catalog>();
   const [sheets,setSheets]=useState<Sheet[]>([]);
   const [selection,setSelection]=useState<{kind:"sheets"|"registers";id:string}>();
@@ -231,7 +233,7 @@ export function Workpapers(){
         {sheets.map(item=><button key={item.id} aria-current={selection?.id===item.id&&view==="grid"?"page":undefined}
           onClick={()=>choose("sheets",item.id)}>{item.title}{item.archived?" · "+t("Archived","مؤرشفة"):""}</button>)}
       </aside>
-      <main className="wp-main">
+      <div className="wp-main">
         {view==="overview"&&<section className="wp-surface"><h2>{t("Workpapers overview","نظرة عامة على أوراق العمل")}</h2>
           <p>{t("Open a connected register to read its authoritative records, or create a typed table for your team’s own work.",
             "افتح سجلاً مرتبطاً لقراءة بياناته المعتمدة، أو أنشئ جدولاً منظمًا لأعمال فريقك.")}</p>
@@ -406,7 +408,7 @@ export function Workpapers(){
                 <Button className="wp-button" type="submit">{t("Confirm transactional import","تأكيد الاستيراد")}</Button>}
             </form>}</details>}
         </section>}
-      </main>
+      </div>
     </div>
   </Shell>;
 }

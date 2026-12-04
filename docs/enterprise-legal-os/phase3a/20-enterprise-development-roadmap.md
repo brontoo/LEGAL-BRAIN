@@ -109,3 +109,7 @@ The preferred critical path is 3A → 3B → 3C → 3D → 4A → 4D → 5A → 
 - Risk — Live model/provider and legal validity gaps. Rollback — Revoke pilot, fail closed and invoke documented restore/containment.
 
 [Machine-readable roadmap](implementation-roadmap.json) · [Acceptance](22-testing-and-acceptance-strategy.md)
+
+## Current owner direction · Phase 6C
+
+The current development checkpoint is Phase 6C, Premium UI/UX Refinement and Unified Production Release. The coordinated release integrates the existing modules and includes required engineering, security and data-preservation acceptance. Phases 5B, 6A, 6B and 6D remain outside the current scope. [Phase 6C scope](../phase6c/README.md) · [Release gates](../phase6c/release-handoff.md)
