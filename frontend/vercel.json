@@ -6,7 +6,8 @@
       "feature/phase5a-legal-operations-calendar": false,
       "feature/phase6c-premium-ui-ux": false,
       "fix/public-workspace-access": false,
-      "fix/public-workspace-default": false
+      "fix/public-workspace-default": false,
+      "fix/restore-connected-production": false
     }
   }
 }
