@@ -46,6 +46,7 @@ class Access:
     generation: dict = field(default_factory=dict, compare=False, repr=False)
     _chunk_ids: set[int] = field(default_factory=set, compare=False, repr=False)
     _downloads: set[tuple[UUID, UUID, UUID]] = field(default_factory=set, compare=False, repr=False)
+    _owned_archive: set[tuple[UUID, str]] = field(default_factory=set, compare=False, repr=False)
     _corpus_connectors: set[UUID] = field(default_factory=set, compare=False, repr=False)
     _operations: set[tuple] = field(default_factory=set, compare=False, repr=False)
     _knowledge_pages: set[tuple[UUID, UUID, int]] = field(default_factory=set, compare=False, repr=False)
@@ -68,6 +69,10 @@ class Access:
     def include_download(self, entity, document, version):
         with self._lock:
             self._downloads.add((entity, document, version))
+
+    def include_owned_archive(self, connector, family):
+        with self._lock:
+            self._owned_archive.add((connector, family))
 
     def include_corpus(self, *connectors):
         with self._lock:
@@ -198,6 +203,8 @@ class Access:
         with self.store.transaction(self.digest, self.scope) as conn:
             return (self.store.authorize(conn, self.scope, self.permission) == self.subject
                     and self.check_sources(conn, self.sources())
+                    and all(conn.execute("select legal_brain.owned_archive_allowed(%s,%s) as ok", item).fetchone()["ok"]
+                            for item in self._owned_archive)
                     and self.operations_still_visible(conn)
                     and all(conn.execute("select legal_brain.corpus_scope(%s) as ok",(item,)).fetchone()["ok"]
                             for item in self._corpus_connectors)

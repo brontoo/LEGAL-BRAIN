@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell, Building2, CalendarDays, ChevronDown, ChevronRight, FilePenLine, Files,
-  Globe2, House, LibraryBig, LogIn, Mail, Menu, MessagesSquare, PanelLeftClose,
+  Globe2, House, LibraryBig, Mail, Menu, MessagesSquare, PanelLeftClose,
   PanelLeftOpen, Scale, Search, Settings2, Table2, UsersRound, X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -56,7 +56,6 @@ export function WorkspaceShell({ children, signedIn, scopeName, name, permission
   const current = activeModule ? modules[activeModule].name : route === "foundation" ? ["Workspace settings","إعدادات مساحة العمل"] as const :
     route === "login" ? ["Sign in","تسجيل الدخول"] as const : route === "credits" ? ["Credits","الإسناد والرخص"] as const : ["Overview","نظرة عامة"] as const;
   const label = words(["Primary navigation", "التنقل الرئيسي"]);
-  const login = "/login?next=" + encodeURIComponent(pathname);
   const searchLabel = words(DEMO_MODE ? ["Search sample archive","ابحث في الأرشيف النموذجي"] : ["Search legal sources","ابحث في المراجع القانونية"]);
   return <div className="lb-frame" data-compact={compact} data-mobile={mobile}>
     <a href="#workspace-content" className="lb-skip">{words(["Skip to content","انتقل إلى المحتوى"])}</a>
@@ -96,9 +95,9 @@ export function WorkspaceShell({ children, signedIn, scopeName, name, permission
         </section>)}
       </nav>
       <div className="lb-aside-footer">
-        {!DEMO_MODE && <Link href={signedIn?"/foundation":login} prefetch={false} onClick={()=>setMobile(false)}
-          className="lb-nav-link" title={signedIn?words(["Workspace settings","إعدادات مساحة العمل"]):words(["Sign in","تسجيل الدخول"])}>
-          {signedIn?<Settings2 size={18}/>:<LogIn size={18}/>}<span>{signedIn?words(["Workspace settings","إعدادات مساحة العمل"]):words(["Sign in","تسجيل الدخول"])}</span>
+        {!DEMO_MODE && signedIn && <Link href="/foundation" prefetch={false} onClick={()=>setMobile(false)}
+          className="lb-nav-link" title={words(["Workspace settings","إعدادات مساحة العمل"])}>
+          <Settings2 size={18}/><span>{words(["Workspace settings","إعدادات مساحة العمل"])}</span>
         </Link>}
         <Link className="lb-credits" href="/credits" onClick={()=>setMobile(false)}>{words(["Credits and licences","الإسناد والرخص"])}</Link>
       </div>
@@ -123,7 +122,7 @@ export function WorkspaceShell({ children, signedIn, scopeName, name, permission
           {signedIn && <Link href="/operations?view=notifications" prefetch={false} className="lb-icon-button" aria-label={words(["Notifications","الإشعارات"])}><Bell size={19} aria-hidden/></Link>}
           {!DEMO_MODE && (signedIn?<Link href="/foundation" className="lb-identity" title={scopeName ?? words(["Choose scope","اختر النطاق"])}>
             <span className="lb-avatar" aria-hidden>{name?.trim().slice(0,2) || "LB"}</span><span className="lb-scope-name" dir="auto">{scopeName ?? words(["Choose scope","اختر النطاق"])}</span><ChevronDown size={13} aria-hidden/>
-          </Link>:<Link className="lb-button lb-button-quiet lb-header-signin" href={login}>{words(["Sign in","تسجيل الدخول"])}</Link>)}
+          </Link>:null)}
         </div>
       </header>
       <main className="lb-content" id="workspace-content" tabIndex={-1}>{children}</main>

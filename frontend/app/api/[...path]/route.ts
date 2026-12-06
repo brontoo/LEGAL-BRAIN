@@ -112,6 +112,11 @@ function allowed(method: string, path: string[]) {
       && ((path.length === 5 && ["GET", "POST"].includes(method))
           || (path.length === 6 && path[5] === "image" && method === "GET"));
   }
+  if (path[0] === "enterprise" && path[1] === "knowledge" && path[2] === "owned-archive") {
+    return method === "GET" && (path.length === 3 ||
+      (uuid.test(path[3] ?? "") && /^legal_(documents|drafts|contracts|notices|poa)$/.test(path[4] ?? "") &&
+        (path.length === 5 || path.length === 6 && /^[0-9]{1,19}$/.test(path[5]))));
+  }
   if (path[0] === "enterprise" && path[1] === "knowledge" && path[2] === "admin") {
     if (path.length === 3) return method === "GET";
     if (!uuid.test(path[3] ?? "")) return false;
@@ -179,7 +184,15 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
   const method = request.method;
   if (!allowed(method, path)) return problem(404, "route_unavailable");
   const route = path.join("/");
-  if (route === "health") return NextResponse.json({ status: "ok" }, { headers: { "cache-control": "no-store" } });
+  if (route === "health") {
+    try {
+      const health = await fetch(`${backend}/health`, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000) });
+      if (health.ok && (await health.json()).status === "ok") {
+        return NextResponse.json({ status: "ok" }, { headers: { "cache-control": "no-store" } });
+      }
+    } catch { /* The public health response exposes no upstream diagnostics. */ }
+    return problem(503, "service_unavailable");
+  }
   const writes = method !== "GET";
   if (writes && !trustedOrigin(request)) return problem(403, "origin_denied");
 

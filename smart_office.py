@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 # الاستيراد الصحيح بناءً على ملفك الفعلي
 from legal_agent import (
     FORMATTING_RULES,
+    GEMINI_MODEL,
     search_uae_legislation,
     search_drafting_style,
     search_contract_clauses,
@@ -19,16 +20,16 @@ def custom_gemini_backend(messages, temperature=0.7, max_tokens=8192):
     from google import genai
     from google.genai import types
 
-    api_key = os.environ.get("GOOGLE_API_KEY")
+    api_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
     if not api_key:
-        raise RuntimeError("GOOGLE_API_KEY is required to run the standalone office")
+        raise RuntimeError("Gemini credentials are required to run the standalone office")
     client = genai.Client(api_key=api_key)
     try:
         # دمج الرسائل في نص واحد (Swarmmy يرسل قائمة من القواميس)
         prompt = "\n".join([m["content"] for m in messages])
         
         response = client.models.generate_content(
-            model="gemini-3.8-flash",  # 👈 التعديل هنا فقط
+            model=GEMINI_MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(
                 temperature=temperature,

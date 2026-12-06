@@ -145,6 +145,8 @@ PLATFORM_ROUTES = (
     ("POST", f"/enterprise/operations/items/{ID}/reminders", "operations.manage"),
     ("GET", "/enterprise/operations/notifications", "operations.read"),
     ("POST", f"/enterprise/operations/notifications/{ID}/(?:cancel|acknowledge)", "operations.read"),
+    ("GET", "/enterprise/knowledge/owned-archive", "archive.search"),
+    ("GET", f"/enterprise/knowledge/owned-archive/{ID}/legal_(?:documents|drafts|contracts|notices|poa)(?:/[0-9]{{1,19}})?", "archive.search"),
     ("GET", "/enterprise/knowledge/admin", "knowledge.review"),
     ("GET", f"/enterprise/knowledge/admin/{ID}", "knowledge.review"),
     ("GET", f"/enterprise/knowledge/admin/{ID}/groups/[a-f0-9]{{64}}", "knowledge.review"),

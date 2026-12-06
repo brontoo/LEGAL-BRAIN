@@ -8,6 +8,10 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const moduleId = path.split("/")[1];
   if (DEMO_MODE) {
+    if (request.nextUrl.hostname === "legal-brain-six.vercel.app") {
+      return NextResponse.json({ detail: "workspace_configuration_invalid" },
+        { status: 503, headers: { "cache-control": "no-store" } });
+    }
     if (path === "/login" || path === "/foundation") return NextResponse.redirect(new URL("/", request.url));
     if (isModule(moduleId) && !["chat","workspace","office"].includes(moduleId)
       && (moduleId !== "library" || request.nextUrl.searchParams.get("view") !== "sample-archive")) {
@@ -17,7 +21,8 @@ export async function proxy(request: NextRequest) {
     }
     return NextResponse.next();
   }
-  if (path === "/login") return NextResponse.next();
+  // These public pages and the independently guarded API never use the page-session redirect.
+  if (["","api","office","explore","login"].includes(moduleId)) return NextResponse.next();
   const token = request.cookies.get(SESSION_COOKIE)?.value ?? "";
   const response = sessionToken.test(token) ? await upstreamSession(token).catch(() => null) : null;
   if (response?.ok) {
@@ -38,6 +43,9 @@ export async function proxy(request: NextRequest) {
     const target = request.nextUrl.clone();
     target.pathname = "/explore/" + moduleId;
     target.search = "";
+    if (sessionToken.test(token) && (!response || response.status >= 500)) {
+      target.searchParams.set("workspace", "unavailable");
+    }
     return NextResponse.rewrite(target, { headers: { "cache-control": "private, no-store" } });
   }
   const login = new URL("/login", request.url);
@@ -46,5 +54,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/login", "/chat/:path*", "/workspace/:path*", "/contracts/:path*", "/litigation/:path*", "/mail/:path*", "/workpapers/:path*", "/corporate/:path*", "/operations/:path*", "/library/:path*", "/foundation/:path*"],
+  matcher: ["/", "/api/:path*", "/office/:path*", "/explore/:path*", "/login", "/chat/:path*", "/workspace/:path*", "/contracts/:path*", "/litigation/:path*", "/mail/:path*", "/workpapers/:path*", "/corporate/:path*", "/operations/:path*", "/library/:path*", "/foundation/:path*"],
 };

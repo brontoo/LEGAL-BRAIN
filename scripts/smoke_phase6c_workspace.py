@@ -79,7 +79,8 @@ def candidate(browser, origin, root):
     assert forbidden.status == 401
     page.get_by_role("navigation", name="التنقل الرئيسي").get_by_role("link", name="العقود", exact=True).click()
     expect(page.locator(".lb-explore")).to_be_visible()
-    expect(page.get_by_role("link", name="تسجيل الدخول").last).to_be_visible()
+    expect(page.get_by_role("link", name="تسجيل الدخول", exact=True)).to_have_count(0)
+    expect(page.get_by_role("link", name="افتح مساحة العمل الخاصة")).to_be_visible()
     assert urlsplit(page.url).path == "/contracts"
     page.locator(".lb-view-tabs button").nth(1).click()
     expect(page.locator(".lb-preview-empty h2")).to_have_text("الالتزامات")

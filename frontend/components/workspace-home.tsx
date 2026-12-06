@@ -58,7 +58,7 @@ export function WorkspaceHome({ signedIn, scoped, name }: { signedIn: boolean; s
     .sort((a,b)=>(a.due??"~").localeCompare(b.due??"~")).slice(0,4) : [];
   const reviews = data?.briefing?.approvals.slice(0,3) ?? [];
   const label = (id: ModuleId) => t(modules[id].name);
-  const empty = !signedIn ? t(["Sign in to see your authorized records.","سجّل الدخول للاطلاع على سجلاتك المصرح بها."]) :
+  const empty = !signedIn ? t(["Recent records are visible in your private workspace.","تظهر السجلات الأخيرة في مساحة العمل الخاصة."]) :
     !scoped ? t(["Choose an authorized entity to see records.","اختر كيانًا مصرحًا به لعرض السجلات."]) :
     !data ? t(["Loading your workspace…","جارٍ تحميل مساحة العمل…"]) : undefined;
   const next = (href: string, children: ReactNode) => <Link className="lb-textlink" href={href}>{children}<ChevronRight className="lb-arrow" size={15} aria-hidden /></Link>;
@@ -120,10 +120,10 @@ export function WorkspaceHome({ signedIn, scoped, name }: { signedIn: boolean; s
           <div className="lb-section-title"><h2>{t(["Legal management","الإدارة القانونية"])}</h2></div>
           {preferences.map(id=><Link key={id} href={"/"+id} prefetch={false}><ModuleIcon module={id} size={17}/><span>{label(id)}</span><ChevronRight size={14} className="lb-arrow"/></Link>)}
         </section>
-        {!DEMO_MODE && !scoped&&<div className="lb-access-note"><CircleHelp size={18} aria-hidden/><div>
-          <strong>{t(signedIn?["Scope required","يلزم تحديد النطاق"]:["Direct workspace access","دخول مباشر إلى مساحة العمل"])}</strong>
-          <p>{t(signedIn?["Choose an authorized entity to load your work.","اختر كيانًا مصرحًا به لتحميل أعمالك."]:["Explore the modules. Sign in when you need protected records.","استكشف الوحدات. سجّل الدخول عند الحاجة إلى السجلات المحمية."])}</p>
-          {next(signedIn?"/foundation":"/login",t(signedIn?["Choose scope","اختر نطاقًا"]:["Sign in","سجّل الدخول"]))}
+        {!DEMO_MODE && signedIn && !scoped&&<div className="lb-access-note"><CircleHelp size={18} aria-hidden/><div>
+          <strong>{t(["Scope required","يلزم تحديد النطاق"])}</strong>
+          <p>{t(["Choose an authorized entity to load your work.","اختر كيانًا مصرحًا به لتحميل أعمالك."])}</p>
+          {next("/foundation",t(["Choose scope","اختر نطاقًا"]))}
         </div></div>}
       </aside>
     </div>
