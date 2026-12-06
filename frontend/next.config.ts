@@ -29,15 +29,15 @@ import type { NextConfig } from "next";
  *    `./scripts/reclaim-space.sh`.
  * ============================================================================
  */
-// Only the resolved mode is included in the browser bundle. The production
-// site remains public even if Vercel retains the previous false demo flag.
+// The primary workspace opens directly, but authenticated operations must
+// reach the real API. Fictional examples are an explicit non-production opt-in.
 const productionSite = process.env.VERCEL_ENV === "production" ||
   process.env.VERCEL_TARGET_ENV === "production" ||
   process.env.LEGAL_BRAIN_APP_ORIGIN?.replace(/\/+$/, "") === "https://legal-brain-six.vercel.app";
 const workspaceMode = process.env.LEGAL_BRAIN_WORKSPACE_MODE;
-const protectedWorkspace = !productionSite && (workspaceMode === "protected" ||
-  (workspaceMode === undefined && process.env.VERCEL_ENV === "preview" &&
-    process.env.NEXT_PUBLIC_LEGAL_BRAIN_DEMO !== "true"));
+const publicDemo = !productionSite && (workspaceMode === "public-demo" ||
+  (workspaceMode === undefined && process.env.NEXT_PUBLIC_LEGAL_BRAIN_DEMO === "true"));
+const protectedWorkspace = !publicDemo;
 
 const nextConfig: NextConfig = {
   env: {
