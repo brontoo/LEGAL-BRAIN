@@ -498,9 +498,10 @@ class UnconfiguredModel:
         raise RuntimeError("Gemini is not configured")
 
 
+GEMINI_MODEL = os.environ.get("LEGAL_BRAIN_GEMINI_MODEL", "").strip() or "gemini-3.8-flash"
 _gemini_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
 llm = (
-    ChatGoogleGenerativeAI(model="gemini-3.8-flash", google_api_key=_gemini_key, temperature=0.3,
+    ChatGoogleGenerativeAI(model=GEMINI_MODEL, google_api_key=_gemini_key, temperature=0.3,
                            timeout=30, max_retries=0, max_output_tokens=8192)
     if _gemini_key else UnconfiguredModel()
 )

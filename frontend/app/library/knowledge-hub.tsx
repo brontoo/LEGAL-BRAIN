@@ -7,6 +7,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import "./knowledge-hub.css";
+import { OwnedArchive, type ArchiveFamily } from "./owned-archive";
 import { KnowledgeAdmin, type CorpusConnector } from "./knowledge-admin";
 import registry from "@/lib/intelligent-office.json";
 
@@ -50,6 +51,8 @@ export function KnowledgeHub({ back }: { back: () => void }) {
   const [english, setEnglish] = useState(useWorkspaceLocale() === "en");
   const [panel, setPanel] = useState<{view:string|null;admin:boolean}>();
   const administration = panel && panel.view === view ? panel.admin : view === "admin";
+  const [ownedFamilies, setOwnedFamilies] = useState<ArchiveFamily[]>([]);
+  const [showOriginals, setShowOriginals] = useState(false);
   const [adminConnectors, setAdminConnectors] = useState<CorpusConnector[]>([]);
   const [mode, setMode] = useState("lexical");
   const [fallback, setFallback] = useState(false);
@@ -95,6 +98,9 @@ export function KnowledgeHub({ back }: { back: () => void }) {
         setAdminConnectors(list);
 
       })
+      .catch(() => undefined);
+    void fetch(`${endpoint}/owned-archive`, { cache: "no-store", signal: controller.signal })
+      .then(async response => { if (response.ok) setOwnedFamilies(await response.json()); })
       .catch(() => undefined);
     return () => { researchRequest.current?.abort(); viewerRequest.current?.abort(); };
   }, []);
@@ -197,10 +203,12 @@ export function KnowledgeHub({ back }: { back: () => void }) {
           <Button variant="outline" onClick={() => setEnglish(!english)}>{t("English", "العربية")}</Button>
           {adminConnectors.length>0 && <Button variant="outline" onClick={() => setPanel({view,admin:!administration})}>
             {administration ? t("البحث القانوني", "Legal research") : t("إدارة المصادر", "Source administration")}</Button>}
+          {ownedFamilies.length>0 && <Button variant="outline" onClick={()=>setShowOriginals(!showOriginals)}>
+            {showOriginals?t("البحث القانوني","Legal research"):t("الأرشيف الخاص الأصلي","Original private archive")}</Button>}
           <Button variant="outline" onClick={back}>{t("الأرشيف السابق", "Existing archive")}</Button>
         </div>
       </header>
-      {administration && adminConnectors.length>0 ? <KnowledgeAdmin connectors={adminConnectors} english={english} places={places}/> : <>
+      {showOriginals && ownedFamilies.length>0 ? <OwnedArchive families={ownedFamilies} english={english}/> : administration && adminConnectors.length>0 ? <KnowledgeAdmin connectors={adminConnectors} english={english} places={places}/> : <>
       {error && <p role="alert">{t("تعذّر جلب البيانات أو تغيّر حق الوصول. أعد البحث.", "The request failed or access changed. Try searching again.")}</p>}
       {connectors && connectors.length > 0 && <section className="kh-connectors">
         <h2>{t("الموصلات المتاحة", "Available connectors")}</h2>

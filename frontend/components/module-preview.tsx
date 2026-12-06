@@ -9,7 +9,7 @@ import { DEMO_MODE } from "@/lib/preview";
 import { publicSamples } from "@/lib/public-workspace-samples";
 import { modules, type ModuleId } from "@/lib/workspace-modules";
 
-export function ModulePreview({ module }: { module: ModuleId }) {
+export function ModulePreview({ module, unavailable }: { module: ModuleId; unavailable: boolean }) {
   const t = useWords();
   const [view,setView] = useState(0);
   const item = modules[module];
@@ -18,9 +18,11 @@ export function ModulePreview({ module }: { module: ModuleId }) {
     <header className="lb-page-head">
       <span className="lb-module-icon"><ModuleIcon module={module} size={22}/></span>
       <div><h1>{t(item.name)}</h1><p>{t(item.summary)}</p></div>
-      {!DEMO_MODE && <Link className="lb-button lb-button-dark" href={"/login?next="+encodeURIComponent("/"+module)}>{t(["Sign in","تسجيل الدخول"])}</Link>}
+      {!DEMO_MODE && !unavailable && <Link className="lb-button lb-button-dark" href={"/login?next="+encodeURIComponent("/"+module)}>{t(["Open private workspace","افتح مساحة العمل الخاصة"])}</Link>}
       {DEMO_MODE && module==="library" && <Link className="lb-button lb-button-dark" href="/library?view=sample-archive">{t(["Search sample archive","ابحث في الأرشيف النموذجي"])}</Link>}
     </header>
+    {!DEMO_MODE && unavailable && <p role="alert">{t(["The private workspace service is unavailable. Please reload later.",
+      "خدمة مساحة العمل الخاصة غير متاحة. أعد تحميل الصفحة لاحقاً."])}</p>}
     <div className="lb-explore-grid">
       <section className="lb-panel lb-preview-surface">
         <nav className="lb-view-tabs" aria-label={t(["Module views","عروض الوحدة"])}>
@@ -32,7 +34,7 @@ export function ModulePreview({ module }: { module: ModuleId }) {
         </div> : <div className="lb-preview-empty">
           <PanelTop size={30} aria-hidden/>
           <h2>{item.views[view] && t(item.views[view])}</h2>
-          <p>{t(DEMO_MODE?["Open the module from the workspace navigation to try its sample.","افتح الوحدة من قائمة التنقل لتجربة النموذج."]:["Sign in to open this view with your authorized workspace records.","سجّل الدخول لفتح هذا العرض بسجلات مساحة العمل المصرح بها."])}</p>
+          <p>{t(DEMO_MODE?["Open the module from the workspace navigation to try its sample.","افتح الوحدة من قائمة التنقل لتجربة النموذج."]:["This view uses records from your private workspace.","يستخدم هذا العرض سجلات مساحة العمل الخاصة."])}</p>
         </div>}
       </section>
       <aside className="lb-panel lb-preview-access">
