@@ -42,6 +42,10 @@ def run(base, chromium):
             assert urlsplit(page.url).path == "/"
             check_no_login()
 
+        primary_headers = {"Host":"legal-brain-six.vercel.app"}
+        for path in ("/", "/api/health"):
+            rejected = context.request.get(base + path, headers=primary_headers, max_redirects=0)
+            assert rejected.status == 503 and rejected.json()["detail"] == "workspace_configuration_invalid"
         health = context.request.get(base + "/api/health")
         assert health.json() == {"status": "demo", "backend_connected": False, "fictional": True}
         for method, route in (

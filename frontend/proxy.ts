@@ -8,7 +8,11 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const moduleId = path.split("/")[1];
   if (DEMO_MODE) {
-    if (request.nextUrl.hostname === "legal-brain-six.vercel.app") {
+    // Next may normalize nextUrl to its internal listener. Either incoming
+    // host header can only restrict demo access, never enable it.
+    const hosts = [request.nextUrl.hostname, request.headers.get("host") ?? "", request.headers.get("x-forwarded-host") ?? ""];
+    if (hosts.some(value => value.split(",").some(host =>
+      host.trim().toLowerCase().replace(/:\d+$/, "") === "legal-brain-six.vercel.app"))) {
       return NextResponse.json({ detail: "workspace_configuration_invalid" },
         { status: 503, headers: { "cache-control": "no-store" } });
     }
