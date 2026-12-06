@@ -361,3 +361,12 @@ def summarize(report: LanguageReport) -> dict:
             for item in report.findings
         ],
     }
+
+
+def polish_layout(document: str, protected_quotes: Sequence[str]) -> str:
+    """Remove only presentation markup. Keep the text and cited quotations intact."""
+    headings = re.sub(r"(?m)^( {0,3})#{1,6}[ \t]+(?=\S)", r"\1", document)
+    polished = re.sub(r"(?m)^([ \t]*)\*\*([^*\n]+)\*\*([ \t]*)$", r"\1\2\3", headings)
+    if any(quote and quote in document and quote not in polished for quote in protected_quotes):
+        return document
+    return polished

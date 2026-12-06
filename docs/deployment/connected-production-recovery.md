@@ -1,4 +1,6 @@
-# Connected production recovery
+# Connected production recovery through PR #16
+
+This checkpoint records the earlier browsing restoration. For current deployment and the subsequent model and Drive integration, follow the [production runbook](production.md).
 
 The owner brief calls for direct homepage access and verified sessions for private legal work. The homepage and public navigation omit account prompts. A visitor who selects a protected workflow can use the contextual private access entry. Existing session reuse, exact-origin checks and entity selection remain in place. The conversational engine, draft review, evidence verification, office roles and original portraits remain in the existing architecture.
 

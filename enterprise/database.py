@@ -183,14 +183,22 @@ class Access:
     def check_sources(conn, source_ids):
         if not source_ids:
             return True
+        originals = sorted({identity for identity in source_ids if identity < 0})
+        if originals and not conn.execute(
+            "select legal_brain.archive_model_sources_valid(%s::bigint[]) as ok", (originals,)
+        ).fetchone()["ok"]:
+            return False
+        managed = sorted({identity for identity in source_ids if identity > 0})
+        if not managed:
+            return not any(identity == 0 for identity in source_ids)
         count = conn.execute("""select count(*) as count from legal_brain.knowledge_chunks c
           join legal_brain.document_versions v on
             (v.org_id,v.entity_id,v.document_id,v.id)=(c.org_id,c.entity_id,c.document_id,c.version_id)
           where c.id=any(%s) and v.sequence=(
             select max(n.sequence) from legal_brain.document_versions n
             where (n.org_id,n.entity_id,n.document_id)=(v.org_id,v.entity_id,v.document_id))""",
-            (list(set(source_ids)),)).fetchone()["count"]
-        return count == len(set(source_ids))
+            (managed,)).fetchone()["count"]
+        return count == len(managed) and 0 not in source_ids
 
     def contract_export_permitted(self, conn, document, version):
         installed=conn.execute("select to_regprocedure('legal_brain.clm_clean_export(uuid,uuid,uuid,uuid)') is not null as ok").fetchone()["ok"]

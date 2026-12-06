@@ -2,7 +2,7 @@
 
 The goal is a source-backed, bilingual working environment for corporate legal departments. LEGAL BRAIN combines legal research, drafting, document review and operational matters with scoped authorization and human decisions.
 
-Active development uses `feature/phase6c-premium-ui-ux` from the integrated release checkpoint `844acbba1f48084917a1701daf7febd270ba7b3a`. The release branch is `release/vercel-integration`. The dated recovery branch is `backup/legal-brain-pre-vercel-deployment-20261202`.
+`main` is the authoritative branch. The connected recovery follows GitHub PRs #15 and #16 at `c34b8093e9a5eda1d09ddf0ae038587fdc3096a9`. The follow-up code and provider checklist use the existing `fix/restore-connected-production` branch for review. Live activation requires the existing infrastructure and the [production runbook](../deployment/production.md).
 
 ## Requirements baseline
 
@@ -53,3 +53,7 @@ The operations branch adds the integrated bilingual calendar, task board, intern
 ## Phase 6C integrated checkpoint
 
 GitHub release head `844acbba1f48084917a1701daf7febd270ba7b3a` contains the merged Phase 3C+ and Phase 5A implementations. Phase 6C builds from that integrated source in `feature/phase6c-premium-ui-ux`. The roadmap moves directly to the premium workspace and coordinated release. Hosted activation at `https://legal-brain-six.vercel.app/` is pending protected full-stack acceptance. [Implementation](phase6c/README.md) · [Release handoff](phase6c/release-handoff.md)
+
+## Functional recovery after PR #16
+
+Original archive browsing and external model processing have separate grants. The recovery uses approved original rows in all five existing retrieval tools, records original IDs and digests in verified citations, and revalidates dependencies as they move into chat history and Studio versions. Existing Gemini drafting and independent review use the same protected application routes. The existing private worker can run approved read-only Drive synchronization with a dedicated database login, verified TLS, explicit Drive roots and a private scanner socket. Hosting, model, scanner, semantic search and authorized real-source acceptance remain pending. [Production and acceptance procedure](../deployment/production.md)

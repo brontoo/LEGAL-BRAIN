@@ -40,6 +40,7 @@ export type VerifiedCitation = {
   chunk_id: string;
   quoted_span: string;
   similarity: number | null;
+  original_archive?: { table: string; id: string; digest: string };
 };
 
 /** اقتباسٌ ادّعاه النموذج ولم يثبت — يُعرض بسببه، ولا يُسقَط. */
@@ -118,6 +119,11 @@ function readVerified(raw: unknown): VerifiedCitation[] {
     chunk_id: typeof row.chunk_id === "string" ? row.chunk_id : String(row.chunk_id ?? ""),
     quoted_span: readText(row.quoted_span),
     similarity: typeof row.similarity === "number" ? row.similarity : null,
+    original_archive: isRecord(row.original_archive) ? {
+      table: readText(row.original_archive.table),
+      id: readText(row.original_archive.id),
+      digest: readText(row.original_archive.digest),
+    } : undefined,
   }));
 }
 
@@ -227,7 +233,9 @@ function CitationCard({ citation }: { citation: VerifiedCitation }) {
           )}
           {citation.chunk_id && (
             <span className="font-mono" dir="ltr">
-              #{citation.chunk_id}
+              {citation.original_archive?.id
+                ? `${citation.original_archive.table} #${citation.original_archive.id}`
+                : `#${citation.chunk_id}`}
             </span>
           )}
         </span>

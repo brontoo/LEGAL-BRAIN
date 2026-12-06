@@ -5,6 +5,7 @@ from .schemas import LegalReference,RetrievalError
 
 PATTERNS = (
     ('article', r'(?:\barticle\s+|المادة\s*)([0-9]+(?:[./][0-9]+)*)'),
+    ('case', r'(?:\bcase\s+(?:no\.?\s*)?|(?:القضية|الطعن|الدعوى)\s*(?:رقم\s*)?)([0-9]+(?:[./][0-9]+)*)'),
     ('clause', r'(?:\bclause\s+|البند\s*)([0-9]+(?:[./][0-9]+)*)'),
     ('decree_law', r'(?:\bdecree[- ]law\s+(?:no\.?\s*)?|مرسوم\s+بقانون\s+(?:رقم\s*)?)([0-9]+)'),
     ('law', r'(?:\blaw\s+no\.?\s*|القانون\s+رقم\s*|قانون\s+رقم\s*)([0-9]+)'),

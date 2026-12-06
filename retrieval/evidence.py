@@ -24,7 +24,7 @@ def build(result,collector,family,limit=1800):
             item=collector._hybrid_evidence.get(key)
             if item is None:
                 item=Evidence(allocator.next_ref(family),candidate.chunk_id,candidate.title,text,
-                              candidate.similarity,family,candidate.anchor)
+                              candidate.similarity,family,candidate.anchor,candidate.original)
                 collector._hybrid_evidence[key]=item
                 collector.add([item])
         evidence.append(item)

@@ -4,7 +4,8 @@ import argparse
 import logging
 import os
 import signal
-from threading import Event
+from threading import Event, Thread
+from uuid import UUID
 
 from .database import Database, StoreUnavailable
 
@@ -60,6 +61,21 @@ def run_one(store):
                             (job["job_id"], job["lease_id"])).fetchone()["outcome"]
 
 
+def serve_drive(stopping, connector):
+    from knowledge.drive_hosted import run_hosted
+    from knowledge.provider import ProviderError
+
+    while not stopping.is_set():
+        try:
+            result = run_hosted(connector)
+            logger.info("Drive sync %s, processed %s", result["status"], result["processed"])
+        except ProviderError as exc:
+            logger.warning("Drive sync unavailable (%s)", exc.reason)
+        except Exception as exc:
+            logger.warning("Drive sync failed (%s)", type(exc).__name__)
+        stopping.wait(60)
+
+
 def serve(store):
     """Poll serially. PostgreSQL leases protect jobs across worker restarts."""
     stopping = Event()
@@ -69,6 +85,9 @@ def serve(store):
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
+    drive_id = os.environ.get("LEGAL_BRAIN_DRIVE_CONNECTOR_ID")
+    if drive_id:
+        Thread(target=serve_drive, args=(stopping, UUID(drive_id)), daemon=True).start()
     logger.info("Worker started")
     retry_delay = 2
     while not stopping.is_set():

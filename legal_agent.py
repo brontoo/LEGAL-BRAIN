@@ -124,6 +124,12 @@ def encode_query(text: str) -> list:
             installed = conn.execute("select to_regclass('legal_brain.corpus_embedding_qualifications') is not null as ok").fetchone()["ok"]
             qualified = installed and conn.execute("""select exists(select from legal_brain.corpus_embedding_qualifications
                                                         where manifest=%s) as ok""", (config[1],)).fetchone()["ok"]
+            if _gemini_key and not qualified and conn.execute(
+                "select to_regclass('legal_brain.archive_model_approvals') is not null as ok"
+            ).fetchone()["ok"]:
+                qualified = conn.execute(
+                    "select legal_brain.archive_model_has_vectors(%s,%s) as ok", (GEMINI_MODEL, config[1])
+                ).fetchone()["ok"]
         if qualified and (vector := encode_query_vector(text, config)) is not None:
             return vector
     raise ValueError("scoped_semantic_encoder_unavailable")
@@ -514,7 +520,29 @@ tools = [
 ]
 llm_with_tools = llm.bind_tools(tools)
 
+def ensure_model_access():
+    from enterprise.database import current_access, ResourceDenied
+
+    access = current_access.get()
+    if access is not None:
+        if not access.valid():
+            raise ResourceDenied()
+        original_refs = [source for source in access.sources() if source < 0]
+        if original_refs:
+            with access.transaction() as conn:
+                allowed = conn.execute(
+                    "select legal_brain.archive_model_sources_valid(%s::bigint[],%s) as ok",
+                    (original_refs, GEMINI_MODEL)
+                ).fetchone()["ok"]
+            if not allowed:
+                raise ResourceDenied()
+        if any(os.environ.get(key, "").lower() in ("true", "1", "yes")
+               for key in ("LANGCHAIN_TRACING", "LANGCHAIN_TRACING_V2", "LANGSMITH_TRACING")):
+            raise RuntimeError("External tracing is disabled for private legal work")
+
+
 def chatbot_node(state: State):
+    ensure_model_access()
     return {"messages": [llm_with_tools.invoke(state["messages"])]}
 
 graph_builder = StateGraph(State)

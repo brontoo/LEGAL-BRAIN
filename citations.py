@@ -243,6 +243,13 @@ def managed_anchor(metadata) -> Optional[PassageAnchor]:
 
 
 @dataclass(frozen=True)
+class OriginalArchiveAnchor:
+    table: str
+    id: str
+    digest: str
+
+
+@dataclass(frozen=True)
 class Evidence:
     """
     مقطع استرجعته إحدى الأدوات، كما **رآه النموذج**.
@@ -265,6 +272,7 @@ class Evidence:
     similarity: Optional[float] = None
     tool: str = ""
     anchor: Optional[PassageAnchor] = None
+    original: Optional[OriginalArchiveAnchor] = None
 
 
 @dataclass(frozen=True)
@@ -285,6 +293,7 @@ class VerifiedCitation:
     quoted_span: str
     similarity: Optional[float] = None
     anchor: Optional[PassageAnchor] = None
+    original: Optional[OriginalArchiveAnchor] = None
 
 
 @dataclass(frozen=True)
@@ -615,6 +624,7 @@ def verify_citations(
                 quoted_span=citation.quoted_span,
                 similarity=item.similarity,
                 anchor=item.anchor,
+                original=item.original,
             )
         )
 
