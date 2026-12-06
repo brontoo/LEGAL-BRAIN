@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from .legal import CATEGORIES, metadata, passages
 from .parser import ParseError, parse, safe_filename
-from .provider import FOLDER, LIMIT, SHORTCUT, ProviderError
+from .provider import DriveAPI, FOLDER, LIMIT, SHORTCUT, ProviderError
 
 
 def active_principals(records, now=None):
@@ -55,13 +55,17 @@ def approved_path(provider, file, roots, drive):
 
 
 class Synchronizer:
-    """A fixture-only worker with small database transactions and a per-connector lease."""
+    """A read-only worker with short database transactions and a per-connector lease."""
 
     def __init__(self, connection, provider, connector, *, parser=parse, scanner=None, fixture_encoder=None):
         from .fixture import FixtureDrive
 
-        if not isinstance(provider, FixtureDrive):
-            raise ProviderError("fixture_provider_required")
+        if isinstance(provider, FixtureDrive):
+            self.mode = ("fixture", "fixture")
+        elif isinstance(provider, DriveAPI) and scanner is not None and fixture_encoder is None:
+            self.mode = ("google_drive", "active")
+        else:
+            raise ProviderError("approved_provider_and_scanner_required")
         self.conn = connection
         self.provider = provider
         self.connector = connector
@@ -69,11 +73,13 @@ class Synchronizer:
         self.scanner = scanner
         self.fixture_encoder = fixture_encoder
 
-    def connector_state(self):
-        row = self.conn.execute("select * from legal_brain.knowledge_connectors where id=%s",
-                                (self.connector,)).fetchone()
-        if not row or row["state"] != "fixture" or row["provider"] != "fixture":
+    def connector_state(self, *, lock=False):
+        query = "select * from legal_brain.knowledge_connectors where id=%s"
+        row = self.conn.execute(query + (" for share" if lock else ""), (self.connector,)).fetchone()
+        if not row or (row["provider"], row["state"]) != self.mode:
             raise ProviderError("connector_disconnected")
+        if self.mode[0] == "google_drive" and row["drive_id"] != self.provider.drive:
+            raise ProviderError("wrong_drive")
         return row
 
     def run(self, *, pages=30, jobs=100, reconcile=False):
@@ -120,6 +126,18 @@ class Synchronizer:
         else:
             return {"status": "feed_pending", "processed": 0}
 
+        if self.mode[0] == "google_drive":
+            # Refresh expiring ACLs even when Drive produces no event. Expired
+            # records remain invisible while the bounded queue catches up.
+            with self.conn.transaction():
+                for row in self.conn.execute("""
+                    select s.external_id from legal_brain.knowledge_sources s
+                    where s.connector_id=%s and s.state='ready'
+                      and s.permission_checked_at<statement_timestamp()-interval '8 minutes'
+                    order by s.permission_checked_at limit %s
+                """, (self.connector, min(jobs, 100))).fetchall():
+                    self.stage(row["external_id"])
+
         processed = 0
         for job in self.conn.execute("""
             select * from legal_brain.knowledge_work where connector_id=%s and attempts<3
@@ -128,7 +146,7 @@ class Synchronizer:
             processed += 1
         self.conn.execute("update legal_brain.knowledge_connectors set last_sync_at=now() where id=%s",
                           (self.connector,))
-        return {"status": "fixture_sync", "processed": processed}
+        return {"status": f"{self.mode[0]}_sync", "processed": processed}
 
     def stage(self, identity, removed=False):
         if not identity or len(identity) > 256:
@@ -208,6 +226,10 @@ class Synchronizer:
                 raise ProviderError("no_resolved_access")
             if file.size is not None and not 0 < file.size <= LIMIT:
                 raise ProviderError("size_limit")
+            if self.mode[0] == "google_drive" and file.version and self.refresh_unchanged(
+                config, job, file, root, path, roots[root], labels
+            ):
+                return
             mime, data = self.provider.download(file)
             expected_mime = ("application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                              if file.mime == "application/vnd.google-apps.document" else file.mime)
@@ -239,6 +261,27 @@ class Synchronizer:
             state = reason if reason in ("out_of_scope", "unreachable", "deleted") else "quarantined"
             self.finish_failed(job, config, state, reason, getattr(exc, "retry", False))
 
+    def refresh_unchanged(self, config, job, file, root, path, category, labels):
+        prior = self.conn.execute("""
+            select s.provider_mime,v.mime_type,v.digest from legal_brain.knowledge_sources s
+            join legal_brain.document_versions v on (s.org_id,s.entity_id,s.document_id,s.current_version_id)
+                =(v.org_id,v.entity_id,v.document_id,v.id)
+            where s.connector_id=%s and s.external_id=%s and s.external_version=%s
+              and s.root_id=%s and s.source_path=%s and s.provider_modified is not distinct from %s
+        """, (self.connector, file.id, file.version, root, path, file.modified)).fetchone()
+        if prior is None or prior["provider_mime"] != file.mime:
+            return False
+        current = self.provider.info(file.id)
+        if current != file or approved_path(self.provider, current, {root: category}, config["drive_id"]) != (root, path):
+            raise ProviderError("source_changed", retry=True)
+        checked_at = datetime.now(UTC)
+        current_acl = active_principals(self.provider.permissions(file.id), checked_at)
+        labels = {label: min((value for value in (until, current_acl[label]) if value is not None), default=None)
+                  for label, until in labels.items() if label in current_acl}
+        self.publish(config, job, file, root, path, category, prior["mime_type"], None, prior["digest"],
+                     labels, checked_at, None, [])
+        return True
+
     def existing(self, identity, digest, mime, root):
         return self.conn.execute("""select v.id from legal_brain.knowledge_sources s
             join legal_brain.document_versions v on (s.org_id,s.entity_id,s.document_id,s.current_version_id)
@@ -263,7 +306,11 @@ class Synchronizer:
 
         org, entity, operator = config["org_id"], config["entity_id"], config["operator_id"]
         with self.conn.transaction():
-            self.connector_state()
+            self.connector_state(lock=True)
+            approved_root = self.conn.execute("""select category from legal_brain.knowledge_roots
+                where connector_id=%s and external_id=%s""", (self.connector, root)).fetchone()
+            if not approved_root or approved_root["category"] != category:
+                raise ProviderError("out_of_scope")
             permitted = self.conn.execute("""select external_principal from legal_brain.knowledge_principals
                 where connector_id=%s and external_principal=any(%s)""", (self.connector, sorted(labels))).fetchall()
             if not permitted:

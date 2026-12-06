@@ -3,7 +3,7 @@ from datetime import date
 import math
 import re
 from urllib.parse import urlparse
-from citations import managed_anchor
+from citations import OriginalArchiveAnchor, managed_anchor
 from skills.schemas import JurisdictionContext, SkillError
 from .schemas import Candidate, Provenance, SourceClass, RetrievalError
 
@@ -27,7 +27,7 @@ def parse(row: dict, family: str) -> Candidate:
     if not isinstance(row,dict): raise RetrievalError('Invalid retrieval row')
     if row.get('family',family)!=family: raise RetrievalError('Source family mismatch')
     identity=str(row.get('id',''))
-    if not re.fullmatch(r'[1-9][0-9]{0,18}',identity):
+    if not re.fullmatch(r'-?[1-9][0-9]{0,18}',identity):
         raise RetrievalError('Missing or invalid stable chunk identity')
     text=row.get('chunk_content')
     title=row.get('document_name')
@@ -36,6 +36,16 @@ def parse(row: dict, family: str) -> Candidate:
     raw=row.get('metadata')
     if raw is None: raw={}
     if not isinstance(raw,dict): raise RetrievalError('Invalid metadata')
+    original = None
+    if identity.startswith('-'):
+        locator = raw.get('owned_original')
+        tables = {'legislation': 'legal_documents', 'drafts': 'legal_drafts',
+                  'contracts': 'legal_contracts', 'notices': 'legal_notices', 'poa': 'legal_poa'}
+        if (not isinstance(locator, dict) or locator.get('table') != 'public.' + tables[family]
+                or not re.fullmatch(r'[1-9][0-9]{0,18}', str(locator.get('id')))
+                or not re.fullmatch(r'[0-9a-f]{64}', str(locator.get('digest')))):
+            raise RetrievalError('Invalid original archive locator')
+        original = OriginalArchiveAnchor(locator['table'], locator['id'], locator['digest'])
     data=raw.get('retrieval_v1',{})
     if not isinstance(data,dict): raise RetrievalError('Invalid provenance namespace')
     for key in ('classification_verified','identity_verified','jurisdiction_verified','ai_generated'):
@@ -62,4 +72,4 @@ def parse(row: dict, family: str) -> Candidate:
     similarity=row.get('similarity')
     if similarity is not None and (type(similarity) not in (float,int) or not math.isfinite(similarity) or not -1<=similarity<=1):
         raise RetrievalError('Invalid semantic similarity')
-    return Candidate(family,identity,title,text,provenance,similarity,anchor=managed_anchor(raw))
+    return Candidate(family,identity,title,text,provenance,similarity,anchor=managed_anchor(raw),original=original)

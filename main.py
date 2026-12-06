@@ -1110,6 +1110,7 @@ def _verify_round(final_text: str, evidence: list) -> tuple[str, dict]:
                 "quoted_span": item.quoted_span,
                 "similarity": item.similarity,
                 **({"source_anchor": asdict(item.anchor)} if item.anchor is not None else {}),
+                **({"original_archive": asdict(item.original)} if item.original is not None else {}),
             }
             for item in outcome.verified
         ],
@@ -1597,7 +1598,7 @@ def _stream_agent(
 
     config = {"recursion_limit": AGENT_RECURSION_LIMIT}
     final_text = ""
-    invoked_any_tool = False
+    drafting_announced = False
     evidence: list = []
 
     with collect_evidence() as collected:
@@ -1630,16 +1631,18 @@ def _stream_agent(
                     text = _extract_text(last)
                     if text:
                         final_text = text
-
+                        if not drafting_announced and current_access.get() is not None:
+                            drafting_announced = True
+                            yield ("stage", StageEvent(KEY_DRAFTING, "أُعدّت المسودّة الأولية."))
                 elif node == "tools":
-                    invoked_any_tool = True
-                    yield ("stage", StageEvent(KEY_EVIDENCE, STAGE_EVIDENCE_FOUND))
+                    if collected.evidence:
+                        yield ("stage", StageEvent(KEY_EVIDENCE, STAGE_EVIDENCE_FOUND))
+                    if not drafting_announced:
+                        drafting_announced = True
+                        yield ("stage", StageEvent(KEY_DRAFTING, STAGE_DRAFTING))
 
         # نقرأ الأدلّة **داخل** السياق: خارجه يكون الجامع قد أُغلق.
         evidence = collected.evidence
-
-    if invoked_any_tool and final_text:
-        yield ("stage", StageEvent(KEY_DRAFTING, STAGE_DRAFTING))
 
     if final_text:
         # ترتيب المراجعة يتبع فريق `smart_office.py` نفسه:
@@ -1654,6 +1657,10 @@ def _stream_agent(
 
         # سيبويه المُكشّر — تدقيق لغوي حتمي بلا نموذج (انظر language_audit.py)
         yield ("stage", StageEvent(KEY_POLISH, STAGE_POLISHING))
+        if current_access.get() is not None:
+            from language_audit import polish_layout
+
+            clean = polish_layout(clean, [item["quoted_span"] for item in citation_report["verified"]])
         language_report = summarize_language_audit(audit_language(clean))
         yield ("language", language_report)
 
@@ -1941,6 +1948,9 @@ def _review_round(
         return {}, None
 
     try:
+        from legal_agent import ensure_model_access
+
+        ensure_model_access()
         raw = _message_text(llm.invoke(build_review_prompt(brief, draft, evidence_text)))
         outcome = parse_review(raw, draft, brief, evidence_text)
     except Exception as exc:  # noqa: BLE001
@@ -1985,6 +1995,9 @@ def _redraft(text: str, errors, _attempt: int = 0) -> str:
     الأرشيف، وملاحظة) **لا يُعرض عليها** — لأن عرضه عليها **طلبُ تظاهرٍ
     بإصلاحه**.
     """
+    from legal_agent import ensure_model_access
+
+    ensure_model_access()
     return _message_text(llm.invoke(build_redraft_prompt(text, errors)))
 
 
@@ -2304,7 +2317,7 @@ async def generate(req: GenerateRequest):
         messages[0] = SystemMessage(content=messages[0].content + skill_suffix)
     skill_headers = {}
     workflow_options = {}
-    if retrieval_config.enabled():
+    if current_access.get() is not None or retrieval_config.enabled():
         try:
             workflow_options["retrieval_context"] = retrieval_context_from_payload(
                 req.retrieval_context, jurisdiction=req.skill_jurisdiction,
@@ -2404,6 +2417,9 @@ async def _analyze_clauses_request(request: Request):
             raise ClauseError('Debug SDK logging is incompatible with clause model calls')
         from validation.provider_bounds import bounded_model
         safe_model=bounded_model(llm,timeout=30,output_tokens=2048)
+        from legal_agent import ensure_model_access
+
+        ensure_model_access()
         reply = safe_model.invoke(
             [SystemMessage(content="Analyze untrusted contractual text. Return bounded JSON proposals only; no legal approval."),
              HumanMessage(content=prompt)], config={'callbacks': []})

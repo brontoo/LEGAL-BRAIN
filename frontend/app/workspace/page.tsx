@@ -94,6 +94,7 @@ type VerifiedCitation = {
   chunk_id: string;
   quoted_span: string;
   similarity: number | null;
+  original_archive?: { table: string; id: string; digest: string };
 };
 
 /** سند رُفض، مع سبب مقروء بالعربية. */
@@ -1673,6 +1674,9 @@ function CitationsPanel({ report }: { report: CitationsReport | null }) {
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-1">
             <span className="font-mono font-bold text-green-700">[{c.ref}]</span>
             <span>{c.document_name}</span>
+            {c.original_archive && <span className="font-mono" dir="ltr">
+              {c.original_archive.table} #{c.original_archive.id}
+            </span>}
             {c.similarity != null && (
               <span className="text-slate-400">
                 تشابه {c.similarity.toFixed(2)}

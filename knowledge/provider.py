@@ -1,4 +1,4 @@
-"""Read-only provider contracts. The worker accepts only the synthetic implementation."""
+"""Read-only provider contracts for scoped Drive synchronization."""
 
 from dataclasses import dataclass
 from io import BytesIO
@@ -79,7 +79,7 @@ class DriveAPI:
                 status = exc.resp.status
                 if status == 410 or (cursor and status == 400):
                     raise ProviderError("cursor_expired") from None
-                if status in (403, 404):
+                if status in (401, 403, 404):
                     # Google can use 403 for rate limits as well as revoked permission.
                     rate_limit = exc.reason in ("Rate Limit Exceeded", "User Rate Limit Exceeded") or bool(
                         exc.resp.get("retry-after"))
@@ -162,3 +162,16 @@ class DriveAPI:
                 if done:
                     return mime, buffer.getvalue()
         raise ProviderError("partial_download", retry=True)
+
+
+def connect_readonly(credentials_path, drive):
+    from google.oauth2 import service_account
+    from google_auth_httplib2 import AuthorizedHttp
+    from googleapiclient.discovery import build
+    from httplib2 import Http
+
+    credentials = service_account.Credentials.from_service_account_file(
+        credentials_path, scopes=["https://www.googleapis.com/auth/drive.readonly"]
+    )
+    return build("drive", "v3", http=AuthorizedHttp(credentials, http=Http(timeout=12)),
+                 cache_discovery=False)

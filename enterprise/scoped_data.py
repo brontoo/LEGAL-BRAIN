@@ -42,6 +42,7 @@ class ScopedData:
             , model_visible as materialized (
              select * from scoped where metadata#>>'{phase3c,classification}'
                        in ('public_authority','verified_judicial')
+                       and metadata#>'{phase3c,legacy_locator}' is null
             )
         """
 
@@ -119,9 +120,50 @@ class ScopedData:
                 raise ResourceDenied()
             rows = conn.execute(query, params).fetchall()
             if name in MATCH or name in ("hybrid_semantic_v1", "hybrid_lexical_v1"):
+                if self.model_context and conn.execute(
+                    "select to_regclass('legal_brain.archive_model_approvals') is not null as ok"
+                ).fetchone()["ok"]:
+                    rows = self._with_owned_originals(conn, rows, name, data)
                 self.access.include_sources(row["id"] for row in rows)
             self.access.audit(conn, name)
             return rows
+
+    def _with_owned_originals(self, conn, rows, name, data):
+        from psycopg.types.json import Jsonb
+        from knowledge.intelligence import pinned_manifest
+        from legal_agent import GEMINI_MODEL, _gemini_key
+
+        if not _gemini_key:
+            return rows
+        family = MATCH.get(name) or data["p_family"]
+        table = next(table[6:] for table, key in MATCH.items() if key == family)
+        lexical = name == "hybrid_lexical_v1"
+        vector = data.get("query_embedding", data.get("p_embedding"))
+        manifest = pinned_manifest()
+        if not lexical and not manifest:
+            return rows
+        limit = min(100, data.get("match_count", data.get("p_limit", 100)))
+        owned = conn.execute("""
+            select * from legal_brain.archive_model_candidates(
+                %s,%s,%s,%s,%s::public.vector,%s,%s,%s)
+        """, (table, GEMINI_MODEL, data.get("p_query", ""), Jsonb(data.get("p_references", [])),
+              None if lexical else "[" + ",".join(str(float(value)) for value in vector) + "]",
+              manifest[1] if manifest else None,
+              data.get("match_threshold", data.get("p_threshold", 0)), limit)).fetchall()
+        if not owned:
+            return rows
+        approvals = {UUID(row["metadata"]["owned_original"]["approval"]) for row in owned}
+        for approval in sorted(approvals):
+            self.access.audit(conn, "archive.model.retrieve", target=approval)
+        if not lexical:
+            return sorted([*rows, *owned], key=lambda row: (-row["similarity"], row["id"]))[:limit]
+        # Preserve both lexical sources within the same candidate budget.
+        merged = []
+        for index in range(max(len(owned), len(rows))):
+            for branch in (owned, rows):
+                if index < len(branch):
+                    merged.append(branch[index])
+        return merged[:limit]
 
     def table(self, name):
         if name != "draft_revisions":
