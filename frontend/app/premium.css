@@ -227,3 +227,7 @@ html[lang=ar] .lb-brand-name {font-family:Georgia,serif}
 .lb-capabilities {display:flex;flex-wrap:wrap;gap:6px;margin-block-start:10px;padding:0;list-style:none}
 .lb-capabilities li {background:var(--lb-sage);color:#244940;border:1px solid #cddbd4;border-radius:5px;font-size:.75rem;padding:4px 7px}
 .foundation .lb-panel {margin-block-start:13px}
+
+.lb-public-sample {border:0;margin-block:8px;min-height:180px}
+.lb-public-sample summary {cursor:pointer;margin-block:12px;color:var(--lb-accent)}
+.lb-public-sample details p {color:var(--lb-muted);font-size:.86rem;line-height:1.6}

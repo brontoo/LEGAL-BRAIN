@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { changeWorkspaceLocale, useWords, useWorkspaceLocale } from "./workspace-locale";
+import { DEMO_MODE } from "@/lib/preview";
 import { isModule, modules, type ModuleId, type Words } from "@/lib/workspace-modules";
 
 const icons = { Building2, CalendarDays, FilePenLine, Files, LibraryBig, Mail, MessagesSquare, Scale, Table2, UsersRound };
@@ -56,6 +57,7 @@ export function WorkspaceShell({ children, signedIn, scopeName, name, permission
     route === "login" ? ["Sign in","تسجيل الدخول"] as const : route === "credits" ? ["Credits","الإسناد والرخص"] as const : ["Overview","نظرة عامة"] as const;
   const label = words(["Primary navigation", "التنقل الرئيسي"]);
   const login = "/login?next=" + encodeURIComponent(pathname);
+  const searchLabel = words(DEMO_MODE ? ["Search sample archive","ابحث في الأرشيف النموذجي"] : ["Search legal sources","ابحث في المراجع القانونية"]);
   return <div className="lb-frame" data-compact={compact} data-mobile={mobile}>
     <a href="#workspace-content" className="lb-skip">{words(["Skip to content","انتقل إلى المحتوى"])}</a>
     {mobile && <button type="button" className="lb-overlay" aria-label={words(["Close navigation","أغلق التنقل"])} onClick={()=>setMobile(false)}/>}
@@ -94,10 +96,10 @@ export function WorkspaceShell({ children, signedIn, scopeName, name, permission
         </section>)}
       </nav>
       <div className="lb-aside-footer">
-        <Link href={signedIn?"/foundation":login} prefetch={false} onClick={()=>setMobile(false)}
+        {!DEMO_MODE && <Link href={signedIn?"/foundation":login} prefetch={false} onClick={()=>setMobile(false)}
           className="lb-nav-link" title={signedIn?words(["Workspace settings","إعدادات مساحة العمل"]):words(["Sign in","تسجيل الدخول"])}>
           {signedIn?<Settings2 size={18}/>:<LogIn size={18}/>}<span>{signedIn?words(["Workspace settings","إعدادات مساحة العمل"]):words(["Sign in","تسجيل الدخول"])}</span>
-        </Link>
+        </Link>}
         <Link className="lb-credits" href="/credits" onClick={()=>setMobile(false)}>{words(["Credits and licences","الإسناد والرخص"])}</Link>
       </div>
     </aside>
@@ -113,15 +115,15 @@ export function WorkspaceShell({ children, signedIn, scopeName, name, permission
           </nav>
         </div>
         <div className="lb-header-tools">
-          <Link href="/library?focus=search" className="lb-header-search" prefetch={false} aria-label={words(["Search legal sources","ابحث في المراجع القانونية"])}>
-            <Search size={18} aria-hidden/><span>{words(["Search legal sources","ابحث في المراجع القانونية"])}</span>
+          <Link href={DEMO_MODE?"/library?view=sample-archive":"/library?focus=search"} className="lb-header-search" prefetch={false} aria-label={searchLabel}>
+            <Search size={18} aria-hidden/><span>{searchLabel}</span>
           </Link>
           <button type="button" className="lb-icon-button lb-language-button" aria-label={locale==="ar"?"Switch to English":"التبديل إلى العربية"}
             onClick={()=>changeWorkspaceLocale(locale==="ar"?"en":"ar")}><Globe2 size={18} aria-hidden/><span>{locale==="ar"?"EN":"ع"}</span></button>
           {signedIn && <Link href="/operations?view=notifications" prefetch={false} className="lb-icon-button" aria-label={words(["Notifications","الإشعارات"])}><Bell size={19} aria-hidden/></Link>}
-          {signedIn?<Link href="/foundation" className="lb-identity" title={scopeName ?? words(["Choose scope","اختر النطاق"])}>
+          {!DEMO_MODE && (signedIn?<Link href="/foundation" className="lb-identity" title={scopeName ?? words(["Choose scope","اختر النطاق"])}>
             <span className="lb-avatar" aria-hidden>{name?.trim().slice(0,2) || "LB"}</span><span className="lb-scope-name" dir="auto">{scopeName ?? words(["Choose scope","اختر النطاق"])}</span><ChevronDown size={13} aria-hidden/>
-          </Link>:<Link className="lb-button lb-button-quiet lb-header-signin" href={login}>{words(["Sign in","تسجيل الدخول"])}</Link>}
+          </Link>:<Link className="lb-button lb-button-quiet lb-header-signin" href={login}>{words(["Sign in","تسجيل الدخول"])}</Link>)}
         </div>
       </header>
       <main className="lb-content" id="workspace-content" tabIndex={-1}>{children}</main>

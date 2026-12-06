@@ -4,7 +4,8 @@
     "deploymentEnabled": {
       "feature/phase3c-plus-knowledge-intelligence": false,
       "feature/phase5a-legal-operations-calendar": false,
-      "feature/phase6c-premium-ui-ux": false
+      "feature/phase6c-premium-ui-ux": false,
+      "fix/public-workspace-access": false
     }
   }
 }
