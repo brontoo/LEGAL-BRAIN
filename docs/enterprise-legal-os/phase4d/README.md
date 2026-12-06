@@ -15,11 +15,11 @@ In another terminal from the repository root:
 
 ```bash
 cd frontend
-NEXT_PUBLIC_LEGAL_BRAIN_DEMO=false npm run build
+LEGAL_BRAIN_WORKSPACE_MODE=protected npm run build
 BACKEND_URL=http://127.0.0.1:8121 \
   LEGAL_BRAIN_APP_ORIGIN=http://localhost:4066 \
   LEGAL_BRAIN_INGRESS_KEY=phase3b-synthetic-ingress-configuration \
-  NEXT_PUBLIC_LEGAL_BRAIN_DEMO=false \
+  LEGAL_BRAIN_WORKSPACE_MODE=protected \
   npm run start -- --hostname 127.0.0.1 --port 4066
 ```
 

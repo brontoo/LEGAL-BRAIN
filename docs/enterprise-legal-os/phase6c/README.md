@@ -22,7 +22,7 @@ PHASE3B_TEST_SOCKET="$socket" PYTHONPATH=. python scripts/phase6c_browser_fixtur
 ```sh
 cd frontend
 npm ci
-NEXT_PUBLIC_LEGAL_BRAIN_DEMO=false npm run build
+LEGAL_BRAIN_WORKSPACE_MODE=protected npm run build
 BACKEND_URL=http://127.0.0.1:8161 LEGAL_BRAIN_APP_ORIGIN=http://localhost:4102 \
   LEGAL_BRAIN_INGRESS_KEY=phase3b-synthetic-ingress-configuration \
   npm run start -- --hostname 127.0.0.1 --port 4102

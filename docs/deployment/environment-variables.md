@@ -13,7 +13,7 @@ Supply credentials through approved secret management. The protected Preview use
 | `LEGAL_BRAIN_WORKER_DATABASE_URL` | Background worker | TLS credential with only worker grants. Required for hosted jobs. |
 | `LEGAL_BRAIN_SYNC_DATABASE_URL` | Knowledge worker | Separate scoped TLS credential. Only for an approved synthetic sync service. |
 | `APP_ENV`, `ENVIRONMENT`, `NODE_ENV`, `REQUIRE_API_TOKEN` | Backend startup or Next.js | Non-secret environment and startup guards. Require enterprise configuration in hosted mode. Next.js sets `NODE_ENV`. |
-| `NEXT_PUBLIC_LEGAL_BRAIN_DEMO` | Next.js build | Public boolean. Set false for the authenticated Preview. Demo mode is an isolated legacy visual mode. |
+| `LEGAL_BRAIN_WORKSPACE_MODE` | Next.js build | Use `protected` for a separate private build. The primary production site is public. The previous demo flag is only a compatibility input for Vercel Preview. |
 | `SUPABASE_URL`, `SUPABASE_KEY` | Legacy archive clients | Endpoint and server-only key. Omit for legacy calls unless a synthetic archive is explicitly approved. Never publish service-role keys. |
 | `API_TOKEN` | Legacy client compatibility | Secret. Keep blank for this evaluation and use enterprise sign-in. |
 | `GOOGLE_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY` | Model integrations | Secrets. Omit without separate synthetic data and provider approval; affected model operations remain unavailable. |
