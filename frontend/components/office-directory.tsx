@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight, FileCheck2 } from "lucide-react";
+import { DEMO_MODE } from "@/lib/preview";
 import registry from "@/lib/intelligent-office.json";
 import { useWords, useWorkspaceLocale } from "./workspace-locale";
 
@@ -61,10 +62,10 @@ export function OfficeDirectory({ employee, scoped }: { employee?: Employee; sco
             <p>{member.personality[locale]}</p><p>{member.limitations[locale]}</p>
             <ul className="lb-capabilities">{member.operations.map(operation=><li key={operation}>{t(capabilityNames[operation])}</li>)}</ul></section>
           <section className="lb-panel"><h2><FileCheck2 size={20}/>{t(["Assignments and review","المهام والمراجعة"])}</h2>
-            <p>{t(scoped?["Open the authorized workflow to delegate an assignment and inspect its results and source evidence.","افتح مسار العمل المصرح به لإسناد مهمة وفحص نتائجها وأدلتها."]:
+            <p>{t(DEMO_MODE?["Explore a fictional example in this specialist’s workspace.","استكشف مثالًا خياليًا في مساحة عمل هذا الاختصاصي."]:scoped?["Open the authorized workflow to delegate an assignment and inspect its results and source evidence.","افتح مسار العمل المصرح به لإسناد مهمة وفحص نتائجها وأدلتها."]:
               ["Sign in to delegate assignments and inspect authorized results.","سجّل الدخول لإسناد المهام وفحص النتائج المصرح بها."])}</p>
-            <Link className="lb-button lb-button-dark" href={scoped?assignments[employee]:"/login?next="+encodeURIComponent(assignments[employee])}>
-              {t(scoped?["Open operational workspace","افتح مساحة التشغيل"]:["Sign in to assign work","سجّل الدخول لإسناد العمل"])}<ArrowUpRight size={16} className="lb-arrow" aria-hidden/>
+            <Link className="lb-button lb-button-dark" href={DEMO_MODE||scoped?assignments[employee]:"/login?next="+encodeURIComponent(assignments[employee])}>
+              {t(DEMO_MODE?["Open sample workspace","افتح مساحة العمل النموذجية"]:scoped?["Open operational workspace","افتح مساحة التشغيل"]:["Sign in to assign work","سجّل الدخول لإسناد العمل"])}<ArrowUpRight size={16} className="lb-arrow" aria-hidden/>
             </Link>
           </section>
         </div>

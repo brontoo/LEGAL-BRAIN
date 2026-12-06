@@ -5,10 +5,21 @@ import { resolveScope } from "@/lib/workspace-access";
 import { isModule } from "@/lib/workspace-modules";
 
 export async function proxy(request: NextRequest) {
-  if (DEMO_MODE) return NextResponse.next();
+  const path = request.nextUrl.pathname;
+  const moduleId = path.split("/")[1];
+  if (DEMO_MODE) {
+    if (path === "/login" || path === "/foundation") return NextResponse.redirect(new URL("/", request.url));
+    if (isModule(moduleId) && !["chat","workspace","office"].includes(moduleId)
+      && (moduleId !== "library" || request.nextUrl.searchParams.get("view") !== "sample-archive")) {
+      const target = request.nextUrl.clone();
+      target.pathname = "/explore/" + moduleId;
+      return NextResponse.rewrite(target, { headers: { "cache-control": "private, no-store" } });
+    }
+    return NextResponse.next();
+  }
+  if (path === "/login") return NextResponse.next();
   const token = request.cookies.get(SESSION_COOKIE)?.value ?? "";
   const response = sessionToken.test(token) ? await upstreamSession(token).catch(() => null) : null;
-  const path = request.nextUrl.pathname;
   if (response?.ok) {
     const profile: Profile = await response.json();
     const saved = request.cookies.get(SCOPE_COOKIE)?.value ?? "";
@@ -23,7 +34,6 @@ export async function proxy(request: NextRequest) {
     }
     return NextResponse.redirect(new URL("/foundation", request.url));
   }
-  const moduleId = path.split("/")[1];
   if (isModule(moduleId)) {
     const target = request.nextUrl.clone();
     target.pathname = "/explore/" + moduleId;
@@ -36,5 +46,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/chat/:path*", "/workspace/:path*", "/contracts/:path*", "/litigation/:path*", "/mail/:path*", "/workpapers/:path*", "/corporate/:path*", "/operations/:path*", "/library/:path*", "/foundation/:path*"],
+  matcher: ["/login", "/chat/:path*", "/workspace/:path*", "/contracts/:path*", "/litigation/:path*", "/mail/:path*", "/workpapers/:path*", "/corporate/:path*", "/operations/:path*", "/library/:path*", "/foundation/:path*"],
 };

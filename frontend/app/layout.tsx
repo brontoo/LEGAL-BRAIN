@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <WorkspaceLocale locale={locale}>
         <MotionPreference>
           <WorkspaceShell signedIn={!!profile} name={profile?.name} scopeName={scope?.entity?.name} permissions={scope?.organization.permissions??[]}>
-            <DemoNotice />
+            <DemoNotice locale={locale} />
             {children}
           </WorkspaceShell>
         </MotionPreference>

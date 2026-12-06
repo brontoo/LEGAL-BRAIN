@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ModuleIcon } from "./site-nav";
 import { useWords, useWorkspaceLocale } from "./workspace-locale";
 import { modules, type ModuleId } from "@/lib/workspace-modules";
+import { DEMO_MODE } from "@/lib/preview";
 import registry from "@/lib/intelligent-office.json";
 
 type Document = { id: string; title: string; kind: string; created_at: string };
@@ -83,6 +84,9 @@ export function WorkspaceHome({ signedIn, scoped, name }: { signedIn: boolean; s
     </section>
     <div className="lb-home-grid">
       <div className="lb-home-main">
+        {DEMO_MODE ? <section className="lb-panel"><div className="lb-section-title"><h2>{t(["Explore sample work","استكشف أمثلة العمل"])}</h2></div>
+          <ul className="lb-register">{(["library", "workspace", "operations"] as const).map(id=><li key={id}><Link href={"/"+id}>{label(id)}</Link></li>)}</ul>
+        </section> : <>
         <section className="lb-panel">
           <div className="lb-section-title"><h2><FileText size={18}/>{t(["Recent documents","المستندات الأخيرة"])}</h2>{next("/foundation",t(["Open records","افتح السجلات"]))}</div>
           {data?.documents?.length ? <ul className="lb-register">{data.documents.slice(0,5).map(row=><li key={row.id}>
@@ -101,6 +105,7 @@ export function WorkspaceHome({ signedIn, scoped, name }: { signedIn: boolean; s
           {reviews.length ? <ul className="lb-register">{reviews.map(row=><li key={row.id}><Link dir="auto" href={row.link}>{row.title}</Link></li>)}</ul> :
             <p className="lb-empty">{empty ?? (data?.briefing===null?t(["The review queue is unavailable in this scope.","قائمة المراجعات غير متاحة في هذا النطاق."]):t(["No pending reviews in this briefing.","لا مراجعات معلقة في هذه الإحاطة."]))}</p>}
         </section>
+        </>}
       </div>
       <aside className="lb-home-side">
         <section className="lb-panel lb-team-panel">
@@ -115,7 +120,7 @@ export function WorkspaceHome({ signedIn, scoped, name }: { signedIn: boolean; s
           <div className="lb-section-title"><h2>{t(["Legal management","الإدارة القانونية"])}</h2></div>
           {preferences.map(id=><Link key={id} href={"/"+id} prefetch={false}><ModuleIcon module={id} size={17}/><span>{label(id)}</span><ChevronRight size={14} className="lb-arrow"/></Link>)}
         </section>
-        {!scoped&&<div className="lb-access-note"><CircleHelp size={18} aria-hidden/><div>
+        {!DEMO_MODE && !scoped&&<div className="lb-access-note"><CircleHelp size={18} aria-hidden/><div>
           <strong>{t(signedIn?["Scope required","يلزم تحديد النطاق"]:["Direct workspace access","دخول مباشر إلى مساحة العمل"])}</strong>
           <p>{t(signedIn?["Choose an authorized entity to load your work.","اختر كيانًا مصرحًا به لتحميل أعمالك."]:["Explore the modules. Sign in when you need protected records.","استكشف الوحدات. سجّل الدخول عند الحاجة إلى السجلات المحمية."])}</p>
           {next(signedIn?"/foundation":"/login",t(signedIn?["Choose scope","اختر نطاقًا"]:["Sign in","سجّل الدخول"]))}
