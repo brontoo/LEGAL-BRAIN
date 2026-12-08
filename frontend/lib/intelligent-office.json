@@ -58,7 +58,8 @@
       "clause_compare"
     ],
     "legacy_stages": [
-      "drafting"
+      "drafting",
+      "redraft"
     ],
     "output_types": [
       "document",
@@ -95,7 +96,8 @@
       "contract_review"
     ],
     "legacy_stages": [
-      "verifying"
+      "verifying",
+      "review"
     ],
     "output_types": [
       "citations",

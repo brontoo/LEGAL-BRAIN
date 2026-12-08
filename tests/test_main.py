@@ -2167,6 +2167,8 @@ class TestOfficeSceneContract(MainTestBase):
             main.KEY_VERIFYING,
             main.KEY_POLISH,
             main.KEY_SEAL,
+            main.KEY_REVIEW,
+            main.KEY_REDRAFT,
         }
 
     def stage_map(self) -> dict:
