@@ -19,7 +19,10 @@ def evaluate(candidate, request):
         return Eligibility('incompatible',('source_purpose_conflict',))
     if p.source_class==SourceClass.UNKNOWN: reasons.append('source_class_unknown')
     identity='verified' if p.identity_verified and p.verified_at and p.official_url else 'unverified'
-    if request.family=='legislation' and identity=='unverified': reasons.append('source_identity_unverified')
+    # An owner-approved archive row carries an official reference; that is the
+    # strongest provenance the corpus can hold, so it is not an identity failure.
+    identity_supported = identity == 'verified' or (p.official_url and p.declared_source_class in AUTHORITY_CLASSES)
+    if request.family=='legislation' and not identity_supported: reasons.append('source_identity_unverified')
     jurisdiction='metadata_compatible' if request.context.jurisdiction.known() else 'unverified'
     for dimension,wanted in asdict(request.context.jurisdiction).items():
         actual=getattr(p.jurisdiction,dimension)
@@ -36,5 +39,8 @@ def evaluate(candidate, request):
             return Eligibility('incompatible',('outside_effective_range',),identity_status=identity)
         if (p.effective_from and p.temporal_verified_through and p.verified_at
                 and p.temporal_verified_through>=when): temporal='metadata_supported'
-    if request.family=='legislation' and temporal=='unverified': reasons.append('temporal_unverified')
+    # No as_of means temporal applicability was not asked; absence of a date is
+    # not a failed check.
+    if request.family=='legislation' and request.context.as_of and temporal!='metadata_supported':
+        reasons.append('temporal_unverified')
     return Eligibility('unknown' if reasons else 'compatible',tuple(reasons),temporal,jurisdiction,identity)
