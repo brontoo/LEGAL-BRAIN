@@ -10,8 +10,11 @@ def evaluate(candidate, request):
         return Eligibility('incompatible',('unsupported_jurisdiction',))
     if p.ai_generated:
         return Eligibility('incompatible',('ai_generated_source',))
-    allowed=AUTHORITY_CLASSES if request.family=='legislation' else (
-        {SourceClass.DRAFT} if request.family=='drafts' else {SourceClass.CONTRACT})
+    # Non-legislation families are searched for drafting style and clause
+    # precedents, so both classes are legitimate sources there. Authority
+    # classes stay confined to legislation: that guard is the one that matters.
+    allowed = AUTHORITY_CLASSES if request.family == 'legislation' else (
+        {SourceClass.DRAFT, SourceClass.CONTRACT})
     if p.declared_source_class!=SourceClass.UNKNOWN and p.declared_source_class not in allowed:
         return Eligibility('incompatible',('source_purpose_conflict',))
     if p.source_class==SourceClass.UNKNOWN: reasons.append('source_class_unknown')
