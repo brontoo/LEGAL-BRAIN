@@ -86,6 +86,12 @@ try {
             $vercelUrl = $matches[$matches.Count - 1].Value
             Ok "Deployed: $vercelUrl"
 
+            # Production domain auto-assignment is disabled on this project, so a
+            # production-target deployment is not aliased until it is promoted.
+            $promoteOut = vercel promote $vercelUrl --yes --scope $scope 2>&1 | Out-String
+            if ($LASTEXITCODE -ne 0) { Write-Host $promoteOut; Fail 'Vercel promote failed' }
+            Ok 'Promoted to production'
+
             $inspect = vercel inspect $vercelUrl --scope $scope 2>&1 | Out-String
             $vercelId = ([regex]::Match($inspect, 'dpl_[A-Za-z0-9]+')).Value
             $alias = vercel inspect legal-brain-six.vercel.app --scope $scope 2>&1 | Out-String
