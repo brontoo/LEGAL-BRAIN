@@ -83,7 +83,7 @@ class ScopedData:
                 query = self.retrieval_chunks() + f"""
                     select id,family,document_name,chunk_content,metadata
                     from {relation} where family=%s and (
-                     to_tsvector('simple',coalesce(search_text,document_name||' '||chunk_content)) @@ plainto_tsquery('simple',%s)
+                     to_tsvector('simple',coalesce(search_text,document_name||' '||chunk_content)) @@ websearch_to_tsquery('simple',%s)
                      or exists (select 1 from jsonb_array_elements(%s::jsonb) as r
                        where (case r->>'kind' when 'article' then coalesce(metadata#>>'{{phase3c,article}}',metadata#>>'{{retrieval_v1,article_reference}}')
                         when 'clause' then metadata#>>'{{retrieval_v1,clause_reference}}'
@@ -91,7 +91,8 @@ class ScopedData:
                         else metadata#>>'{{retrieval_v1,instrument_id}}' end)=r->>'value'))
                     order by id limit %s
                 """
-                params = (data["p_family"], data["p_query"], Jsonb(data["p_references"]), min(data["p_limit"], 100))
+                params = (data["p_family"], data.get("p_terms") or data["p_query"],
+                          Jsonb(data["p_references"]), min(data["p_limit"], 100))
             elif name == "archive_overview":
                 query = CHUNKS + """select family as family_key,count(distinct document_id) as documents,
                     count(*) as chunks,max(created_at) as latest_added from scoped group by family"""
