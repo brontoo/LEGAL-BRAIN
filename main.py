@@ -1098,19 +1098,30 @@ def _attach_citations(draft: str, evidence: list) -> str:
         return draft
     try:
         system = SystemMessage(content=(
-            "مهمتك الوحيدة إخراج كتلة الأسانيد. اختر من المقاطع المعطاة اقتباساً "
-            "حرفياً لكل سند استخدمته في المسودة، في سطر مستقل بالصيغة: "
-            "REF :: الاقتباس الحرفي. ضع الأسطر بين [[الأسانيد]] و[[/الأسانيد]]. "
-            "لا تكتب أي شيء آخر، ولا تعِد صياغة الاقتباس."
+            "أخرِج JSON فقط بلا أي نص آخر: مصفوفة عناصر بالشكل "
+            '{"ref":"<المرجع>","quote":"<اقتباس حرفي من المقطع>"} '
+            "لكل سند استخدمته في المسودة. لا تُعِد صياغة الاقتباس، ولا تذكر "
+            "مرجعاً لم يرد في المقاطع."
         ))
         human = HumanMessage(content=(
             "المقاطع المتاحة:\n" + _evidence_text(evidence)
             + "\n\nالمسودة:\n" + draft[:6000]
         ))
-        reply = llm.invoke([system, human])
-        block = _extract_text(reply)
-        if block and "[[الأسانيد]]" in block:
-            return draft + "\n\n" + block
+        raw = _extract_text(llm.invoke([system, human])) or ""
+        start, end = raw.find("["), raw.rfind("]")
+        if start >= 0 and end > start:
+            items = json.loads(raw[start:end + 1])
+            lines = []
+            for item in items if isinstance(items, list) else []:
+                if not isinstance(item, dict):
+                    continue
+                ref = str(item.get("ref", "")).strip()
+                quote = str(item.get("quote", "")).strip()
+                if ref and len(quote) >= 12 and "\n" not in quote:
+                    lines.append(f"{ref} :: {quote}")
+            if lines:
+                return (draft + "\n\n[[الأسانيد]]\n" + "\n".join(lines)
+                        + "\n[[/الأسانيد]]")
     except Exception:  # Advisory: a failed block must not discard the draft.
         pass
     return draft
@@ -1159,6 +1170,11 @@ def _verify_round(final_text: str, evidence: list) -> tuple[str, dict]:
         ],
         # أسطر أسانيد لم تُقرأ: سند ضائع، ويُعرَض للتشخيص لا يُسقَط.
         "malformed_lines": parsed.malformed,
+        # Retrieved but never cited: shown as unverified sources, never as evidence.
+        "unverified_sources": [
+            {"ref": item.ref, "document_name": item.document_name}
+            for item in evidence
+        ] if (evidence and not parsed.has_block) else [],
         # ⚠️ **وهذا فحصٌ ثالث لا يقيسه `verify_citations` ولا `unbacked_article_refs`.**
         #
         # الأول يسأل: هل النصّ المقتبس موجود في المقاطع؟ والثاني: هل المادة
