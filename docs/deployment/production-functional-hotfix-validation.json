@@ -1,0 +1,147 @@
+{
+  "baseline_head": "5ca2c79019a05a5e4685adf647436285d096294a",
+  "local_origin_main": "5ca2c79019a05a5e4685adf647436285d096294a",
+  "branch_status": "detached baseline; release/vercel-integration preserved; no branches created or removed",
+  "candidate_commit": null,
+  "pushed": false,
+  "deployed": false,
+  "hosted_migrations": "11 applied per supplied evidence; not reverified; no migration changes",
+  "web_revision": null,
+  "worker_revision": null,
+  "vercel_deployment_id": null,
+  "primary_domain_verified": false,
+  "production_recovery_claimed": false,
+  "tests": {
+    "regression_cases": 1600,
+    "regression_passed": 1599,
+    "snapshot_git_metadata_skip": 1,
+    "original_checkout_module_health_passed": 7,
+    "new_unit_cases": 16,
+    "integration_modules": {
+      "test_chat_hotfix_integration": 4,
+      "test_contract_lifecycle": 13,
+      "test_drafting_studio": 9,
+      "test_enterprise_foundation": 12,
+      "test_functional_recovery": 5,
+      "test_knowledge_administration": 8,
+      "test_knowledge_hub": 7,
+      "test_knowledge_parser": 6,
+      "test_legal_mail": 14,
+      "test_legal_operations": 10,
+      "test_litigation": 13,
+      "test_owned_archive_recovery": 2,
+      "test_workpapers_governance": 12
+    },
+    "integration_total": 115,
+    "frontend_cases_passed": 10,
+    "browser": "passed; local production build with synthetic transport, including double Enter",
+    "lint": "passed",
+    "typescript": "passed",
+    "production_build": "passed, exit 0",
+    "diff_check": "passed"
+  },
+  "diff": {
+    "modified_files": 10,
+    "tracked_insertions": 235,
+    "tracked_deletions": 145,
+    "added_files_excluding_this_manifest": 12,
+    "added_lines_excluding_this_manifest": 914
+  },
+  "files_excluding_this_manifest": {
+    "attribution.py": {
+      "sha256": "8f1b454a7916cf0b4bbf2b00c79c9633e32742c67f4cc7c707e41017e44af441",
+      "lines": 586
+    },
+    "enterprise/ingress.py": {
+      "sha256": "1c19a191752849e8ee33e08688543b52da74fb4e4c28df7f2dd5221fcd122e12",
+      "lines": 338
+    },
+    "frontend/app/api/[...path]/route.ts": {
+      "sha256": "c200992c7c1d933b36730e3c3e4d393d3493fb6353e61452bff6bde3d89bd513",
+      "lines": 371
+    },
+    "frontend/app/chat/page.tsx": {
+      "sha256": "d92baccc9b2c597ea062e3c849e365dc13764b690f2c403e6536f12c18679ffb",
+      "lines": 427
+    },
+    "frontend/app/workspace/page.tsx": {
+      "sha256": "bdac6d14ad62079531f4c2f70eaef2a6734256ac8b6137b6db87a3adbd3ffcaf",
+      "lines": 4356
+    },
+    "frontend/components/chat-answer.tsx": {
+      "sha256": "3d86364d80656f7ba7e2b123415c9404c3fe7b55383c46a6dbf23926fcea6474",
+      "lines": 478
+    },
+    "frontend/components/review-panel.tsx": {
+      "sha256": "299d7bb6c0099f433b7a2d2c82d398f7bfd387db9a46fe4f846a21758f49bbd2",
+      "lines": 366
+    },
+    "legal_agent.py": {
+      "sha256": "5141a3c972eebce440248a9e1a0ebb45ac83a567d021428716df7f71f1e6f76f",
+      "lines": 569
+    },
+    "main.py": {
+      "sha256": "edfe320b05cce7248412a9753ab432e06010e6092c6969a8c2f0eb1d4a5d1cc2",
+      "lines": 3757
+    },
+    "tests/test_main.py": {
+      "sha256": "c3999c13cdd004281e3ce37eb5ba5daceaf6b76403998cf1f8a0834679f0bcb3",
+      "lines": 3561
+    },
+    "chat_execution.py": {
+      "sha256": "13da150fbaa9ca53552dd58bc0daa7d9059248d2a2c22a3d5705fbfd3ab51d00",
+      "lines": 40
+    },
+    "provider_execution.py": {
+      "sha256": "53e1a9add529b35b2f25a1333c4246361bf7af1f3d47b542188fc6df191ca84c",
+      "lines": 108
+    },
+    "frontend/lib/chat-session.ts": {
+      "sha256": "cebc948279804ad118b32a9b4db77a15887a74949575bd1f51f5e48f72358360",
+      "lines": 23
+    },
+    "frontend/lib/legal-timeouts.ts": {
+      "sha256": "ff5470c7bbcfaa2d2e86c8e263ee5584559f8c03748c282788bc6ceb55d8cbea",
+      "lines": 17
+    },
+    "frontend/lib/hotfix.test.cjs": {
+      "sha256": "9e4fd2ea1997f0c45d0f84f9a9e6929f03c9f45b1c30dfb5f6dbd6b9d4b582a4",
+      "lines": 121
+    },
+    "tests/test_production_hotfix.py": {
+      "sha256": "2696d9af8ae1d5bb28f2e8362946eb5521b23b9b4b9be6407d7f012b5c155754",
+      "lines": 168
+    },
+    "scripts/test_chat_hotfix_integration.py": {
+      "sha256": "26d0d6dc43c7c817fa9226d274cbd290f8fd3fd885974788b26e24069f6e417b",
+      "lines": 102
+    },
+    "scripts/test_hotfix_browser.py": {
+      "sha256": "f02ca4b6238e14366fff27e0c8b34d90f92e7d4be70b7670b3ec49d10319a459",
+      "lines": 127
+    },
+    "scripts/run_hotfix_integration.py": {
+      "sha256": "81b6d56546ea4efe036ed74c20c28d775bbdd1087fda3a2e016d5564a49ba73a",
+      "lines": 25
+    },
+    "scripts/qualify_production_hotfix.sh": {
+      "sha256": "8806cfcd07995283a2c3dc9255e7a90b87faca6fc1195fad62cc159b8dafa655",
+      "lines": 37
+    },
+    "scripts/qualify_hotfix_database.sh": {
+      "sha256": "e14a77ebde0ed8b1898cc5510ad8178568e96e121d3dfccaa087e087d68dc836",
+      "lines": 45
+    },
+    "docs/deployment/production-functional-hotfix.md": {
+      "sha256": "1c025f08f71237f3521d62d2e339723d180a68e459ebdc43e00179bb9273dd20",
+      "lines": 101
+    }
+  },
+  "limitations": [
+    "Exact two hosted Article 9 prose findings unavailable; representative regression fixtures only",
+    "Original hosted GoogleAPIError cause/status and live recovery remain unverified",
+    "Duplicate admission is process-local, not durable exactly-once delivery",
+    "Full authenticated real-source primary-domain acceptance pending"
+  ],
+  "raw_local_logs": ".venv/hotfix-evidence/"
+}

@@ -326,7 +326,18 @@ def extract_attributions(draft: str) -> list[tuple[str, str]]:
             # المقطع: المرجعان في جملة واحدة يفصل بينهما نصّان، فلا يُنسب إلى
             # الأول نصّ الثاني.
             end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
-            quote = _quote_from_tail(text[match.end() : end])
+            tail = text[match.end() : end]
+            # A legislative reference or explanation is not a claim of literal
+            # quotation. Still check explicit quotes, colon-led statutory text,
+            # and unquoted text introduced by a statutory quotation verb.
+            prefix = text[:match.start()]
+            literal = (_QUOTED_SPAN.search(tail) is not None
+                       or tail.lstrip().startswith(":")
+                       or re.search(r"(?:تنص|نصت|نصّ?ت|نص)\s*$", prefix)
+                       or re.match(r"\s*(?:تنص|نصها|نصّها|نصت)\b", tail))
+            if not literal:
+                continue
+            quote = _quote_from_tail(tail)
             if len(quote) < MIN_QUOTE_CHARS:
                 continue
             reference = match.group(0).strip()

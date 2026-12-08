@@ -542,8 +542,9 @@ def ensure_model_access():
 
 
 def chatbot_node(state: State):
-    ensure_model_access()
-    return {"messages": [llm_with_tools.invoke(state["messages"])]}
+    from provider_execution import invoke
+    return {"messages": [invoke(llm_with_tools, state["messages"],
+                                stage="generation", authorize=ensure_model_access)]}
 
 graph_builder = StateGraph(State)
 graph_builder.add_node("chatbot", chatbot_node)

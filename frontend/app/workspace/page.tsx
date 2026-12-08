@@ -1,6 +1,7 @@
 "use client";
 
 import { Studio } from "./studio/studio";
+import { LEGAL_CLIENT_TIMEOUT_MS } from "@/lib/legal-timeouts";
 import { previewFetch } from "@/lib/preview-fetch";
 import { DEMO_MODE, DEMO_PROMPT } from "@/lib/preview";
 
@@ -67,23 +68,8 @@ import {
 //   ٣) عنوان الخادم الحقيقي لم يعد جزءاً من حزمة الواجهة.
 const API_URL = "/api";
 
-// مهلة قصوى لتوليد المستند (المستندات الطويلة تستغرق وقتاً)
-/*
- * ⚠️ **والمهلة ارتفعت من ٣ دقائق إلى ١٠ — بعد أن صارت المراجعة الثانية جزءاً
- * من المسار.**
- *
- * وكانت ١٨٠٠٠٠ مللي بالضبط، والتوليد استغرق **٣.٠ دقيقة بالضبط** — فانتهت
- * المهلة **قبل أن يكتمل الختم**، وظهر للمستخدم «تعذّر إتمام الصياغة» **بعد أن
- * كان الخادم قد أنجز العمل فعلاً** (`POST /generate 200 OK`).
- *
- * ⚠️ وهو أسوأ خطأ في تجربة الاستخدام: **العمل ينجح ويُعرَض فاشلاً** — فيُعيد
- * المحامي المحاولة فيُهدر نداءين لا واحداً.
- *
- * ⚠️ والعلاج الصحيح ليس رفع الرقم بل **إعادة ضبط المهلة عند كل إطار يصل**
- * (فالخادم يُرسل مرحلة كل ثوانٍ). وهذا يحتاج تعديلاً في موضع الاستماع للبثّ،
- * **ويُترك لخطوة تالية** — ورفع السقف يُغلق الأثر الآن.
- */
-const GENERATION_TIMEOUT_MS = 600_000;
+// One bounded budget shared with chat; the gateway reports stream failures first.
+const GENERATION_TIMEOUT_MS = LEGAL_CLIENT_TIMEOUT_MS;
 
 type Status = "idle" | "processing" | "done" | "error";
 

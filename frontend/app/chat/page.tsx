@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { ChatSession } from "@/lib/chat-session";
+import { LEGAL_CLIENT_TIMEOUT_MS } from "@/lib/legal-timeouts";
 import { useWords } from "@/components/workspace-locale";
 import { previewFetch } from "@/lib/preview-fetch";
 import { DEMO_MODE, DEMO_QUESTION } from "@/lib/preview";
@@ -10,9 +12,8 @@ import { DEMO_MODE, DEMO_QUESTION } from "@/lib/preview";
  * ============================================================================
  * ⚠️ ما يبنيه هذا الملف، ولماذا بهذا الترتيب:
  *
- *   • **الشريط العلوي**: عنوان الصفحة وأثر الجلسة الجارية. الجلسة معرّف
- *     تُحفظ به المحاورة عند الخادم (`_get_history` في main.py)، فمن أعاد فتح
- *     الصفحة تابع المحاورة نفسها ولم يبدأ من الصفر.
+ *   • المحاورة مرتبطة بهوية المالك ونطاق العمل عند الخادم. يحتفظ المتصفح
+ *     بمعرّف الخادم في ذاكرة الصفحة فقط؛ إعادة فتحها تبدأ محاورة جديدة.
  *
  *   • **السؤال يُكتب في شريط مثبَّت أسفل الشاشة** — كما في كل محادثة، ولأنّ
  *     السؤال التالي هو الفعل المتوقَّع دائماً فلا يجوز أن يُطلب بالتمرير إلى
@@ -46,25 +47,8 @@ import { ChatAnswerView, readAnswer, type ChatAnswer } from "@/components/chat-a
 /** الوسيط على نفس الأصل — انظر `app/api/[...path]/route.ts`. */
 const API_URL = "/api";
 
-/**
- * سقف الانتظار — **نفس رقم مساحة الصياغة لا رقمٌ أقصر مُخترع هنا**.
- *
- * ⚠️ وسبب رفع مساحة الصياغة له إلى عشر دقائق موثَّق هناك (`app/workspace/page.tsx`):
- *    كانت ثلاث دقائق فانتهت **قبل أن يُتمّ الخادم عمله**، فقُرئ عملٌ ناجح
- *    فاشلاً وأُعيد النداء. وسؤال المحادثة يمرّ بالمسار نفسه من الاسترجاع
- *    والصياغة والتحقّق، فلا معنى لمهلة أقصر منه.
- */
-const CHAT_TIMEOUT_MS = 600_000;
-
-/**
- * مفتاح الجلسة — **مؤطَّر باسم الصفحة** كي لا يتصادم مع تفضيلات غيرها من
- * الصفحات (القاعدة نفسها في `library.view`).
- *
- * ⚠️ وهو **ليس سرّاً**: معرّف جلسة عشوائي يعيش في متصفّح صاحبه ويُرسل إلى
- *    الخادم ليصل الجواب بالسياق. ولو كان سرّاً لكان موضعه `.env.local` بلا
- *    بادئة `NEXT_PUBLIC_` — ولا يُخزَّن سرٌّ في `localStorage` أصلاً.
- */
-const SESSION_KEY = DEMO_MODE ? "demo.chat.session_id" : "chat.session_id";
+/** Browser budget includes the bounded gateway operation and identity checks. */
+const CHAT_TIMEOUT_MS = LEGAL_CLIENT_TIMEOUT_MS;
 
 type Turn = {
   id: string;
@@ -72,13 +56,6 @@ type Turn = {
   /** `null` ما دام السؤال بلا جواب بعد. */
   answer: ChatAnswer | null;
 };
-
-/** معرّف جلسة عشوائي — `crypto.randomUUID` كما في مساحة الصياغة، وباحتياط. */
-function newSessionId(): string {
-  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : `s-${Date.now()}`;
-}
 
 /** معرّف دورٍ داخل الشاشة — مفتاح React لا علاقة له بمعرّف الجلسة عند الخادم. */
 function newTurnId(): string {
@@ -126,30 +103,12 @@ export default function Chat() {
   /** الحال المعروضة أثناء الانتظار — تُبنى من مراحل النداء لا من مؤقّت وهمي. */
   const [notice, setNotice] = useState("");
 
-  /**
-   * ⚠️ **معرّف الجلسة في `useRef` لا في `useState`.**
-   *
-   * لأنّه لا يُرسم: تغيّره لا يستدعي إعادة عرض، وإبقاؤه في الحالة يجعل كل
-   * تحديث له إعادة رسم لا معنى لها. وهو **يُقرأ من `localStorage` بعد التركيب
-   * لا قبله**: القراءة في `useState` الأولي تُنتج اختلافاً بين ما رسمه الخادم
-   * وما يرسمه المتصفّح — وهو خطأ الترطيب الذي يُسقط الشجرة كلها.
-   */
-  const sessionRef = useRef("");
+  const sessionRef = useRef(new ChatSession());
 
   /** إلغاء الطلب الجاري — يُستعمل للخروج من الصفحة ولزرّ التوقّف معاً. */
   const abortRef = useRef<AbortController | null>(null);
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
-
-  /* استرجاع جلسة سابقة — بعد التركيب وحده (انظر التعليق على `sessionRef`). */
-  useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(SESSION_KEY);
-      if (stored) sessionRef.current = stored;
-    } catch {
-      /* التخزين قد يكون معطّلاً (وضع خاص/سياسة) — تُبدأ جلسة جديدة بلا خطأ */
-    }
-  }, []);
 
   /**
    * ⚠️ **وإلغاء الطلب عند الخروج من الصفحة ليس تجميلاً**: الطلب يبقى دقائق،
@@ -161,6 +120,28 @@ export default function Chat() {
     return () => abortRef.current?.abort();
   }, []);
 
+  // Revalidate when returning from another tab where login or scope may have changed.
+  useEffect(() => {
+    if (DEMO_MODE) return;
+    const controller = new AbortController();
+    const check = async () => {
+      if (!sessionRef.current.context) return;
+      try {
+        const response = await previewFetch("/api/enterprise/session", { cache: "no-store", signal: controller.signal });
+        const context = response.headers.get("x-conversation-context");
+        if ([401, 403].includes(response.status) || (response.ok && context && sessionRef.current.useContext(context))) {
+          abortRef.current?.abort();
+          abortRef.current = null;
+          sessionRef.current.clear();
+          setTurns([]); setSending(false); setNotice("");
+          setError(t(["Your session or workspace changed. Start a new conversation.", "تغيرت الجلسة أو مساحة العمل. ابدأ محادثة جديدة."]));
+        }
+      } catch { /* A network outage does not authorize resubmission. */ }
+    };
+    window.addEventListener("focus", check);
+    return () => { controller.abort(); window.removeEventListener("focus", check); };
+  }, [t]);
+
   /* التمرير إلى آخر دور — عند وصول جواب وعند بدء سؤال جديد. */
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
@@ -169,16 +150,12 @@ export default function Chat() {
   /**
    * إرسال سؤال.
    *
-   * ⚠️ **والسؤال يُقيَّد بالجلسة لا بالسؤال وحده**: الخادم يحفظ المحاورة في
-   *    `_sessions` بمفتاح `session_id`، وإرسال المعرّف نفسه هو وحده ما يجعل
-   *    السؤال الثاني يُقرأ على أنه **تكملة** لا سؤالاً مبتدئاً بلا سياق.
-   *
-   * ⚠️ **والمعرّف يُخزَّن بعد نجاح أول ردّ** لا قبله: جلسةٌ تُكتب في التخزين
-   *    ثم يفشل الطلب تبقى معلّقة بلا محاورة، فيبدأ المستخدم من سياق لا وجود له.
+   * أول طلب بلا معرّف؛ معرّف الخادم بعد النجاح وحده يسمح بإكمال المحاورة.
+   * لا إعادة إرسال تلقائية عند تغير النطاق أو فشل الاتصال.
    */
   const send = useCallback(async () => {
     const question = draft.trim();
-    if (!question || sending) return;
+    if (!question || sending || abortRef.current) return;
 
     const turnId = newTurnId();
     setTurns((current) => [...current, { id: turnId, question, answer: null }]);
@@ -196,52 +173,56 @@ export default function Chat() {
     }, CHAT_TIMEOUT_MS);
 
     try {
+      if (!DEMO_MODE) {
+        const identity = await previewFetch("/api/enterprise/session", { cache: "no-store", signal: controller.signal });
+        if (!identity.ok) {
+          sessionRef.current.reject(identity.status);
+          setTurns([]);
+          throw new Error(await readError(identity));
+        }
+        const context = identity.headers.get("x-conversation-context");
+        if (!context) throw new Error("session_unavailable");
+        if (sessionRef.current.useContext(context)) {
+          setTurns([]);
+          throw new Error(t(["Your session or workspace changed. Send your question as a new conversation.", "تغيرت الجلسة أو مساحة العمل. أرسل السؤال في محادثة جديدة."]));
+        }
+      }
       const response = await previewFetch(`${API_URL}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(DEMO_MODE ? {} : {
-          prompt: question,
-          /**
-           * ⚠️ والفراغ يعني «جلسة جديدة»: الخادم يفهم `None` فيولّد `"default"`
-           *    — وهي جلسة **مشتركة بين كل من لم يُرسل معرّفاً**، فيرى أحدهم
-           *    محاورة غيره. ولهذا يُولَّد المعرّف هنا قبل أول إرسال ولا يُترك
-           *    للخادم.
-           */
-          session_id: sessionRef.current || (sessionRef.current = newSessionId()),
-        }),
+        body: JSON.stringify(DEMO_MODE ? {} : sessionRef.current.body(question)),
         signal: controller.signal,
         cache: "no-store",
       });
 
-      if (!response.ok) throw new Error(await readError(response));
+      if (!response.ok) {
+        sessionRef.current.reject(response.status);
+        if ([401, 403, 404, 409].includes(response.status)) setTurns([]);
+        throw new Error(await readError(response));
+      }
 
       const payload: unknown = await response.json();
       const answer = readAnswer(payload);
 
-      /* الجلسة الفعلية كما أعادها الخادم — قد تكون هي ما أرسلناه، وقد تكون
-         معرّفاً أرسله هو؛ وفي الحالين هي التي تُكمل المحاورة. */
-      const returned =
-        typeof payload === "object" &&
-        payload !== null &&
-        typeof (payload as { session_id?: unknown }).session_id === "string"
-          ? (payload as { session_id: string }).session_id
-          : "";
-      if (returned) sessionRef.current = returned;
-
-      try {
-        if (sessionRef.current) {
-          window.localStorage.setItem(SESSION_KEY, sessionRef.current);
+      controller.signal.throwIfAborted();
+      if (!DEMO_MODE) {
+        const identity = await previewFetch("/api/enterprise/session", { cache: "no-store", signal: controller.signal });
+        const context = identity.headers.get("x-conversation-context");
+        if (!identity.ok || !context || sessionRef.current.useContext(context)) {
+          sessionRef.current.clear(); setTurns([]);
+          throw new Error(t(["The response cannot be displayed in the current session or workspace.", "لا يمكن عرض الرد في الجلسة أو مساحة العمل الحالية."]));
         }
-      } catch {
-        /* ⚠️ فشل الحفظ **لا يُترجم** إلى فشل الجواب: الجواب وصل في هذه
-           الجلسة فعلاً، وإظهار خطأ هنا يقول للمستخدم إنّ شيئاً لم يحدث. */
       }
+      controller.signal.throwIfAborted();
+      sessionRef.current.accept(payload);
 
       setTurns((current) =>
         current.map((turn) => (turn.id === turnId ? { ...turn, answer } : turn))
       );
       setNotice("");
     } catch (e) {
+      if (abortRef.current !== controller) return;
+      setDraft(question);
       if (isAbort(e)) {
         /**
          * ⚠️ **والتوقّف يُقال سببُه**: مهلة أم إلغاء المستخدم — وهما حالان
@@ -249,10 +230,10 @@ export default function Chat() {
          */
         if (timedOut) {
           setError(
-            "انتهت مدة الانتظار قبل أن يصل الجواب. الخادم قد يكون ما زال يعمل — أعد الإرسال أو اختصر السؤال."
+            "انتهت مدة الانتظار قبل أن يصل الجواب. قد يكون الخادم ما زال يعمل. تحقق من النتيجة قبل إعادة الإرسال."
           );
         } else {
-          setError("أُوقف الطلب قبل وصول الجواب. لم يُحفظ في المحاورة شيء.");
+          setError("أُوقف الطلب قبل وصول الجواب. قد يستمر الخادم في معالجة الطلب.");
         }
         /* السؤال بلا جواب: يُرفع من الشاشة بدل أن يُترك معلّقاً بلا نهاية. */
         setTurns((current) => current.filter((turn) => turn.id !== turnId));
@@ -264,10 +245,9 @@ export default function Chat() {
       }
     } finally {
       window.clearTimeout(timeoutId);
-      if (abortRef.current === controller) abortRef.current = null;
-      setSending(false);
+      if (abortRef.current === controller) { abortRef.current = null; setSending(false); }
     }
-  }, [draft, sending]);
+  }, [draft, sending, t]);
 
   /** كتابة جديدة ثم إرسال — والجلسة هي نفسها، فالمحاورة تستمرّ. */
   const onKeyDown = useCallback(
@@ -285,12 +265,9 @@ export default function Chat() {
   /** بدء محاورة جديدة — لا يمسح شيئاً من الأرشيف، ويسقط السياق وحده. */
   const startNewSession = useCallback(() => {
     abortRef.current?.abort();
-    sessionRef.current = "";
-    try {
-      window.localStorage.removeItem(SESSION_KEY);
-    } catch {
-      /* الحفظ قد يكون معطّلاً — والبدء الجديد يحصل في هذه الجلسة على أي حال */
-    }
+    abortRef.current = null;
+    setSending(false);
+    sessionRef.current.clear();
     setTurns([]);
     setError("");
     setNotice("");

@@ -32,6 +32,7 @@ import { AlertTriangle, Quote as QuoteGlyph, ShieldAlert } from "lucide-react";
 import { EngravedIcon } from "@/components/engraved-icon";
 import { Card } from "@/components/ui/card";
 import { stripMarkdownArtifacts } from "@/lib/strip-markdown";
+import { ReviewPanel, type ReviewReport } from "@/components/review-panel";
 
 /** سند أثبت الخادم أنه منقول حرفياً من مقطعٍ في الأرشيف — انظر `_verify_round`. */
 export type VerifiedCitation = {
@@ -91,6 +92,8 @@ export type ChatAnswer = {
   languageSummary: string;
   /** هل هذا نصّ التراجع المعلن من الخادم؟ */
   noAnswer: boolean;
+  reviewStatus: string;
+  review: ReviewReport | null;
 };
 
 /* ==============================================================================
@@ -147,6 +150,7 @@ export function readAnswer(payload: unknown): ChatAnswer {
   const source = isRecord(payload) ? payload : {};
   const report = isRecord(source.citations) ? source.citations : {};
   const language = isRecord(source.language) ? source.language : {};
+  const review = isRecord(source.review) ? source.review : null;
 
   const verified = readVerified(report.verified);
   const rejected = readRejected(report.rejected);
@@ -166,6 +170,20 @@ export function readAnswer(payload: unknown): ChatAnswer {
     unbacked: Array.isArray(report.unbacked_articles) ? report.unbacked_articles.length : 0,
     languageSummary: readText(language.summary),
     noAnswer: raw.includes(NO_ANSWER_NOTICE),
+    reviewStatus: isRecord(source.review) && source.review.failed === true ? "failed"
+      : isRecord(source.review) ? readText(source.review.status) || "not_run" : "not_run",
+    review: review ? {
+      summary: readText(review.summary), clean: review.clean === true,
+      failed: review.failed === true, status: readText(review.status),
+      error_count: readCount(review.error_count), notice_count: readCount(review.notice_count),
+      dropped: readCount(review.dropped),
+      findings: Array.isArray(review.findings) ? review.findings.filter(isRecord).map(item => ({
+        kind: ["fact", "omission", "unsupported", "arithmetic", "strength"].includes(String(item.kind))
+          ? item.kind as ReviewReport["findings"][number]["kind"] : "unsupported",
+        severity: item.severity === "error" ? "error" : "notice",
+        message: readText(item.message), quote: readText(item.quote), basis: readText(item.basis),
+      })) : [],
+    } : null,
   };
 }
 
@@ -364,6 +382,12 @@ export function ChatAnswerView({ answer }: { answer: ChatAnswer }) {
       )}
 
       {verdict}
+      <ReviewPanel report={answer.review} />
+      <p className="text-sm text-slate-400" role="status">
+        {answer.reviewStatus === "completed"
+          ? t(["Independent review completed. Inspect its findings; authorized human review is still required.", "اكتملت المراجعة المستقلة. افحص نتائجها؛ لا تزال مراجعة الإنسان المخوّل مطلوبة."])
+          : t(["Independent review failed, is incomplete or has not run. This response is a candidate requiring human review.", "تعذرت المراجعة المستقلة أو لم تكتمل أو لم تُجرَ. هذا الرد مرشح يتطلب مراجعة بشرية."])}
+      </p>
 
       {!answer.noAnswer && (
         <article

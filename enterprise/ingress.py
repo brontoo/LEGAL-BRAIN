@@ -249,7 +249,14 @@ class EnterpriseGuard:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         route = (scope["method"], scope["path"])
-        request_id = uuid4()
+        # Correlation is not an authorization input. Only a canonical UUID may
+        # cross the gateway; arbitrary header text never reaches logs/audit.
+        from uuid import UUID
+        headers = Headers(scope=scope)
+        try:
+            request_id = UUID(headers.get("x-request-id", ""))
+        except (ValueError, TypeError, AttributeError):
+            request_id = uuid4()
         scope.setdefault("state", {})["enterprise_request_id"] = request_id
 
         async def fail(status, code):

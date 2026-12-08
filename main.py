@@ -46,6 +46,9 @@ LEGAL-BRAIN — خادم الـ API (FastAPI)
 """
 
 import asyncio
+import time
+from provider_execution import bounded_execution
+from chat_execution import admit as admit_chat, DuplicateGeneration
 import json
 import os
 import secrets
@@ -1553,6 +1556,7 @@ def _revision_frame(
     return frame
 
 
+@bounded_execution
 def _stream_agent(
     messages: list,
     case_frame: Optional[dict] = None,
@@ -1951,24 +1955,30 @@ def _review_round(
         from legal_agent import ensure_model_access
 
         ensure_model_access()
-        raw = _message_text(llm.invoke(build_review_prompt(brief, draft, evidence_text)))
+        from provider_execution import invoke
+        raw = _message_text(invoke(llm, build_review_prompt(brief, draft, evidence_text),
+                                   stage="independent_review", authorize=ensure_model_access))
         outcome = parse_review(raw, draft, brief, evidence_text)
     except Exception as exc:  # noqa: BLE001
         print(f"\n[Review] ⚠️ تعذّرت المراجعة الثانية: {type(exc).__name__}")
         return {
             "summary": f"تعذّرت المراجعة الثانية: {type(exc).__name__}",
-            "clean": True,
+            "clean": False,
             "error_count": 0,
             "notice_count": 0,
             "dropped": 0,
             "findings": [],
             "failed": True,
+            "status": "failed",
         }, None
 
     report = summarize_review(outcome.findings, outcome.dropped)
     report["failed"] = False
+    report["status"] = "incomplete" if outcome.dropped else "completed"
+    if outcome.dropped:
+        report["clean"] = False
     print(f"\n[Review] 🛡️ اعتراضات: {report['error_count']} · ملاحظات: {report['notice_count']}")
-    return report, outcome
+    return report, outcome if not outcome.dropped else None
 
 
 def _redraft(text: str, errors, _attempt: int = 0) -> str:
@@ -1998,7 +2008,9 @@ def _redraft(text: str, errors, _attempt: int = 0) -> str:
     from legal_agent import ensure_model_access
 
     ensure_model_access()
-    return _message_text(llm.invoke(build_redraft_prompt(text, errors)))
+    from provider_execution import invoke
+    return _message_text(invoke(llm, build_redraft_prompt(text, errors),
+                                stage="redraft", authorize=ensure_model_access))
 
 
 def _run_agent_collect(messages: list) -> tuple[str, dict, dict]:
@@ -2029,13 +2041,17 @@ def _run_agent_collect(messages: list) -> tuple[str, dict, dict]:
     final_text = ""
     report: dict = {}
     language: dict = {}
+    review: dict = {"status": "not_run", "clean": False, "failed": False}
     for kind, payload in _stream_agent(messages, None, None, None, None):
         if kind == "citations":
             report = payload
         elif kind == "language":
             language = payload
+        elif kind == "review":
+            review = payload
         elif kind == "final":
             final_text = payload
+    report = {**report, "review": review}
     return final_text, report, language
 
 
@@ -2107,6 +2123,7 @@ async def _sse_generator(
         loop.call_soon_threadsafe(queue.put_nowait, item)
 
     def worker() -> None:
+        started = time.monotonic()
         try:
             if case_frame is not None:
                 emit({"type": "case", "report": case_frame})
@@ -2192,6 +2209,8 @@ async def _sse_generator(
                             }
                         )
         except Exception as exc:  # noqa: BLE001 — نُبلّغ العميل بأي فشل
+            from provider_execution import log_failure
+            log_failure(exc, "drafting_workspace", started)
             emit({"type": "error", "message": f"{type(exc).__name__}: تعذّر إكمال العملية. راجع إعدادات الخدمة."})
         finally:
             loop.call_soon_threadsafe(queue.put_nowait, sentinel)
@@ -2451,13 +2470,22 @@ async def chat_endpoint(req: ChatRequest):
             messages.extend((HumanMessage(content=turn["prompt"]), AIMessage(content=turn["answer"])))
         messages.append(HumanMessage(content=req.prompt))
         try:
-            answer, citations, language = await asyncio.to_thread(_run_agent_collect, messages)
+            started = time.monotonic()
+            with admit_chat(access, req.session_id, req.prompt):
+                answer, citations, language = await asyncio.to_thread(_run_agent_collect, messages)
+        except DuplicateGeneration:
+            raise HTTPException(429, "generation_in_progress", headers={"Retry-After": "30"}) from None
         except Exception as exc:
+            from provider_execution import log_failure
+            log_failure(exc, "chat", started)
             raise HTTPException(503, "generation_unavailable") from exc
         if not answer:
             raise HTTPException(503, "generation_unavailable")
         await asyncio.to_thread(conversations.append, access, record, req.prompt, answer, MAX_HISTORY_TURNS)
-        return {"response": answer, "session_id": str(record["id"]), "citations": citations, "language": language}
+        return {"response": answer, "session_id": str(record["id"]), "citations": citations, "language": language,
+                "review": citations.get("review", {"status": "not_run", "clean": False}) if isinstance(citations, dict)
+                          else {"status": "not_run", "clean": False},
+                "readiness": "human_review_required"}
 
     session_id = req.session_id or "default"
     history = _get_history(session_id)

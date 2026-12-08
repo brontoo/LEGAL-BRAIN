@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash, randomUUID } from "node:crypto";
+import { gatewayFailure, upstreamTimeout } from "@/lib/legal-timeouts";
 import { DEMO_MODE } from "@/lib/preview";
 import { resolveScope } from "@/lib/workspace-access";
 import { demoResponse } from "@/lib/demo-api";
@@ -9,6 +11,7 @@ import {
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+export const maxDuration = 300;
 
 const fixedRoutes = new Set([
   "GET health", "GET skills", "POST skills/resolve", "POST generate", "POST chat",
@@ -179,10 +182,15 @@ async function readBody(request: NextRequest, limit: number) {
 type Context = { params: Promise<{ path: string[] }> };
 
 async function proxy(request: NextRequest, context: Context): Promise<Response> {
+  const requestId = randomUUID();
+  const started = Date.now();
+  const correlatedProblem = (status: number, detail: string) => NextResponse.json(
+    { detail, request_id: requestId },
+    { status, headers: { "cache-control": "no-store", "x-request-id": requestId } });
   const { path } = await context.params;
   if (DEMO_MODE) return demoResponse(request, path);
   const method = request.method;
-  if (!allowed(method, path)) return problem(404, "route_unavailable");
+  if (!allowed(method, path)) return correlatedProblem(404, "route_unavailable");
   const route = path.join("/");
   if (route === "health") {
     try {
@@ -191,19 +199,20 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
         return NextResponse.json({ status: "ok" }, { headers: { "cache-control": "no-store" } });
       }
     } catch { /* The public health response exposes no upstream diagnostics. */ }
-    return problem(503, "service_unavailable");
+    return correlatedProblem(503, "service_unavailable");
   }
   const writes = method !== "GET";
-  if (writes && !trustedOrigin(request)) return problem(403, "origin_denied");
+  if (writes && !trustedOrigin(request)) return correlatedProblem(403, "origin_denied");
 
   const token = request.cookies.get(SESSION_COOKIE)?.value ?? "";
   const login = route === "enterprise/login";
-  if (!login && !sessionToken.test(token)) return problem(401, "session_required");
+  if (!login && !sessionToken.test(token)) return correlatedProblem(401, "session_required");
 
   const headers = new Headers();
+  headers.set("x-request-id", requestId);
   if (login) {
     const key = process.env.LEGAL_BRAIN_INGRESS_KEY ?? "";
-    if (key.length < 32) return problem(503, "identity_unavailable");
+    if (key.length < 32) return correlatedProblem(503, "identity_unavailable");
     headers.set("x-legal-brain-service", key);
   } else {
     headers.set("authorization", `Bearer ${token}`);
@@ -211,10 +220,17 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
   const savedScope = request.cookies.get(SCOPE_COOKIE)?.value ?? "";
   let scope = savedScope.split(".");
   if (!login && !uuid.test(scope[1] ?? "") && !["enterprise/session", "enterprise/logout", "enterprise/selection"].includes(route)) {
-    const session = await upstreamSession(token).catch(() => null);
-    if (!session?.ok) return problem(session?.status === 401 ? 401 : 502, "session_unavailable");
-    const selected = resolveScope(await session.json() as Profile, savedScope);
-    if (selected?.entity) scope = [selected.organization.id, selected.entity.id];
+    try {
+      const session = await upstreamSession(token);
+      if (!session.ok) return correlatedProblem([401,403].includes(session.status) ? session.status : 502, "session_unavailable");
+      const selected = resolveScope(await session.json() as Profile, savedScope);
+      if (selected?.entity) scope = [selected.organization.id, selected.entity.id];
+    } catch (error) {
+      const failure = gatewayFailure(error, request.signal.aborted);
+      console.warn(JSON.stringify({ event: "gateway_session_failure", request_id: requestId,
+        category: failure.detail, duration_ms: Date.now() - started }));
+      return correlatedProblem(failure.status, failure.detail);
+    }
   }
   ["organization", "entity", "matter"].forEach((name, index) => {
     if (uuid.test(scope[index] ?? "")) headers.set(`x-legal-brain-${name}`, scope[index]);
@@ -227,7 +243,7 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
     if (writes) body = await readBody(request, login ? 4096 : path.at(-1) === "versions" ? 1_450_000 : 650_000);
   } catch (error) {
     return error instanceof Error && error.message === "body_timeout"
-      ? problem(408, "request_timeout") : problem(413, "request_too_large");
+      ? correlatedProblem(408, "request_timeout") : correlatedProblem(413, "request_too_large");
   }
 
   try {
@@ -236,11 +252,11 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
     }
     const upstream = await fetch(`${backend}/${route}${request.nextUrl.search}`, {
       method, headers, body, cache: "no-store", redirect: "error",
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(route === "generate" ? 180_000 : 60_000)]),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(upstreamTimeout(method, route))]),
     });
     if (login && upstream.ok) {
       const result = await upstream.json();
-      if (!sessionToken.test(result.session)) return problem(502, "identity_unavailable");
+      if (!sessionToken.test(result.session)) return correlatedProblem(502, "identity_unavailable");
       const session = await upstreamSession(result.session).catch(() => null);
       const selected = session?.ok ? resolveScope(await session.json() as Profile, savedScope) : undefined;
       const response = NextResponse.json({ signed_in: true, scope_ready: !!selected?.entity }, { headers: { "cache-control": "no-store" } });
@@ -257,14 +273,52 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
       return response;
     }
     const output = new Headers({ "cache-control": "no-store, no-transform", "x-accel-buffering": "no" });
+    output.set("x-request-id", requestId);
+    if (route === "enterprise/session" && upstream.ok) {
+      // An opaque browser context marker, never logged; changes with identity/session/scope.
+      output.set("x-conversation-context", createHash("sha256").update(token + ":" + savedScope).digest("hex"));
+    }
     for (const name of ["content-type", "content-disposition", "x-content-type-options", "x-request-id",
       "x-document-sha256", "x-document-version", "x-content-digest", "x-legal-skill-status", "x-legal-skill", "x-legal-skill-version", "retry-after"]) {
       const value = upstream.headers.get(name);
       if (value) output.set(name, value);
     }
-    return new Response(upstream.body, { status: upstream.status, headers: output });
-  } catch {
-    return problem(502, "service_unavailable");
+    const content = upstream.headers.get("content-type") ?? "";
+    let responseBody: BodyInit | null;
+    if (content.includes("text/event-stream") && upstream.body) {
+      const reader = upstream.body.getReader();
+      responseBody = new ReadableStream({
+        async pull(controller) {
+          try {
+            const next = await reader.read();
+            if (next.done) controller.close();
+            else controller.enqueue(next.value);
+          } catch (error) {
+            const failure = gatewayFailure(error, request.signal.aborted);
+            console.warn(JSON.stringify({ event: "gateway_stream_failure", request_id: requestId,
+              category: failure.detail, duration_ms: Date.now() - started }));
+            // Headers have already been delivered; use the existing SSE error contract.
+            controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({type:"error", message:failure.detail, request_id:requestId})}\n\n`));
+            controller.close();
+          }
+        },
+        cancel(reason) { return reader.cancel(reason); },
+      });
+    } else {
+      responseBody = await upstream.arrayBuffer();
+    }
+    console.info(JSON.stringify({ event: "gateway_result", request_id: requestId,
+      upstream_request_id: uuid.test(upstream.headers.get("x-request-id") ?? "") ? upstream.headers.get("x-request-id") : null,
+      operation: route === "chat" || route === "generate" ? route : "enterprise",
+      status: upstream.status, duration_ms: Date.now() - started }));
+    // Consume non-streamed responses here so body timeouts get a structured error.
+    return new Response(responseBody,
+      { status: upstream.status, headers: output });
+  } catch (error) {
+    const failure = gatewayFailure(error, request.signal.aborted);
+    console.warn(JSON.stringify({ event: "gateway_failure", request_id: requestId,
+      category: failure.detail, status: failure.status, duration_ms: Date.now() - started }));
+    return correlatedProblem(failure.status, failure.detail);
   }
 }
 

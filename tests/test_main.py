@@ -2749,7 +2749,8 @@ class TestBriefingFrame(MainTestBase):
             event for event in events if event["type"] == "review"
         )["report"]
         self.assertTrue(review_frame["failed"])
-        self.assertTrue(review_frame["clean"], "الطُعم: فشلٌ يقول إنّه نظيف")
+        self.assertFalse(review_frame["clean"], "A failed review must never be clean")
+        self.assertEqual(review_frame["status"], "failed")
         self.assertEqual(review_frame["error_count"], 0)
 
         # ٢) والتقرير لا يقرؤه نظافة.

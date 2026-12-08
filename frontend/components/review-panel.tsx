@@ -11,10 +11,8 @@
  * في الشكل. ولو عُرضتا بلون واحد لصار الفشل علامةً على السلامة — وهو أسوأ من
  * عدم عرض اللوحة أصلاً، لأن المحامي يتعلّم أن يقرأها.
  *
- * ⚠️ و`failed` في الشكل يصل `true` ومعه `clean: true` و`error_count: 0`
- * (انظر `_review_round` في main.py): الخادم لا يُسقط التوليد إذا فشل المُراجع،
- * لكنه يعلنه. فقراءة `clean` وحدها هنا **تكذب على المحامي بصدق** — وهذا
- * بالضبط ما يمنعه تقديم `failed` على `clean` في هذا الملف.
+ * الفشل وعدم اكتمال المراجعة يمنعان وصفها بالسلامة. تبقى أولوية `failed`
+ * على `clean` لحماية العرض من التقارير القديمة ذات الحالة المتناقضة.
  *
  * ⚠️ و`dropped` هو **أمانة اللوحة**: عدد الاعتراضات التي أُسقطت لأن نصّها لم
  * يثبت في المسودّة ولا في الموجز. وهو مقياس ما حاول المُراجع أن يؤلّفه، فلا
@@ -62,6 +60,7 @@ export type ReviewFinding = {
 
 /** تقرير المراجعة الثانية كما يبثّه `_review_round` في main.py. */
 export type ReviewReport = {
+  status?: string;
   summary: string;
   clean: boolean;
   error_count: number;
@@ -223,11 +222,11 @@ export function ReviewPanel({ report }: { report: ReviewReport | null }) {
   /*
    * ⚠️ وترتيب الفحص مقصود: `failed` **أولاً**، قبل `clean`.
    *
-   * لأن الخادم يُرسل `clean: true` و`error_count: 0` مع الفشل، فلو قُرئت
+   * لأن الخادم القديم كان يرسل `clean: true` و`error_count: 0` مع الفشل، فلو قُرئت
    * `clean` أولاً لعُرض الفشل كمسودّة سليمة — وهي الكذبة الوحيدة التي يمنعها
    * هذا الملف. و«تعذّرت المراجعة» حالةٌ ثالثة لا نظير لها في `clean`.
    */
-  const failed = report.failed === true;
+  const failed = report.failed === true || report.status === "failed";
   const findings = Array.isArray(report.findings) ? report.findings : [];
   const errors = findings.filter((item) => item.severity === "error");
   const notices = findings.filter((item) => item.severity === "notice");
@@ -246,10 +245,12 @@ export function ReviewPanel({ report }: { report: ReviewReport | null }) {
   // تقرير فارغ تماماً: لا فشل يُعلن، ولا حكم يُقال، ولا ملاحظة تُعرض.
   if (!failed && findings.length === 0 && !report.summary) return null;
 
-  const clean = !failed && report.clean === true && findings.length === 0;
+  const incomplete = report.status === "incomplete" || report.status === "not_run" || report.dropped > 0;
+  const clean = !failed && !incomplete && report.clean === true && findings.length === 0;
 
   return (
     <div className="border-t border-slate-200 bg-slate-50 p-6 space-y-4">
+      {incomplete && <p role="status" className="text-sm text-slate-700">المراجعة غير مكتملة — يلزم فحص بشري. / Review incomplete — human review required.</p>}
       {/*
         ⚠️ والحالات الثلاث العليا تفترق **بنصّها وأيقونتها أولاً**، ثم بلونها:
         رمادي هادئ للفشل، ونحاسي مغلق للسلامة، وأحمر الختم للخطأ الذي يمنع
@@ -276,7 +277,7 @@ export function ReviewPanel({ report }: { report: ReviewReport | null }) {
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            {errors.length > 0 ? (
+            {errors.length > 0 || incomplete ? (
               <ShieldAlert className="w-5 h-5 text-seal" />
             ) : (
               <ShieldCheck className="w-5 h-5 text-amber-700" />
