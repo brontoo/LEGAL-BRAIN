@@ -1088,6 +1088,34 @@ def _build_messages(
     return [SystemMessage(content=SYSTEM_PROMPT_CITED), HumanMessage(content=user_content)]
 
 
+def _attach_citations(draft: str, evidence: list) -> str:
+    """Ask the model once for the citation block when it was retrieved but omitted.
+
+    Prompt rules alone did not make the block appear; this is a narrow, single
+    extra call that only writes the block (never edits the document body).
+    """
+    if not evidence or parse_citations(draft).has_block:
+        return draft
+    try:
+        system = SystemMessage(content=(
+            "مهمتك الوحيدة إخراج كتلة الأسانيد. اختر من المقاطع المعطاة اقتباساً "
+            "حرفياً لكل سند استخدمته في المسودة، في سطر مستقل بالصيغة: "
+            "REF :: الاقتباس الحرفي. ضع الأسطر بين [[الأسانيد]] و[[/الأسانيد]]. "
+            "لا تكتب أي شيء آخر، ولا تعِد صياغة الاقتباس."
+        ))
+        human = HumanMessage(content=(
+            "المقاطع المتاحة:\n" + _evidence_text(evidence)
+            + "\n\nالمسودة:\n" + draft[:6000]
+        ))
+        reply = llm.invoke([system, human])
+        block = _extract_text(reply)
+        if block and "[[الأسانيد]]" in block:
+            return draft + "\n\n" + block
+    except Exception:  # Advisory: a failed block must not discard the draft.
+        pass
+    return draft
+
+
 def _verify_round(final_text: str, evidence: list) -> tuple[str, dict]:
     """
     يحكم على استشهادات الجولة، ويُرجع (المستند النظيف, تقرير الأسانيد).
@@ -1649,6 +1677,8 @@ def _stream_agent(
         evidence = collected.evidence
 
     if final_text:
+        if evidence:
+            final_text = _attach_citations(final_text, evidence)
         # ترتيب المراجعة يتبع فريق `smart_office.py` نفسه:
         #   مُسوَدَّة أفندي (الصياغة) ← المفتش ثُغرة (الأسانيد)
         #   ← سيبويه المُكشّر (الصياغة اللغوية) ← أبو الختم (ختم الجودة الداخلي)
