@@ -135,8 +135,8 @@ try {
     Ok "API: $($health.Content.Trim())"
     $proxy = Wait-Health "$domain/api/health"
     Ok "Gateway: $($proxy.Content.Trim())"
-    $home = Invoke-WebRequest -Uri $domain -UseBasicParsing -TimeoutSec 30
-    if ($home.StatusCode -ne 200) { Fail 'Homepage did not return 200' }
+    $landing = Invoke-WebRequest -Uri $domain -UseBasicParsing -TimeoutSec 30
+    if ($landing.StatusCode -ne 200) { Fail 'Homepage did not return 200' }
     Ok 'Homepage 200'
 
     Write-Host "`n================ RELEASE REPORT ================" -ForegroundColor Yellow
