@@ -1,5 +1,6 @@
 import contextlib
 import contextvars
+import json
 import os
 from typing import Annotated, Iterator, Optional
 
@@ -330,6 +331,15 @@ def _search(tool_key: str, query: str) -> str:
                 return _search(tool_key, query)
         request = RetrievalRequest(query, tool_key, session.context)
         result = HybridRetrievalEngine(get_supabase(model_context=True), encode_query).search(request, session)
+        # Structured retrieval trace: counts and statuses only, never legal text.
+        print(json.dumps({"event": "retrieval", "tool": tool_key, "status": result.status,
+                          "candidates": len(result.candidates),
+                          "branches": {name: (info or {}).get("count")
+                                       for name, info in (result.diagnostics.get("branches") or {}).items()},
+                          "filtered": result.diagnostics.get("filtered"),
+                          "invalid": result.diagnostics.get("invalid_metadata"),
+                          "failures": result.diagnostics.get("failure_categories")},
+                         ensure_ascii=False))
         if not result.candidates:
             return ("لم تتوفر مصادر مؤهلة؛ تحقق من نطاق البحث والمصادر المتاحة."
                     if result.status in ("no_eligible_sources", "empty_query", "unsupported_jurisdiction")
