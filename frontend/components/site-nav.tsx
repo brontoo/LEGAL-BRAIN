@@ -10,18 +10,26 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { changeWorkspaceLocale, useWords, useWorkspaceLocale } from "./workspace-locale";
 import { DEMO_MODE } from "@/lib/preview";
-import { isModule, modules, type ModuleId, type Words } from "@/lib/workspace-modules";
+import { hubForModule, hubs, isModule, modules, type HubId, type ModuleId, type Words } from "@/lib/workspace-modules";
 
 const icons = { Building2, CalendarDays, FilePenLine, Files, LibraryBig, Mail, MessagesSquare, Scale, Table2, UsersRound };
-const groups = {
-  workspace: ["Workspace", "مساحة العمل"],
-  research: ["Legal intelligence", "المعرفة والصياغة"],
-  management: ["Legal management", "الإدارة القانونية"],
-  operations: ["Operations", "العمليات"],
-} satisfies Record<string, Words>;
+
+/** Contextual operations links only while the operations hub is open. */
+const operationViews = [
+  { key: "calendar", label: ["Calendar", "التقويم"] },
+  { key: "my", label: ["My tasks", "مهامي"] },
+  { key: "requests", label: ["Internal requests", "الطلبات الداخلية"] },
+] as const satisfies readonly { key: string; label: Words }[];
 
 export function ModuleIcon({ module, size = 18 }: { module: ModuleId; size?: number }) {
   const Icon = icons[modules[module].icon];
+  return <Icon size={size} aria-hidden />;
+}
+
+/** Hub icons are declared once in the module map and resolved here. */
+export function HubIcon({ hub, size = 20 }: { hub: HubId; size?: number }) {
+  const meta = hubs.find(item => item.id === hub);
+  const Icon = icons[(meta?.icon ?? "MessagesSquare") as keyof typeof icons];
   return <Icon size={size} aria-hidden />;
 }
 
@@ -53,10 +61,17 @@ export function WorkspaceShell({ children, signedIn, scopeName, name, permission
   const route = pathname.split("/")[1];
   const viewed = route==="explore" ? pathname.split("/")[2] : route;
   const activeModule = isModule(viewed) ? viewed : undefined;
-  const current = activeModule ? modules[activeModule].name : route === "foundation" ? ["Workspace settings","إعدادات مساحة العمل"] as const :
-    route === "login" ? ["Sign in","تسجيل الدخول"] as const : route === "credits" ? ["Credits","الإسناد والرخص"] as const : ["Overview","نظرة عامة"] as const;
+  const activeHub = activeModule ? hubForModule(activeModule) : undefined;
+  const activeHubMeta = activeHub ? hubs.find(hub => hub.id === activeHub) : undefined;
+  const current: Words = activeModule ? modules[activeModule].name :
+    route === "foundation" ? ["Workspace settings","إعدادات مساحة العمل"] as const :
+    route === "login" ? ["Sign in","تسجيل الدخول"] as const :
+    route === "credits" ? ["Credits","الإسناد والرخص"] as const : ["Overview","نظرة عامة"] as const;
   const label = words(["Primary navigation", "التنقل الرئيسي"]);
   const searchLabel = words(DEMO_MODE ? ["Search sample archive","ابحث في الأرشيف النموذجي"] : ["Search legal sources","ابحث في المراجع القانونية"]);
+  const overview = words(["Overview","نظرة عامة"]);
+  const hubListLabel = words(["Work hubs","محاور العمل"]);
+
   return <div className="lb-frame" data-compact={compact} data-mobile={mobile}>
     <a href="#workspace-content" className="lb-skip">{words(["Skip to content","انتقل إلى المحتوى"])}</a>
     {mobile && <button type="button" className="lb-overlay" aria-label={words(["Close navigation","أغلق التنقل"])} onClick={()=>setMobile(false)}/>}
@@ -75,31 +90,55 @@ export function WorkspaceShell({ children, signedIn, scopeName, name, permission
           aria-label={words(["Close navigation","أغلق التنقل"])}><X size={19}/></button>
       </div>
       <nav className="lb-nav" aria-label={label}>
-        {Object.entries(groups).map(([group, title])=><section key={group}>
-          <h2>{words(title)}</h2>
-          {group==="workspace"&&<Link href="/" className="lb-nav-link" title={words(["Overview","نظرة عامة"])}
-            aria-current={pathname==="/"?"page":undefined} onClick={()=>setMobile(false)}>
-            <House size={18} aria-hidden/><span>{words(["Overview","نظرة عامة"])}</span>
-          </Link>}
-          {(Object.keys(modules) as ModuleId[]).filter(id=>modules[id].group===group).map(id=>
-            <Link key={id} href={"/"+id} prefetch={false} onClick={()=>setMobile(false)} className="lb-nav-link" title={words(modules[id].name)}
-              aria-current={activeModule===id?"page":undefined}>
-              <ModuleIcon module={id}/><span>{words(modules[id].name)}</span>
-            </Link>)}
-          {group==="research" && permissions.includes("knowledge.review") &&
-            <Link href="/library?view=admin" prefetch={false} className="lb-subnav-link" onClick={()=>setMobile(false)}>
-              {words(["Knowledge administration","إدارة المعرفة"])}
-            </Link>}
-          {group==="operations" && signedIn && [["calendar","Calendar","التقويم"],["my","My tasks","مهامي"],["requests","Internal requests","الطلبات الداخلية"]].map(([key,en,ar])=>
-            <Link className="lb-subnav-link" key={key} href={`/operations?view=${key}`} onClick={()=>setMobile(false)}>{words([en,ar])}</Link>)}
-        </section>)}
+        <Link href="/" className="lb-nav-link lb-nav-home" aria-label={overview}
+          aria-current={pathname==="/"?"page":undefined} onClick={()=>setMobile(false)}>
+          <House size={18} aria-hidden/><span>{overview}</span>
+        </Link>
+        <ul className="lb-hub-list" aria-label={hubListLabel}>
+          {hubs.map(hub=>{
+            const active = activeHub===hub.id;
+            const first = hub.modules[0];
+            return <li key={hub.id} className="lb-hub">
+              <Link href={"/"+first} prefetch={false} onClick={()=>setMobile(false)}
+                className={active?"lb-hub-link lb-hub-link-active":"lb-hub-link"} aria-label={words(hub.name)}
+                aria-describedby={`hub-desc-${hub.id}`} aria-current={pathname===`/${first}`?"page":undefined}
+                title={`${words(hub.name)} — ${words(hub.description)}`}>
+                <span className="lb-hub-icon"><HubIcon hub={hub.id} size={19}/></span>
+                <span className="lb-hub-copy">
+                  <span className="lb-hub-name">{words(hub.name)}</span>
+                  <span className="lb-hub-desc" id={`hub-desc-${hub.id}`}>{words(hub.description)}</span>
+                </span>
+              </Link>
+              {active && <div className="lb-hub-sub">
+                <span className="lb-hub-subtitle">{words(["In this hub","داخل المحور"])}</span>
+                {(hub.modules as readonly ModuleId[]).map(id=><Link key={id} href={"/"+id} prefetch={false} onClick={()=>setMobile(false)}
+                  className="lb-hub-sublink" aria-current={activeModule===id?"page":undefined}>
+                  <ModuleIcon module={id} size={16}/><span>{words(modules[id].name)}</span>
+                </Link>)}
+                {hub.id==="research" && permissions.includes("knowledge.review") &&
+                  <Link href="/library?view=admin" prefetch={false} onClick={()=>setMobile(false)} className="lb-hub-sublink lb-hub-sublink-quiet">
+                    <Settings2 size={15} aria-hidden/><span>{words(["Knowledge administration","إدارة المعرفة"])}</span>
+                  </Link>}
+                {hub.id==="operations" && signedIn && <>
+                  <span className="lb-hub-subtitle">{words(["Shortcuts","اختصارات"])}</span>
+                  {operationViews.map(item=><Link key={item.key} href={`/operations?view=${item.key}`} prefetch={false}
+                    onClick={()=>setMobile(false)} className="lb-hub-sublink lb-hub-sublink-quiet">
+                    <span className="lb-hub-dot" aria-hidden /><span>{words(item.label)}</span>
+                  </Link>)}
+                </>}
+              </div>}
+            </li>;
+          })}
+        </ul>
       </nav>
       <div className="lb-aside-footer">
         {!DEMO_MODE && signedIn && <Link href="/foundation" prefetch={false} onClick={()=>setMobile(false)}
-          className="lb-nav-link" title={words(["Workspace settings","إعدادات مساحة العمل"])}>
+          className="lb-nav-link" title={words(["Workspace settings","إعدادات مساحة العمل"])}
+          aria-label={words(["Workspace settings","إعدادات مساحة العمل"])}>
           <Settings2 size={18}/><span>{words(["Workspace settings","إعدادات مساحة العمل"])}</span>
         </Link>}
-        <Link className="lb-credits" href="/credits" onClick={()=>setMobile(false)}>{words(["Credits and licences","الإسناد والرخص"])}</Link>
+        <Link className="lb-credits" href="/credits" onClick={()=>setMobile(false)}
+          aria-label={words(["Credits and licences","الإسناد والرخص"])}>{words(["Credits and licences","الإسناد والرخص"])}</Link>
       </div>
     </aside>
     <div className="lb-body">
@@ -109,6 +148,10 @@ export function WorkspaceShell({ children, signedIn, scopeName, name, permission
             aria-expanded={mobile} aria-controls="workspace-navigation" onClick={()=>setMobile(!mobile)}><Menu size={22}/></button>
           <nav className="lb-breadcrumb" aria-label={words(["Breadcrumb","مسار التنقل"])}>
             <Link href="/">{words(["Workspace","مساحة العمل"])}</Link>
+            {activeHubMeta && <>
+              <ChevronRight size={14} aria-hidden className="lb-arrow"/>
+              <Link href={"/"+activeHubMeta.modules[0]} prefetch={false}>{words(activeHubMeta.name)}</Link>
+            </>}
             <ChevronRight size={14} aria-hidden className="lb-arrow"/>
             <span aria-current="page">{words(current)}</span>
           </nav>

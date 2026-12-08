@@ -204,7 +204,10 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
   const writes = method !== "GET";
   if (writes && !trustedOrigin(request)) return correlatedProblem(403, "origin_denied");
 
-  const token = request.cookies.get(SESSION_COOKIE)?.value ?? "";
+  // The middleware may mint an open-access session and forward it as a bearer
+  // header on the very first request, before the cookie exists in the browser.
+  const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "")
+    || request.cookies.get(SESSION_COOKIE)?.value || "";
   const login = route === "enterprise/login";
   if (!login && !sessionToken.test(token)) return correlatedProblem(401, "session_required");
 

@@ -16,3 +16,51 @@ export type Words = readonly [string, string];
 export function isModule(value: string): value is ModuleId {
   return Object.hasOwn(modules, value);
 }
+
+/**
+ * Four hubs are the primary navigation layer. Modules keep their existing
+ * ids, groups, icons and summaries; this is only a grouping read on top of
+ * them, so callers cannot drift from the real module map.
+ */
+export type HubId = "work" | "research" | "files" | "operations";
+
+export const hubs = [
+  {
+    id: "work",
+    name: ["Work", "اعمل"],
+    description: ["Assistant, drafting and review.", "المساعد والصياغة والمراجعة."],
+    icon: "MessagesSquare",
+    modules: ["chat", "workspace"],
+  },
+  {
+    id: "research",
+    name: ["Research", "ابحث"],
+    description: ["Authorities, passages and sources.", "المراجع والمقاطع ومصادرها."],
+    icon: "LibraryBig",
+    modules: ["library"],
+  },
+  {
+    id: "files",
+    name: ["Files", "الملفات"],
+    description: ["Contracts, cases, corporate and mail.", "العقود والقضايا والشركات والبريد."],
+    icon: "Files",
+    modules: ["contracts", "litigation", "corporate", "mail", "workpapers"],
+  },
+  {
+    id: "operations",
+    name: ["Operations", "تابِع"],
+    description: ["Deadlines, tasks and internal requests.", "المواعيد والمهام والطلبات."],
+    icon: "CalendarDays",
+    modules: ["operations"],
+  },
+] as const satisfies readonly {
+  id: HubId;
+  name: Words;
+  description: Words;
+  icon: string;
+  modules: readonly ModuleId[];
+}[];
+
+export function hubForModule(module: ModuleId): HubId | undefined {
+  return hubs.find(hub => (hub.modules as readonly ModuleId[]).includes(module))?.id;
+}

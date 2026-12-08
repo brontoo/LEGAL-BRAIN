@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DEMO_MODE } from "@/lib/preview";
+import { OPEN_ACCESS, openSession } from "@/lib/open-access";
 import { cookieOptions, SCOPE_COOKIE, SESSION_COOKIE, sessionToken, upstreamSession, type Profile } from "@/lib/enterprise-server";
 import { resolveScope } from "@/lib/workspace-access";
 import { isModule } from "@/lib/workspace-modules";
@@ -25,16 +26,37 @@ export async function proxy(request: NextRequest) {
     }
     return NextResponse.next();
   }
+  // Open access: mint a hidden session before any page decision so visitors
+  // never meet a sign-in screen. Inert unless the backend identity is set.
+  let token = request.cookies.get(SESSION_COOKIE)?.value ?? "";
+  let minted = false;
+  if (!sessionToken.test(token) && OPEN_ACCESS) {
+    const fresh = await openSession();
+    if (fresh) {
+      token = fresh;
+      minted = true;
+    }
+  }
+  const upstreamHeaders = new Headers(request.headers);
+  if (minted) upstreamHeaders.set("authorization", `Bearer ${token}`);
+  const pass = () => {
+    const passed = NextResponse.next({ request: { headers: upstreamHeaders } });
+    if (minted) passed.cookies.set(SESSION_COOKIE, token, { ...cookieOptions, maxAge: 1800 });
+    return passed;
+  };
+
   // These public pages and the independently guarded API never use the page-session redirect.
-  if (["","api","office","explore","login"].includes(moduleId)) return NextResponse.next();
-  const token = request.cookies.get(SESSION_COOKIE)?.value ?? "";
+  if (["", "api", "office", "explore", "login"].includes(moduleId)) {
+    if (moduleId === "login" && OPEN_ACCESS) return NextResponse.redirect(new URL("/", request.url));
+    return pass();
+  }
   const response = sessionToken.test(token) ? await upstreamSession(token).catch(() => null) : null;
   if (response?.ok) {
     const profile: Profile = await response.json();
     const saved = request.cookies.get(SCOPE_COOKIE)?.value ?? "";
     const scope = resolveScope(profile, saved);
     if (path === "/foundation" || scope?.entity) {
-      const next = NextResponse.next();
+      const next = pass();
       if (scope?.entity) {
         const selection = [scope.organization.id, scope.entity.id, scope.matter].filter(Boolean).join(".");
         if (selection !== saved) next.cookies.set(SCOPE_COOKIE, selection, { ...cookieOptions, maxAge: 1800 });

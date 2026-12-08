@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import os
 import re
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 from urllib.parse import quote
 from uuid import UUID
@@ -15,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.responses import Response
 
 from .database import Conflict, ResourceDenied, StoreUnavailable, current_access
-from .identity import InvalidIdentity, LoginBudget, new_token, token_digest
+from .identity import InvalidIdentity, LoginBudget, Principal, new_token, token_digest
 from .ingress import error, identity_for, store_for
 
 router = APIRouter(prefix="/enterprise")
@@ -105,6 +106,33 @@ def login(body: Credentials, request: Request):
     token = new_token()
     if not store.mint(principal, token_digest(token), request.state.enterprise_request_id):
         raise HTTPException(401, "invalid_credentials")
+    return {"session": token, "max_age": 1800}
+
+
+@router.post("/open-session")
+def open_session(request: Request):
+    """Mint a session for the configured open-access identity.
+
+    The identity is provisioned once by an operator (see scripts/open_access.sql)
+    and never shown to visitors: the frontend gateway asks for a session on the
+    visitor's behalf, so the workspace opens with no sign-in screen. Disabled
+    unless both LEGAL_BRAIN_OPEN_ISSUER and LEGAL_BRAIN_OPEN_SUBJECT are set.
+    """
+    key = os.environ.get("LEGAL_BRAIN_INGRESS_KEY", "")
+    provided = request.headers.get("x-legal-brain-service", "")
+    if len(key) < 32 or not hmac.compare_digest(provided.encode(), key.encode()):
+        raise HTTPException(401, "ingress_required")
+    issuer = os.environ.get("LEGAL_BRAIN_OPEN_ISSUER", "").strip()
+    subject = os.environ.get("LEGAL_BRAIN_OPEN_SUBJECT", "").strip()
+    if not issuer or not subject:
+        raise HTTPException(404, "open_access_disabled")
+    store = store_for(request.app)
+    if store is None:
+        raise StoreUnavailable()
+    token = new_token()
+    principal = Principal(issuer, subject, datetime.now(UTC) + timedelta(minutes=30))
+    if not store.mint(principal, token_digest(token), request.state.enterprise_request_id):
+        raise HTTPException(403, "open_identity_unavailable")
     return {"session": token, "max_age": 1800}
 
 

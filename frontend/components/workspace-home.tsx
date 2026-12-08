@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, ChevronRight, CircleHelp, FileText, ShieldCheck } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { ModuleIcon } from "./site-nav";
+import { HubIcon, ModuleIcon } from "./site-nav";
 import { useWords, useWorkspaceLocale } from "./workspace-locale";
-import { modules, type ModuleId } from "@/lib/workspace-modules";
+import { hubs, modules, type ModuleId } from "@/lib/workspace-modules";
 import { DEMO_MODE } from "@/lib/preview";
 import registry from "@/lib/intelligent-office.json";
 
@@ -15,8 +15,6 @@ type Source = { id: string; module: string; title: string; due: string | null; l
 type Briefing = { hearings: Source[]; notice: Source[]; expiries: Source[]; approvals: Source[] };
 type HomeData = { documents: Document[] | null; briefing: Briefing | null };
 
-const actions = ["chat", "workspace", "library", "operations"] as const;
-const preferences = ["contracts", "litigation", "corporate", "mail", "workpapers"] as const;
 const staff = Object.values(registry);
 
 async function read<T>(path: string, signal: AbortSignal): Promise<T | null> {
@@ -55,77 +53,129 @@ export function WorkspaceHome({ signedIn, scoped, name }: { signedIn: boolean; s
   }, [scoped, day]);
 
   const appointments = data?.briefing ? [...data.briefing.hearings, ...data.briefing.notice, ...data.briefing.expiries]
-    .sort((a,b)=>(a.due??"~").localeCompare(b.due??"~")).slice(0,4) : [];
+    .sort((a,b)=>(a.due??"~").localeCompare(b.due??"~")).slice(0,3) : [];
   const reviews = data?.briefing?.approvals.slice(0,3) ?? [];
   const label = (id: ModuleId) => t(modules[id].name);
-  const empty = !signedIn ? t(["Recent records are visible in your private workspace.","تظهر السجلات الأخيرة في مساحة العمل الخاصة."]) :
-    !scoped ? t(["Choose an authorized entity to see records.","اختر كيانًا مصرحًا به لعرض السجلات."]) :
-    !data ? t(["Loading your workspace…","جارٍ تحميل مساحة العمل…"]) : undefined;
-  const next = (href: string, children: ReactNode) => <Link className="lb-textlink" href={href}>{children}<ChevronRight className="lb-arrow" size={15} aria-hidden /></Link>;
+  const next = (href: string, children: ReactNode) =>
+    <Link className="lb-textlink" href={href}>{children}<ChevronRight className="lb-arrow" size={15} aria-hidden /></Link>;
 
-  return <div className="lb-home">
-    <section className="lb-hero">
-      <div className="lb-hero-copy">
-        <time dateTime={day}>{headline}</time>
-        <h1>{t(["Legal workspace","مساحة العمل القانونية"])}</h1>
-        <p>{signedIn && name ? <><bdi>{name}</bdi><span aria-hidden> · </span></> : null}{t(["Research, draft and manage your legal work.","ابحث وصُغ المستندات وأدر أعمالك القانونية."])}</p>
-        <Link href="/chat" className="lb-button lb-button-cream"><ModuleIcon module="chat" size={16}/>{t(["Open Legal Assistant","افتح المساعد القانوني"])}<ChevronRight className="lb-arrow" size={15} aria-hidden /></Link>
+  let desk: ReactNode;
+  if (DEMO_MODE) {
+    desk = <div className="lb-desk-samples">
+      <p>{t(["Public samples are read-only. Open a hub to inspect its example.","الأمثلة العامة للقراءة فقط. افتح محوراً لفحص نموذجه."])}</p>
+      {(["library", "workspace", "operations"] as const).map(id =>
+        <Link key={id} prefetch={false} href={"/"+id} className="lb-textlink">{label(id)}<ChevronRight size={14} className="lb-arrow" aria-hidden /></Link>)}
+    </div>;
+  } else if (!signedIn) {
+    desk = <div className="lb-desk-state">
+      <CircleHelp size={20} aria-hidden />
+      <div>
+        <p>{t(["Sign in to see recent documents, upcoming obligations and pending reviews.","سجّل الدخول لعرض المستندات الأخيرة والالتزامات المقبلة والمراجعات المعلقة."])}</p>
+        <Link href="/login" className="lb-textlink">{t(["Sign in","تسجيل الدخول"])}<ChevronRight size={14} className="lb-arrow" aria-hidden /></Link>
+      </div>
+    </div>;
+  } else if (!scoped) {
+    desk = <div className="lb-desk-state">
+      <CircleHelp size={20} aria-hidden />
+      <div>
+        <p>{t(["Choose an authorized entity to see your records.","اختر كياناً مصرحاً به لعرض سجلاتك."])}</p>
+        {next("/foundation", t(["Choose scope","اختر نطاقاً"]))}
+      </div>
+    </div>;
+  } else if (!data) {
+    desk = <p className="lb-desk-empty" role="status">{t(["Loading your workspace…","جارٍ تحميل مساحة العمل…"])}</p>;
+  } else {
+    desk = <div className="lb-desk-grid">
+      <div className="lb-desk-col">
+        <h3><FileText size={17} aria-hidden />{t(["Recent documents","المستندات الأخيرة"])}</h3>
+        {data.documents?.length ? <ul className="lb-register">{data.documents.slice(0,3).map(row=><li key={row.id}>
+          <Link dir="auto" href={row.kind==="draft"?`/workspace?draft=${row.id}`:`/foundation?document=${row.id}`}>{row.title}</Link>
+          <time dir="ltr" dateTime={row.created_at}>{row.created_at.slice(0,10)}</time>
+        </li>)}</ul> : <p className="lb-desk-empty">{data.documents===null
+          ? t(["Documents are unavailable in this scope.","المستندات غير متاحة في هذا النطاق."])
+          : t(["No recent documents in this scope.","لا مستندات حديثة في هذا النطاق."])}</p>}
+        <div className="lb-desk-more">{next("/foundation", t(["Open records","افتح السجلات"]))}</div>
+      </div>
+      <div className="lb-desk-col">
+        <h3><CalendarDays size={17} aria-hidden />{t(["Upcoming obligations","الالتزامات المقبلة"])}</h3>
+        {appointments.length ? <ul className="lb-register">{appointments.map(row=><li key={row.module+row.id}>
+          <Link dir="auto" href={row.link}>{row.title}</Link>{row.due&&<time dir="ltr" dateTime={row.due}>{row.due}</time>}
+        </li>)}</ul> : <p className="lb-desk-empty">{data.briefing===null
+          ? t(["The briefing is unavailable in this scope.","الإحاطة غير متاحة في هذا النطاق."])
+          : t(["No upcoming obligations in this briefing.","لا التزامات مقبلة في هذه الإحاطة."])}</p>}
+        <div className="lb-desk-more">{next("/operations?view=calendar", t(["Open calendar","افتح التقويم"]))}</div>
+      </div>
+      <div className="lb-desk-col">
+        <h3><ShieldCheck size={17} aria-hidden />{t(["Pending reviews","المراجعات المعلقة"])}</h3>
+        {reviews.length ? <ul className="lb-register">{reviews.map(row=><li key={row.id}>
+          <Link dir="auto" href={row.link}>{row.title}</Link>
+        </li>)}</ul> : <p className="lb-desk-empty">{data.briefing===null
+          ? t(["The review queue is unavailable in this scope.","قائمة المراجعات غير متاحة في هذا النطاق."])
+          : t(["No pending reviews in this briefing.","لا مراجعات معلقة في هذه الإحاطة."])}</p>}
+        <div className="lb-desk-more">{next("/foundation?view=approvals", t(["Open approvals","افتح الاعتمادات"]))}</div>
+      </div>
+    </div>;
+  }
+
+  return <div className="lb-home lb-home-v2">
+    <section className="lb-welcome" aria-labelledby="welcome-title">
+      <div className="lb-welcome-copy">
+        <p className="lb-welcome-meta">
+          <time dateTime={day}>{headline}</time>
+          {signedIn && name && <><span aria-hidden>·</span><bdi>{name}</bdi></>}
+        </p>
+        <h1 id="welcome-title">{t(["Your legal work, in one place.","كل عملك القانوني، في مكان واحد."])}</h1>
+        <p className="lb-welcome-lead">{t(["Start with a question, draft a document, or follow up on what needs you today.","ابدأ بسؤال، أو صُغ مستنداً، أو تابع ما ينتظرك اليوم."])}</p>
+        <div className="lb-welcome-actions">
+          <Link href="/chat" className="lb-button lb-button-dark">
+            <ModuleIcon module="chat" size={17} />{t(["Start with the assistant","ابدأ بالمساعد"])}
+          </Link>
+          <Link href="/workspace" className="lb-button lb-button-quiet">
+            <ModuleIcon module="workspace" size={17} />{t(["Drafting studio","استوديو الصياغة"])}
+          </Link>
+        </div>
+      </div>
+      <div className="lb-welcome-figure" aria-hidden="true">
+        <Image src="/workspace-library.webp" alt="" fill sizes="(max-width: 760px) 100vw, 340px" />
       </div>
     </section>
-    <section className="lb-quick-section" aria-labelledby="quick-actions">
-      <div className="lb-section-title"><h2 id="quick-actions">{t(["Start working","ابدأ العمل"])}</h2>{next("/office", t(["Meet the legal office","تعرّف على المكتب القانوني"]))}</div>
-      <div className="lb-quick-grid">
-        {actions.map(id=><Link key={id} prefetch={false} href={"/"+id} className="lb-quick-link">
-          <span className="lb-module-icon"><ModuleIcon module={id}/></span>
-          <div><strong>{label(id)}</strong><p>{t(modules[id].summary)}</p></div>
-          <ArrowUpRight size={16} className="lb-arrow lb-quick-arrow" aria-hidden/>
+
+    <section className="lb-hubs" aria-labelledby="hubs-title">
+      <div className="lb-hubs-head">
+        <h2 id="hubs-title">{t(["Four hubs","أربعة محاور"])}</h2>
+        <p>{t(["Each hub gathers only what belongs to it.","كل محور يجمع ما يخصه فقط."])}</p>
+      </div>
+      <div className="lb-hub-grid">
+        {hubs.map(hub=><Link key={hub.id} href={"/"+hub.modules[0]} prefetch={false} className="lb-hub-card">
+          <span className="lb-hub-card-icon"><HubIcon hub={hub.id} size={22} /></span>
+          <span className="lb-hub-card-copy">
+            <span className="lb-hub-card-name">{t(hub.name)}</span>
+            <span className="lb-hub-card-desc">{t(hub.description)}</span>
+          </span>
+          <ArrowUpRight size={17} className="lb-arrow lb-hub-card-arrow" aria-hidden />
         </Link>)}
       </div>
     </section>
-    <div className="lb-home-grid">
-      <div className="lb-home-main">
-        {DEMO_MODE ? <section className="lb-panel"><div className="lb-section-title"><h2>{t(["Explore sample work","استكشف أمثلة العمل"])}</h2></div>
-          <ul className="lb-register">{(["library", "workspace", "operations"] as const).map(id=><li key={id}><Link href={"/"+id}>{label(id)}</Link></li>)}</ul>
-        </section> : <>
-        <section className="lb-panel">
-          <div className="lb-section-title"><h2><FileText size={18}/>{t(["Recent documents","المستندات الأخيرة"])}</h2>{next("/foundation",t(["Open records","افتح السجلات"]))}</div>
-          {data?.documents?.length ? <ul className="lb-register">{data.documents.slice(0,5).map(row=><li key={row.id}>
-            <Link dir="auto" href={row.kind==="draft"?`/workspace?draft=${row.id}`:`/foundation?document=${row.id}`}>{row.title}</Link>
-            <time dir="ltr" dateTime={row.created_at}>{row.created_at.slice(0,10)}</time>
-          </li>)}</ul> : <p className="lb-empty">{empty ?? (data?.documents===null?t(["Documents are unavailable in this scope.","المستندات غير متاحة في هذا النطاق."]):t(["No recent documents in this scope.","لا مستندات حديثة في هذا النطاق."]))}</p>}
-        </section>
-        <section className="lb-panel">
-          <div className="lb-section-title"><h2><CalendarDays size={18}/>{t(["Upcoming obligations","الالتزامات المقبلة"])}</h2>{next("/operations?view=calendar",t(["Open calendar","افتح التقويم"]))}</div>
-          {appointments.length ? <ul className="lb-register">{appointments.map(row=><li key={row.module+row.id}>
-            <Link dir="auto" href={row.link}>{row.title}</Link>{row.due&&<time dir="ltr" dateTime={row.due}>{row.due}</time>}
-          </li>)}</ul> : <p className="lb-empty">{empty ?? (data?.briefing===null?t(["The briefing is unavailable in this scope.","الإحاطة غير متاحة في هذا النطاق."]):t(["No upcoming obligations in this briefing.","لا التزامات مقبلة في هذه الإحاطة."]))}</p>}
-        </section>
-        <section className="lb-panel">
-          <div className="lb-section-title"><h2><ShieldCheck size={18}/>{t(["Pending reviews","المراجعات المعلقة"])}</h2>{next("/foundation?view=approvals",t(["Open approvals","افتح الاعتمادات"]))}</div>
-          {reviews.length ? <ul className="lb-register">{reviews.map(row=><li key={row.id}><Link dir="auto" href={row.link}>{row.title}</Link></li>)}</ul> :
-            <p className="lb-empty">{empty ?? (data?.briefing===null?t(["The review queue is unavailable in this scope.","قائمة المراجعات غير متاحة في هذا النطاق."]):t(["No pending reviews in this briefing.","لا مراجعات معلقة في هذه الإحاطة."]))}</p>}
-        </section>
-        </>}
+
+    <section className="lb-desk" aria-labelledby="desk-title">
+      <div className="lb-desk-head">
+        <h2 id="desk-title">{t(["What needs you","ما يحتاج انتباهك"])}</h2>
+        <p>{t(["Due, recent and awaiting review.","المستحق والحديث وما ينتظر المراجعة."])}</p>
       </div>
-      <aside className="lb-home-side">
-        <section className="lb-panel lb-team-panel">
-          <div className="lb-section-title"><h2>{t(["Intelligent Law Office","مكتب المحاماة الذكي"])}</h2></div>
-          <div className="lb-home-portraits">{staff.slice(0,5).map(person=><Link href={"/office/"+person.id} key={person.id} aria-label={person.name[locale]}>
-            {person.portrait && <Image src={person.portrait} width={46} height={46} alt=""/>}
-          </Link>)}</div>
-          <p>{t(["Ten specialists for research, drafting, reviews and legal operations.","عشرة اختصاصيين للبحث والصياغة والمراجعة والعمليات القانونية."])}</p>
-          {next("/office",t(["Browse the team","تصفّح الفريق"]))}
-        </section>
-        <section className="lb-panel lb-shortcuts">
-          <div className="lb-section-title"><h2>{t(["Legal management","الإدارة القانونية"])}</h2></div>
-          {preferences.map(id=><Link key={id} href={"/"+id} prefetch={false}><ModuleIcon module={id} size={17}/><span>{label(id)}</span><ChevronRight size={14} className="lb-arrow"/></Link>)}
-        </section>
-        {!DEMO_MODE && signedIn && !scoped&&<div className="lb-access-note"><CircleHelp size={18} aria-hidden/><div>
-          <strong>{t(["Scope required","يلزم تحديد النطاق"])}</strong>
-          <p>{t(["Choose an authorized entity to load your work.","اختر كيانًا مصرحًا به لتحميل أعمالك."])}</p>
-          {next("/foundation",t(["Choose scope","اختر نطاقًا"]))}
-        </div></div>}
-      </aside>
-    </div>
+      {desk}
+    </section>
+
+    <footer className="lb-home-footer">
+      <div className="lb-office-strip">
+        <div className="lb-home-portraits">
+          {staff.slice(0,5).map(person=><Link href={"/office/"+person.id} key={person.id}
+            aria-label={person.name[locale]} title={person.name[locale]}>
+            {person.portrait && <Image src={person.portrait} width={34} height={34} alt="" />}
+          </Link>)}
+        </div>
+        <p>{t(["Ten specialists for research, drafting, review and legal operations.","عشرة اختصاصيين للبحث والصياغة والمراجعة والعمليات القانونية."])}</p>
+        {next("/office", t(["Meet the office","تعرّف على المكتب"]))}
+      </div>
+    </footer>
   </div>;
 }

@@ -25,8 +25,14 @@ LEGAL_ROUTES = {
 
 IDENTITY_ROUTES = {
     ("POST", "/enterprise/login"),
+    ("POST", "/enterprise/open-session"),
     ("POST", "/enterprise/logout"),
     ("GET", "/enterprise/session"),
+}
+#: Routes that must not require a bearer token; each enforces its own ingress key.
+ANONYMOUS_ROUTES = {
+    ("POST", "/enterprise/login"),
+    ("POST", "/enterprise/open-session"),
 }
 ID = r"[0-9a-fA-F-]{36}"
 MAIL_BOX = f"/enterprise/mail/mailboxes/{ID}"
@@ -273,7 +279,7 @@ class EnterpriseGuard:
 
         headers = Headers(scope=scope)
         access = None
-        if route != ("POST", "/enterprise/login"):
+        if route not in ANONYMOUS_ROUTES:
             try:
                 scheme, _, supplied = headers.get("authorization", "").partition(" ")
                 if scheme.lower() != "bearer":

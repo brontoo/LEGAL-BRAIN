@@ -9,6 +9,7 @@ import { workspaceProfile } from "@/lib/workspace-profile";
 import "./globals.css";
 import "./preview.css";
 import "./premium.css";
+import "./hubs.css";
 
 const amiri = localFont({
   src: [
