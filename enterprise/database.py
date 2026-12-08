@@ -267,7 +267,7 @@ class Database:
             with psycopg.connect(self._dsn, row_factory=dict_row, connect_timeout=3) as conn:
                 # Archive retrieval scans the approved original corpus; 5s cut the
                 # legislation family off mid-query (observed as rpc_unavailable).
-                conn.execute("set local statement_timeout = '20s'")
+                conn.execute("set local statement_timeout = '90s'")
                 conn.execute("set local lock_timeout = '3s'")
                 conn.execute("set local idle_in_transaction_session_timeout = '8s'")
                 check = conn.execute("""
