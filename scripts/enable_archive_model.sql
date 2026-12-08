@@ -3,6 +3,10 @@
 -- Run once in the Supabase SQL editor (project owner). Idempotent for the
 -- connector/ownership part; each run approves any not-yet-approved groups.
 --
+-- NOTE: every PL/pgSQL variable is prefixed v_ on purpose. Unprefixed names
+-- such as `family` or `connector` collide with column names inside INSERT
+-- statements and raise 42702 (ambiguous column reference).
+--
 -- What it does
 --   1. Ensures one legacy_archive connector for the evaluation org/entity.
 --   2. Enrols the four drafting families (drafts, contracts, notices, POA)
@@ -22,57 +26,57 @@ set local statement_timeout = '0';
 
 do $enable$
 declare
-  evaluation_org    constant uuid := 'e8c74d75-008a-4d6e-bec8-245de43a6c56';
-  evaluation_entity constant uuid := 'd27318de-488b-4f20-b4b2-c607fad76b22';
-  model_name        constant text := 'gemini-3.8-flash';
-  open_profile uuid;
-  connector uuid;
-  family text;
-  grp record;
-  digests text[];
-  approved int := 0;
-  already int := 0;
-  skipped int := 0;
+  v_org      constant uuid := 'e8c74d75-008a-4d6e-bec8-245de43a6c56';
+  v_entity   constant uuid := 'd27318de-488b-4f20-b4b2-c607fad76b22';
+  v_model    constant text := 'gemini-3.8-flash';
+  v_profile  uuid;
+  v_conn     uuid;
+  v_fam      text;
+  v_group    record;
+  v_digests  text[];
+  v_approved int := 0;
+  v_already  int := 0;
+  v_skipped  int := 0;
 begin
-  select id into open_profile
-    from legal_brain.profiles
-   where issuer = 'legal-brain-open' and subject = 'open';
-  if open_profile is null then
+  select p.id into v_profile
+    from legal_brain.profiles p
+   where p.issuer = 'legal-brain-open' and p.subject = 'open';
+  if v_profile is null then
     raise exception 'Open profile is missing; run scripts/open_access.sql first.';
   end if;
 
-  select id into connector
-    from legal_brain.knowledge_connectors
-   where org_id = evaluation_org and entity_id = evaluation_entity
-     and provider = 'legacy_archive'
+  select c.id into v_conn
+    from legal_brain.knowledge_connectors c
+   where c.org_id = v_org and c.entity_id = v_entity
+     and c.provider = 'legacy_archive'
    limit 1;
 
-  if connector is null then
+  if v_conn is null then
     insert into legal_brain.knowledge_connectors
       (id, org_id, entity_id, operator_id, sync_login, label, provider, state)
     values
-      (gen_random_uuid(), evaluation_org, evaluation_entity, open_profile,
+      (gen_random_uuid(), v_org, v_entity, v_profile,
        'legal_brain_sync', 'Reviewed legal archive', 'legacy_archive', 'disconnected')
-    returning id into connector;
+    returning id into v_conn;
   end if;
 
-  foreach family in array array['legal_drafts','legal_contracts','legal_notices','legal_poa']
+  foreach v_fam in array array['legal_drafts','legal_contracts','legal_notices','legal_poa']
   loop
     insert into legal_brain.owned_archive_ownership (family, connector, ownership_ref)
-    values (family, connector, 'owner-enrolled drafting archive')
+    values (v_fam, v_conn, 'owner-enrolled drafting archive')
     on conflict (family) do nothing;
 
     insert into legal_brain.owned_archive_grants (connector, reader, family, authorization_ref)
-    values (connector, open_profile, family, 'open workspace')
+    values (v_conn, v_profile, v_fam, 'open workspace')
     on conflict do nothing;
 
     insert into legal_brain.knowledge_principals
       (connector_id, org_id, entity_id, external_principal, user_id)
-    values (connector, evaluation_org, evaluation_entity, open_profile::text, open_profile)
+    values (v_conn, v_org, v_entity, v_profile::text, v_profile)
     on conflict do nothing;
   end loop;
 
-  for grp in
+  for v_group in
     select tbl, title, locator, ids
       from (
         select 'legal_drafts'::text as tbl, document_name as title,
@@ -106,38 +110,38 @@ begin
     begin
       if exists (
         select 1 from legal_brain.archive_model_approvals a
-         where a.connector = connector and a.family = grp.tbl and a.locator = grp.locator
+         where a.connector = v_conn and a.family = v_group.tbl and a.locator = v_group.locator
            and a.revoked_at is null and a.expires_at > statement_timestamp()
       ) then
-        already := already + 1;
+        v_already := v_already + 1;
         continue;
       end if;
 
-      select array_agg(d order by n) into digests
+      select array_agg(d order by n) into v_digests
         from (
           select u.id, u.n,
                  (select r.source_digest
-                    from legal_brain.legacy_corpus_record(grp.tbl, u.id) r
+                    from legal_brain.legacy_corpus_record(v_group.tbl, u.id) r
                    limit 1) as d
-            from unnest(grp.ids) with ordinality as u(id, n)
-        ) rows;
+            from unnest(v_group.ids) with ordinality as u(id, n)
+        ) src;
 
-      if digests is null or array_position(digests, null) is not null then
-        skipped := skipped + 1;
+      if v_digests is null or array_position(v_digests, null) is not null then
+        v_skipped := v_skipped + 1;
         continue;
       end if;
 
       perform legal_brain.approve_archive_model(
-        connector, grp.tbl, open_profile, grp.ids, digests,
+        v_conn, v_group.tbl, v_profile, v_group.ids, v_digests,
         'drafting_precedent', null, 'owner-approved drafting archive',
-        model_name, statement_timestamp() + interval '365 days');
-      approved := approved + 1;
+        v_model, statement_timestamp() + interval '365 days');
+      v_approved := v_approved + 1;
     exception when others then
-      skipped := skipped + 1;
+      v_skipped := v_skipped + 1;
     end;
   end loop;
 
-  raise notice 'connector=% approved=% already=% skipped=%', connector, approved, already, skipped;
+  raise notice 'connector=% approved=% already=% skipped=%', v_conn, v_approved, v_already, v_skipped;
 end
 $enable$;
 
