@@ -1140,7 +1140,12 @@ def _verify_round(final_text: str, evidence: list) -> tuple[str, dict]:
     unbacked = unbacked_article_refs(clean, evidence)
 
     report = {
-        "summary": outcome.summary(),
+        # A missing block is not silence: the reader must see that sources were
+        # retrieved and that none of them was cited, in the same sentence.
+        "summary": (
+            f"لم يُرفق أي سند؛ استُرجعت {len(evidence)} مصادر غير موثَّقة للمراجعة."
+            if (evidence and not parsed.has_block) else outcome.summary()
+        ),
         "has_evidence": outcome.has_evidence,
         "evidence_count": len(evidence),
         "has_citation_block": parsed.has_block,
