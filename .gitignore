@@ -70,3 +70,4 @@ frontend/node_modules
 **/review-packets-private*/
 benchmarks/roles/review-packet/*
 !benchmarks/roles/review-packet/RETIREMENT.json
+.vercel

@@ -75,7 +75,9 @@ try {
     $vercelId = $null
     if (-not $SkipVercel) {
         Step '3/6 Vercel: production deploy'
-        Push-Location $frontend
+        # Link at the repo root: the project Root Directory is already "frontend",
+        # so deploying from inside frontend would resolve to frontend/frontend.
+        Push-Location $repo
         try {
             $out = vercel deploy --prod --yes --scope $scope 2>&1 | Out-String
             if ($LASTEXITCODE -ne 0) { Write-Host $out; Fail 'Vercel deploy failed' }
