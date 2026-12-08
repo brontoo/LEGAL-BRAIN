@@ -117,7 +117,7 @@ try {
 
         Step '4/6 Fly: build image only (production untouched)'
         $label = "release-$sha"
-        $buildOut = flyctl deploy -c $flyConfig --remote-only --build-only --image-label $label --yes 2>&1 | Out-String
+        $buildOut = flyctl deploy -c $flyConfig --remote-only --build-only --push --image-label $label --yes 2>&1 | Out-String
         if ($LASTEXITCODE -ne 0) { Write-Host $buildOut; Fail 'Fly image build failed' }
         $flyImage = "registry.fly.io/${flyApp}:$label"
         Ok "Image: $flyImage"

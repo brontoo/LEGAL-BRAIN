@@ -31,7 +31,10 @@ checks passed.
    `elavukatoo-7058s-projects/legal-brain`, root `frontend`). The CLI build is
    authoritative; the project is not relied on for a Git auto-trigger.
 3. **Fly build** — `flyctl deploy -c fly.preview.toml --remote-only
-   --build-only --image-label release-<sha>`. A failed build never touches the
+   --build-only --push --image-label release-<sha>`. `--build-only` without
+   `--push` builds locally on the remote builder but leaves the image out of the
+   registry, and the release step then fails with
+   `Could not find image "registry.fly.io/…"`. A failed build never touches the
    running machine.
 4. **Fly release** — `flyctl deploy --image registry.fly.io/legal-brain-preview-api:release-<sha>`
    which rolls machine `48ee74dc0e5938` in `sin`.
