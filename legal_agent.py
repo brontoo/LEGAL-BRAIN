@@ -523,7 +523,7 @@ llm = (
     ChatGoogleGenerativeAI(model=GEMINI_MODEL, google_api_key=_gemini_key, temperature=0.3,
                            # A full draft (up to 8,192 tokens) exceeded the old
                            # 30s client timeout and surfaced as a provider 504.
-                           timeout=180, max_retries=0, max_output_tokens=8192)
+                           timeout=180, max_retries=0, max_output_tokens=32768)
     if _gemini_key else UnconfiguredModel()
 )
 tools = [

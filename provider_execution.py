@@ -96,6 +96,8 @@ def invoke(model, messages, *, stage, authorize=None):
             result = model.invoke(messages)
             metadata = getattr(result, "response_metadata", {}) or {}
             if metadata.get("finish_reason") in {"MAX_TOKENS", "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT"}:
+                LOG.warning(json.dumps({"event": "incomplete_response", "stage": stage,
+                    "finish_reason": str(metadata.get("finish_reason"))}))
                 raise IncompleteModelResponse("provider_output_incomplete")
             return result
         except Exception as exc:
