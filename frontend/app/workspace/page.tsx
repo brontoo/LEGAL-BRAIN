@@ -1,6 +1,6 @@
 "use client";
 
-import { Studio } from "./studio/studio";
+import { Studio, type StudioHandOff } from "./studio/studio";
 import { LEGAL_CLIENT_TIMEOUT_MS } from "@/lib/legal-timeouts";
 import { previewFetch } from "@/lib/preview-fetch";
 import { DEMO_MODE, DEMO_PROMPT } from "@/lib/preview";
@@ -23,7 +23,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { OfficeScene, TeamStrip } from "@/components/office-scene";
@@ -3806,19 +3806,44 @@ function GenerateInputsSection({
 }
 
 export default function Workspace() {
-  const [guided, setGuided] = useState(false);
-  const [openedGuided, setOpenedGuided] = useState(false);
-  if (DEMO_MODE) return <GuidedWorkspace />;
-  return <>
-    <div hidden={guided}><Studio onGuided={() => { setOpenedGuided(true); setGuided(true); }} /></div>
-    {openedGuided && <div hidden={!guided}>
-      <Button variant="outline" onClick={() => setGuided(false)}>العودة إلى استوديو الصياغة</Button>
-      <GuidedWorkspace />
-    </div>}
-  </>;
+  /*
+   * سطحٌ واحد لا وضعان: «استوديو الصياغة» هو الصفحة كلها، والنموذج الموجّه
+   * خطوتُها الأولى («مسودة جديدة») — يعرضه `Studio` بعد عنوان الصفحة مباشرةً.
+   *
+   * ⚠️ ووضع المعاينة (`DEMO_MODE`) يبقى على النموذج وحده: الاستوديو يتطلّب
+   * مؤسسةً وكياناً مخوّلين، فلا يُعرض لزائرٍ غير مسجّل — وهو سلوكٌ قائم قبلاً.
+   */
+  if (DEMO_MODE) {
+    return (
+      <div className="min-h-screen bg-slate-950 p-8 font-sans text-slate-50" dir="rtl">
+        <header className="mb-8 flex items-center gap-3">
+          <Scale className="h-8 w-8 text-amber-500" />
+          <h1 className="text-3xl font-bold tracking-tight text-white">استوديو الصياغة</h1>
+        </header>
+        <DraftingEntry />
+      </div>
+    );
+  }
+  return (
+    <Studio
+      entry={(handOff, ready) => (
+        <DraftingEntry onHandOff={handOff} studioReady={ready} />
+      )}
+    />
+  );
 }
 
-function GuidedWorkspace() {
+/**
+ * خطوة البداية داخل «استوديو الصياغة»: النموذج الموجّه كما هو، ثم نتيجة
+ * التوليد ولوحاتها، ثم تسليم النصّ إلى محرّر الاستوديو عبر `onHandOff`.
+ */
+function DraftingEntry({
+  onHandOff,
+  studioReady = false,
+}: {
+  onHandOff?: StudioHandOff;
+  studioReady?: boolean;
+}) {
   const [prompt, setPrompt] = useState(DEMO_MODE ? DEMO_PROMPT : "");
   const [docType, setDocType] = useState("لائحة دعوى تجارية");
   /*
@@ -3893,6 +3918,22 @@ function GuidedWorkspace() {
   // المستند بعد التنظيف — يُستخدم للعرض والنسخ معاً حتى لا يختلف ما تراه عمّا تنسخه
   const cleanDocument = stripMarkdownArtifacts(finalDocument);
 
+  // تسليم النصّ المولّد إلى محرّر الاستوديو — حالةُ زرٍّ واحدة لا أكثر.
+  // و«done» تعني: أُنشئت المسودّة وفُتحت فعلاً، فالزرّ لا يُكرّر الإنشاء.
+  const [handOffState, setHandOffState] = useState<
+    "idle" | "saving" | "done" | "failed"
+  >("idle");
+
+  const handOff = async () => {
+    if (!onHandOff || DEMO_MODE || handOffState === "saving") return;
+    setHandOffState("saving");
+    const result = await onHandOff({ text: cleanDocument, docType, facts: prompt });
+    // «cancelled» = المحامي رفض التخلّي عن تعديلاتٍ غير محفوظة، فلا خطأ يُعلَن.
+    setHandOffState(
+      result === "opened" ? "done" : result === "cancelled" ? "idle" : "failed"
+    );
+  };
+
   const handleGenerate = async () => {
     if (!prompt.trim()) return;
 
@@ -3908,6 +3949,8 @@ function GuidedWorkspace() {
 
     setStatus("processing");
     setLiveMessage(DEMO_MODE ? "عرض مثال خيالي ثابت — لا توليد فعلي" : "جاري إيقاظ فريق العقل القانوني...");
+    // جولةٌ جديدة: زرّ التسليم يعود إلى حاله الأولى فلا يقول «مفتوحة» عن نصٍّ آخر.
+    setHandOffState("idle");
     setFinalDocument("");
     setErrorMessage("");
     setCitationReport(null);
@@ -4095,24 +4138,18 @@ function GuidedWorkspace() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-50 p-8 font-sans" dir="rtl">
-      <header className="mb-8 flex items-center gap-3">
-        <Scale className="w-8 h-8 text-amber-500" />
-        <h1 className="text-3xl font-bold tracking-tight text-white">العقل القانوني</h1>
-      </header>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        {/* العمود الأيمن: لوحة الإدخال */}
-        <div className="lg:col-span-1">
-          <Card className="bg-slate-900 border-slate-800 text-white">
-            <CardHeader>
-              <CardTitle>مساحة الصياغة</CardTitle>
-              <CardDescription className="text-slate-400">
-                حدد نوع المستند وأدخل المعطيات والوقائع ليبدأ الفريق عمله.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-3" dir="rtl">
+      {/* العمود الأيمن: لوحة الإدخال — أول خطوة في الاستوديو */}
+      <div className="lg:col-span-1">
+        <Card className="bg-slate-900 border-slate-800 text-white">
+          <CardHeader>
+            <h2 className="font-heading text-base leading-snug font-medium">مسودة جديدة</h2>
+            <CardDescription className="text-slate-400">
+              الخطوة الأولى: حدّد نوع المستند وأدخل المعطيات والوقائع، ثم تابع المسودّة
+              في محرّر الاستوديو.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
               <div className="space-y-2">
                 <label htmlFor={docTypeId} className="text-sm font-medium text-slate-300">نوع المستند</label>
                 <select 
@@ -4298,15 +4335,59 @@ function GuidedWorkspace() {
                 transition={{ duration: 0.2, ease: "easeOut" }}
                 className="bg-white text-slate-900 overflow-hidden"
               >
-                <div className="bg-slate-100 p-4 border-b flex justify-between items-center">
+                <div className="bg-slate-100 p-4 border-b flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-green-600 font-semibold">
                     <CheckCircle className="w-5 h-5" />
                     {DEMO_MODE ? "مثال خيالي ثابت — غير معتمد قانونياً" : "المسودّة جاهزة للمراجعة البشرية"}
                   </div>
-                  <Button variant="outline" size="sm" disabled={DEMO_MODE} onClick={() => { if (!DEMO_MODE) void navigator.clipboard.writeText(cleanDocument); }}>
-                    نسخ المستند
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {/* تسليم النصّ إلى محرّر الاستوديو — بلا نداء خادم جديد. */}
+                    {onHandOff ? (
+                      <>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={
+                            DEMO_MODE ||
+                            !studioReady ||
+                            handOffState === "saving" ||
+                            handOffState === "done"
+                          }
+                          onClick={() => void handOff()}
+                          title={
+                            studioReady
+                              ? undefined
+                              : "اختر مؤسسة وكياناً مخوّلين لفتح المسودّة في المحرّر."
+                          }
+                        >
+                          {handOffState === "saving" ? (
+                            <>
+                              <Loader2 className="ms-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                              جاري الفتح...
+                            </>
+                          ) : handOffState === "done" ? (
+                            "مفتوحة في المحرّر"
+                          ) : (
+                            "تابع في المحرّر"
+                          )}
+                        </Button>
+                        {!studioReady ? (
+                          <span className="text-xs text-slate-500">
+                            يلزم اختيار مؤسسة وكيان مخوّلين للفتح في المحرّر.
+                          </span>
+                        ) : null}
+                      </>
+                    ) : null}
+                    <Button variant="outline" size="sm" disabled={DEMO_MODE} onClick={() => { if (!DEMO_MODE) void navigator.clipboard.writeText(cleanDocument); }}>
+                      نسخ المستند
+                    </Button>
+                  </div>
                 </div>
+                {handOffState === "failed" ? (
+                  <p role="alert" className="border-b border-red-200 bg-red-50 px-4 py-2 text-xs text-red-700">
+                    تعذّر فتح المسودّة في المحرّر — راجع رسالة الخطأ في الاستوديو أدناه.
+                  </p>
+                ) : null}
                 <div className="p-8 max-w-none whitespace-pre-wrap text-lg leading-loose text-slate-900">
                   {cleanDocument}
                 </div>
@@ -4351,6 +4432,5 @@ function GuidedWorkspace() {
         </div>
 
       </div>
-    </div>
   );
 }

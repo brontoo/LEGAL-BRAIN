@@ -3,6 +3,7 @@
 import { useWorkspaceLocale } from "@/components/workspace-locale";
 
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { BookOpen, Check, ChevronsUpDown, Download, FileText, Focus, History, LayoutPanelLeft, PenLine, Plus, Search, ShieldCheck, Users } from "lucide-react";
 import { BlockEditor } from "./editor";
 import { BlockPreview, characters, Office, ResearchHits, VersionComparison } from "./sections";
@@ -47,7 +48,57 @@ type View = "editor" | "office";
 
 const entryEmpty=(category:string):WorkItem=>({category,text:"",status:"candidate"});
 
-export function Studio({onGuided}: {onGuided:()=>void}) {
+/*
+ * ============================================================================
+ * سطح «استوديو الصياغة» الواحد: النموذج الموجّه هو خطوة البداية داخله.
+ * ============================================================================
+ *
+ * ⚠️ **ولماذا يُرسم المدخل خارج `<section className="studio">`؟**
+ * لأن `studio.css` تُصفّر عناصر النموذج بقواعد **غير مطبَّقة في طبقة** (unlayered)
+ * مثل `.studio button {…}` و`.studio h3 {…}`، وهي تتقدّم على أدوات Tailwind
+ * المطبَّقة في `@layer utilities`. فلو وُضع النموذج داخل `.studio` لَفَقَد زرُّه
+ * الأساسي لونه وضاقت عناوين لوحاته. ولذلك يُعرض بين ترويسة الاستوديو وجسمه،
+ * فيبقى أول شيء بعد عنوان الصفحة، ويحتفظ بمظهره المشترك (`components/ui`).
+ */
+export type StudioGeneratedDraft = {text:string; docType:string; facts:string};
+/**
+ * نتيجة التسليم: `opened` فُتحت المسودّة، `failed` تعذّر، و`cancelled` رفض
+ * المحامي التخلّي عن تعديلات غير محفوظة في مسودّةٍ مفتوحة (السؤال نفسه في `open`).
+ */
+export type StudioHandOff = (generated: StudioGeneratedDraft)=>Promise<"opened"|"failed"|"cancelled">;
+export type StudioEntry = (handOff: StudioHandOff, ready: boolean)=>ReactNode;
+
+/*
+ * الأنواع الأربعة في النموذج الموجّه تُقابل أنواع الاستوديو المعتمدة.
+ * و«إنذار قانوني» يُطابق `notice` بالاسم في الكتالوج، فلا يحتاج مدخلاً هنا.
+ */
+const guidedTypes:Record<string,string>={
+  "لائحة دعوى تجارية":"claim", "إنذار قانوني":"notice",
+  "وكالة قانونية خاصة":"power_of_attorney", "مذكرة دفاع":"defence",
+};
+
+/**
+ * تقسيم نصّ التوليد إلى مقاطع بحجم `Block.text` (٣٨٠٠ حرف) — حدّ الخادم.
+ * والقطع عند آخر سطر قبل الحدّ، ثم عند آخر فراغ، وإلا عند الحدّ نفسه.
+ */
+function generatedBlocks(text:string,label:string):Block[]{
+  const chunks:string[]=[];
+  let rest=text.trim();
+  while(rest){
+    if(rest.length<=3800){chunks.push(rest);break;}
+    let cut=rest.lastIndexOf("\n",3800);
+    if(cut<1)cut=rest.lastIndexOf(" ",3800);
+    if(cut<1)cut=3800;
+    chunks.push(rest.slice(0,cut));
+    rest=rest.slice(cut).replace(/^\s+/,"");
+  }
+  if(!chunks.length)chunks.push("");
+  if(chunks.length>40)throw new Error("document_too_large");
+  return chunks.map((chunk,index)=>({...emptyBlock(label+(chunks.length>1?" · "+(index+1):""),"auto"),
+    text:chunk.trimEnd()}));
+}
+
+export function Studio({entry}: {entry?: StudioEntry}) {
   const [locale,setLocale]=useState<Locale>(useWorkspaceLocale());
   const t=(en:string,ar:string)=>locale==="ar"?ar:en;
   const [catalog,setCatalog]=useState<Catalog>();
@@ -101,6 +152,10 @@ export function Studio({onGuided}: {onGuided:()=>void}) {
   const [ocr,setOCR]=useState<OCRState>();
   const [sectionKey,setSectionKey]=useState(0);
   const [initialFailure,setInitialFailure]=useState("");
+  // حجزٌ يمنع تكرار التسليم من النموذج الموجّه أثناء إنشاء المسودّة.
+  // مرجعٌ لا حالة: القيمة تُقرأ وتُكتب داخل المعالج بلا حاجة لإعادة رسم،
+  // وضغطتان متتاليتان قبل إعادة الرسم كانتا تُنشئان مسودّتين.
+  const adopting=useRef(false);
   const epoch=useRef(0);
   const pending=useRef(false);
   const generation=useRef<AbortController|null>(null);
@@ -212,6 +267,43 @@ export function Studio({onGuided}: {onGuided:()=>void}) {
       await refresh(result.document.id);
       setDocuments(list=>[result.document,...list]);setNewOpen(false);setTitle("");setNewIntake({});
     }catch(reason){showError(reason);}finally{setBusy(false);}
+  }
+  /*
+   * تسليم نصّ التوليد إلى المحرّر — **بالواجهات الموجودة نفسها** التي يستعملها
+   * «مستند جديد» و«حفظ الإصدار» أدناه، بلا مسار خادم جديد:
+   *   ١) `POST /studio/documents` ينشئ المستند ويُعيد إصداره الأول (قالبه).
+   *   ٢) `POST /studio/documents/{id}/versions` يكتب النصّ المولّد مكان القالب.
+   * ثم يُحمَّل المستند في المحرّر كما لو فُتح من قائمة المستندات.
+   */
+  async function adoptGenerated(generated:StudioGeneratedDraft):Promise<"opened"|"failed"|"cancelled">{
+    if(!catalog||adopting.current)return "failed";
+    // كـ`open` أدناه: لا يُسقط نصّاً كتبه المحامي بلا سؤال.
+    if(dirty&&!window.confirm(t("Discard your unsaved edits?","تجاهل التعديلات غير المحفوظة؟")))return "cancelled";
+    const kind=catalog.types.find(item=>item.ar===generated.docType)?.id
+      ??guidedTypes[generated.docType]??catalog.types[0]?.id;
+    if(!kind){setError("template_unavailable");return "failed";}
+    adopting.current=true;setError("");setFeedback("");
+    try{
+      // التقسيم قبل أي كتابة خادم: نصٌّ يتجاوز ٤٠ مقطعاً يُرفض هنا، فلا يبقى
+      // مستندٌ منشأ بلا نصّ إذا رفضه الخادم لاحقاً.
+      const blocks=generatedBlocks(generated.text,generated.docType);
+      const created=await api<{document:DraftRecord;current:Version}>(studio+"/documents",{title:generated.docType,
+        document_type:kind,language:"ar",intake:{facts:generated.facts.slice(0,3800)}});
+      const next:Draft={...created.current.payload,blocks};
+      await api(studio+"/documents/"+created.document.id+"/versions",{base:created.current.id,
+        base_digest:created.current.digest,name:t("Generated draft","المسودّة المولّدة"),summary:"",draft:next});
+      clearSensitive();
+      await refresh(created.document.id);
+      // «فتح في المحرّر» يعني عرض المحرّر — لا مكتبٍ قانونيٍّ فُتح قبله.
+      setView("editor");
+      setDocuments(list=>[created.document,...list]);setNewOpen(false);
+      window.requestAnimationFrame(()=>{
+        // الحركة تتبع اختيار النظام كما في `MotionPreference` — لا تُفرض.
+        const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.getElementById("studio-body")?.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+      });
+      return "opened";
+    }catch(reason){showError(reason);return "failed";}finally{adopting.current=false;}
   }
 
   async function save(value:Draft, candidate?:Candidate, autosave=false){
@@ -457,17 +549,27 @@ export function Studio({onGuided}: {onGuided:()=>void}) {
     {report&&<details><summary>{t("Inspect findings","معاينة النتائج")}</summary><pre>{JSON.stringify(report.output,null,2)}</pre></details>}
   </div>;
 
-  return <section className={"studio "+(focus?"studio-focus":"")} dir={locale==="ar"?"rtl":"ltr"} lang={locale}>
-    <header className="studio-top">
-      <div className="studio-title"><FileText size={24}/><div><h1>{t("Drafting Studio","استوديو الصياغة القانونية")}</h1>
-        {details && <span>{details.document.title} · {t("Version","الإصدار")} {current?.sequence}</span>}</div></div>
-      <nav aria-label={t("Workspace view","عرض مساحة العمل")}>
-        <button aria-pressed={view==="editor"} onClick={()=>setView("editor")}><PenLine size={15}/>{t("Editor","المحرّر")}</button>
-        <button aria-pressed={view==="office"} onClick={()=>{setView("office");setFocus(false);}}><Users size={15}/>{t("Legal Office","المكتب القانوني")}</button>
-        <button onClick={onGuided}>{t("Guided legal workflow","الصياغة الموجّهة")}</button>
-        <button onClick={()=>setLocale(locale==="ar"?"en":"ar")}>{locale==="ar"?"English":"العربية"}</button>
-      </nav>
-    </header>
+  return <>
+    {/*
+      الترويسة في جذر `.studio` أولاً، ثم خطوة البداية الموجّهة **خارجه** (شرح
+      السبب عند `StudioEntry` أعلاه)، ثم جسم الاستوديو — فيبقى المدخل أول شيء
+      بعد عنوان الصفحة، ويحتفظ النموذج بأدوات `components/ui` كما هي.
+    */}
+    <div className="studio" style={{minHeight:0}} dir={locale==="ar"?"rtl":"ltr"} lang={locale}>
+      <header className="studio-top">
+        <div className="studio-title"><FileText size={24}/><div><h1>{t("Drafting Studio","استوديو الصياغة")}</h1>
+          {details && <span>{details.document.title} · {t("Version","الإصدار")} {current?.sequence}</span>}</div></div>
+        <nav aria-label={t("Workspace view","عرض مساحة العمل")}>
+          <button aria-pressed={view==="editor"} onClick={()=>setView("editor")}><PenLine size={15}/>{t("Editor","المحرّر")}</button>
+          <button aria-pressed={view==="office"} onClick={()=>{setView("office");setFocus(false);}}><Users size={15}/>{t("Legal Office","المكتب القانوني")}</button>
+          <button onClick={()=>setLocale(locale==="ar"?"en":"ar")}>{locale==="ar"?"English":"العربية"}</button>
+        </nav>
+      </header>
+    </div>
+    {entry&&<div className="p-4 font-sans sm:p-6 lg:p-8" hidden={focus}>
+      {entry(adoptGenerated,!!catalog&&!initialFailure)}
+    </div>}
+    <section id="studio-body" className={"studio "+(focus?"studio-focus":"")} dir={locale==="ar"?"rtl":"ltr"} lang={locale}>
     {error&&<p role="alert" className="studio-error">{error==="record_conflict"?t("A newer version exists or this action requires a current verified draft.","يوجد إصدار أحدث أو تتطلب العملية مسودّة حالية مستوفية للتحقق."):
       error==="access_changed"?t("Access changed. The document was cleared.","تغيّر الوصول وأُزيل المستند من العرض."):t("Operation unavailable","تعذّرت العملية")+" · "+error}
       <button onClick={()=>setError("")}>{t("Dismiss","إغلاق")}</button></p>}
@@ -681,5 +783,6 @@ export function Studio({onGuided}: {onGuided:()=>void}) {
       <details><summary>{t("Transcription history","سجل مراجعة النص")}</summary>
         {ocr.record.history.map(row=><div key={row.revision}><strong>v{row.revision} · {row.reason}</strong><pre dir="auto">{row.corrected_text}</pre></div>)}</details>
     </section>}
-  </section>;
+    </section>
+  </>;
 }
