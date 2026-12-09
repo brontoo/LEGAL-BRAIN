@@ -109,3 +109,13 @@ body {
 .lb-content :is(.bg-slate-900, .bg-slate-950, .bg-slate-800) :is(.text-white, .text-slate-50, .text-slate-100, .text-slate-200) {
   color: var(--lb-ink);
 }
+
+/* studio.css sets its own header h1 size; pin it to the workspace scale. */
+.lb-content .studio h1,
+.lb-content .studio header h1,
+.lb-content > h1 {
+  font-size: 1.625rem;
+  line-height: 1.35;
+  font-weight: 600;
+  font-family: var(--lb-heading);
+}
