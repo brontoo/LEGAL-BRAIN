@@ -102,3 +102,10 @@ body {
 .lb-content h1 { font-size: 1.625rem; line-height: 1.35; font-weight: 600; }
 .lb-content h2 { font-size: 1.25rem; line-height: 1.4; font-weight: 600; }
 .lb-content h3 { font-size: 1.05rem; line-height: 1.5; font-weight: 600; }
+
+/* Panels that were written as dark surfaces (bg-slate-900/950 + text-white)
+   now render on a light shell. Keep the surface light and the text readable. */
+.lb-content :is(.bg-slate-900, .bg-slate-950, .bg-slate-800) { background-color: #ffffff; }
+.lb-content :is(.bg-slate-900, .bg-slate-950, .bg-slate-800) :is(.text-white, .text-slate-50, .text-slate-100, .text-slate-200) {
+  color: var(--lb-ink);
+}
