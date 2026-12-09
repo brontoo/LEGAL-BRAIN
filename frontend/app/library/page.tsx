@@ -364,7 +364,7 @@ function HighlightedText({ content, term }: { content: string; term: string }) {
     <>
       {parts.map((part, index) =>
         part.hit ? (
-          <mark key={index} className="bg-amber-500/25 text-amber-200 px-0.5">
+          <mark key={index} className="bg-[#F5A524]/30 px-0.5 text-[#111]">
             {part.text}
           </mark>
         ) : (

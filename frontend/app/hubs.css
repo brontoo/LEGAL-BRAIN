@@ -35,7 +35,7 @@ html[lang=ar] .lb-hub-name { font-size:.89rem; line-height:1.75; }
 html[lang=ar] .lb-hub-desc { line-height:1.8; }
 
 .lb-hub-sub {
-  display:grid; gap:1px; margin-block:2px 8px;
+  display:grid; gap:4px; margin-block:6px 10px;
   margin-inline-start:26px; padding-inline-start:15px;
   border-inline-start:1px solid var(--lb-line);
 }

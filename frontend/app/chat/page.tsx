@@ -304,7 +304,7 @@ export default function Chat() {
       <div className="lb-assistant-grid"><div className="min-w-0 space-y-4">
       {/* ── ٢ · المحاورة ──────────────────────────────────────────────── */}
       {!hasTurns && !error && (
-        <Card className="gap-4 border border-slate-800 bg-slate-900 p-8 ring-0">
+        <Card className="gap-3 border border-slate-800 bg-slate-900 p-5 ring-0">
           <EngravedIcon name="quill-ink" className="size-7 text-amber-500" />
           <p className="font-heading text-xl text-slate-100">{t(["Start a conversation","ابدأ محادثة"])}</p>
           <p className="max-w-2xl text-sm leading-relaxed text-slate-400">
