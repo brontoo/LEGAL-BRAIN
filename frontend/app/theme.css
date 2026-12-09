@@ -127,3 +127,10 @@ body {
 /* Opacity variants (bg-slate-950/60) and slate-50 escaped the earlier sweep. */
 .lb-content [class*="bg-slate-9"] { background-color: #ffffff; }
 .lb-content :is(.text-slate-50, .text-gray-50, .text-neutral-50) { color: var(--lb-ink); }
+
+/* Final guard: an inline colour or a later rule must not re-hide the draft. */
+.lb-content .text-white,
+.lb-content :is(.studio, .studio *) [style*="color: rgb(255, 255, 255)"],
+.lb-content :is(.studio, .studio *) [style*="color:#fff"] {
+  color: var(--lb-ink) !important;
+}
