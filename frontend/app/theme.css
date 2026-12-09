@@ -85,3 +85,9 @@ body {
   font-family: var(--lb-heading);
   letter-spacing: 0;
 }
+
+/* Legacy dark-mode utilities: the shell is light now, so light text must become
+   ink. The office scene keeps its own dark canvas (#0F1525) and is restored. */
+.lb-content :is(.text-slate-100, .text-slate-200, .text-slate-300) { color: var(--lb-ink); }
+.lb-content .text-slate-400 { color: var(--lb-muted); }
+[style*="#0F1525"] :is(.text-slate-100, .text-slate-200, .text-slate-300) { color: #f1f5f9; }
