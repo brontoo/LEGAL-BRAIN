@@ -1,0 +1,71 @@
+/*
+ * Workspace theme — aligns every inner page with the landing page.
+ * ============================================================================
+ * The workspace stylesheets read a small set of CSS variables, so remapping
+ * them here restyles the whole shell (sidebar, header, cards, tables, panels)
+ * without touching component CSS or behaviour.
+ *
+ * Palette (measured from the landing page): paper #FAFAFA, surface #F4F4F3,
+ * ink #111111, border #E5E7EB, muted #5B616B. The amber used as a fill on the
+ * landing (#F5A524) is not legible as text on paper, so the workspace accent
+ * is a darker amber of the same family.
+ */
+
+:root {
+  --lb-ink: #111111;
+  --lb-paper: #fafafa;
+  --lb-white: #ffffff;
+  --lb-line: #e5e7eb;
+  --lb-muted: #5b616b;
+  --lb-accent: #8a5a00;
+  --lb-sage: #f4f4f3;
+  --lb-gold: #b47708;
+  --lb-focus: #111111;
+  --lb-radius: 12px;
+  --lb-copy: var(--font-plex-arabic), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --lb-heading: var(--font-plex-arabic), system-ui, sans-serif;
+}
+
+html[lang="ar"] {
+  --lb-copy: var(--font-plex-arabic), system-ui, sans-serif;
+  --lb-heading: var(--font-plex-arabic), system-ui, sans-serif;
+}
+
+body {
+  background: var(--lb-paper);
+  color: var(--lb-ink);
+  font-family: var(--lb-copy);
+}
+
+/* The shell maps a few Tailwind slate tokens onto its own palette. */
+.lb-frame {
+  --color-slate-950: #fafafa;
+  --color-slate-900: #ffffff;
+  --color-slate-800: #e5e7eb;
+  --color-slate-700: #d1d5db;
+  --color-slate-600: #6b7280;
+  --color-slate-500: #5b616b;
+  --color-slate-400: #9ca3af;
+  --color-slate-300: #d1d5db;
+  --color-slate-200: #e5e7eb;
+  --color-slate-100: #f4f4f3;
+}
+
+/* Flatter, quieter surfaces to match the landing grammar. */
+.lb-frame :is(.lb-panel, .lb-card, .lb-quick, .lb-shortcuts a, .lb-identity) {
+  border-radius: var(--lb-radius);
+  box-shadow: none;
+}
+
+.lb-sidebar,
+.lb-header {
+  background: var(--lb-white);
+  border-color: var(--lb-line);
+}
+
+.lb-content h1,
+.lb-content h2,
+.lb-content h3 {
+  font-family: var(--lb-heading);
+  letter-spacing: 0;
+}

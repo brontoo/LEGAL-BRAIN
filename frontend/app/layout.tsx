@@ -11,6 +11,7 @@ import "./preview.css";
 import "./premium.css";
 import "./hubs.css";
 import "./landing.css";
+import "./theme.css";
 
 const amiri = localFont({
   src: [
