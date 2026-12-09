@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * مشهد «فريق المكتب» — تمثيل بصري حقيقي لمراحل الصياغة.
+ * مشهد «فريق المكتب» — غرفة إيزومترية فاتحة، تفاعلية، بمراحل الصياغة.
  * ============================================================================
  * الفريق **أسماء موجودة في النظام نفسه** لا مخترعة هنا:
  *
@@ -9,24 +9,31 @@
  *                       · «سيبويه المُكشّر»
  *   office_test.py   →  «المعلم أبو الختم»
  *
- * ⚠️ وملاحظة صريحة: تلك الأسماء في `smart_office.py` — وهو **سكربت مستقلّ لا
- * يستدعيه `/generate`**. فـ«سيبويه» و«المفتش ثُغرة» لم يراجعا مستنداً واحداً
- * أنتجه الموقع قبل هذا التغيير. وقد مُنحا هنا عملاً حقيقياً في المسار الفعلي:
- * المفتش يتحقّق من الأسانيد (`citations.py`)، وسيبويه يدقّق الصياغة
- * (`language_audit.py`) — وكلاهما فحص حتمي لا نموذج.
- *
  * ⚠️ **ولا شيء في هذا المشهد تجميلي.**
  * كل شخصية مرتبطة بمفتاح مرحلة يبثّه الخادم، والمفاتيح تأتي من مراحل وقعت
  * فعلاً. فإن لم تُستدعَ أداة العقود مثلاً، لا يُوهم المشهد بأن أحداً بحث فيها.
- * ولو حُرِّك بمؤقّت زمني لصار مسرحاً يخفي ما يجري — وهو النمط المضادّ نفسه
- * الذي رأيناه في مشروع «محاكاة التفاوض»: قيود في الموجّه ولا فحص في الكود.
+ *
+ * ----------------------------------------------------------------------------
+ * الهوية: السطح فاتح دافئ لا لوحة داكنة. القيم مقصورة على هوية LIGHT:
+ *   أرضية #F4F4F3 · جدران #FAFAFA · أسطح المكاتب #FFFFFF · حوافّ #E5E7EB
+ *   حبر #111111 · نصّ ثانوي #5B616B · لون التمييز #8A5A00
+ *   ولمعة كهرمانية #F5A524 **للشاشة العاملة فقط** — لا خلفيات داكنة.
+ *
+ * ----------------------------------------------------------------------------
+ * الرسم إيزومتري بمحاور ٣٠° (إحداثيات SVG محسوبة في `iso`)، لا مكتبات جديدة.
+ * ومع ذلك يبقى النصّ أفقياً مقروءاً: الاسم والصفة والحالة في «لوحة اسم» HTML
+ * خارج الرسم، فالشخصية تُرى من فوق، والاسم يُقرأ من أمام.
+ *
+ * ⚠️ ولو رُسم المشهد بتدوير 3D حقيقي (rotateX/rotateZ) لانحرف النصّ العربي معه
+ * وصار غير مقروء. فالإيزومتري هنا في **الرسم** وحده، والتفاعل في HTML.
  */
 
-import { useEffect, useState } from "react";
-import characterRegistry from "@/lib/intelligent-office.json";
+import Link from "next/link";
+import { useEffect, useId, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
   Archive,
+  Check,
   Clock,
   Coffee,
   FileText,
@@ -34,6 +41,7 @@ import {
   ShieldAlert,
   Stamp,
 } from "lucide-react";
+import characterRegistry from "@/lib/intelligent-office.json";
 
 /** موظّف واحد في المكتب. */
 type Worker = {
@@ -42,8 +50,6 @@ type Worker = {
   name: string;
   role: string;
   icon: typeof Archive;
-  color: string;
-  glow: string;
 };
 
 /**
@@ -58,40 +64,30 @@ const TEAM: Worker[] = [
     name: characterRegistry.library.name.ar,
     role: characterRegistry.library.role.ar,
     icon: Archive,
-    color: "#2dd4bf",
-    glow: "rgba(45,212,191,0.35)",
   },
   {
     key: "drafter",
     name: characterRegistry.drafter.name.ar,
     role: characterRegistry.drafter.role.ar,
     icon: PenTool,
-    color: "#f59e0b",
-    glow: "rgba(245,158,11,0.35)",
   },
   {
     key: "inspector",
     name: characterRegistry.inspector.name.ar,
     role: characterRegistry.inspector.role.ar,
     icon: ShieldAlert,
-    color: "#4ade80",
-    glow: "rgba(74,222,128,0.35)",
   },
   {
     key: "polisher",
     name: characterRegistry.polisher.name.ar,
     role: characterRegistry.polisher.role.ar,
     icon: FileText,
-    color: "#a78bfa",
-    glow: "rgba(167,139,250,0.35)",
   },
   {
     key: "sealer",
     name: characterRegistry.sealer.name.ar,
     role: characterRegistry.sealer.role.ar,
     icon: Stamp,
-    color: "#f472b6",
-    glow: "rgba(244,114,182,0.35)",
   },
 ];
 
@@ -100,20 +96,19 @@ const TEAM: Worker[] = [
  *
  * ⚠️ هذا الجدول هو **العقد بين الخادم والواجهة**، ويُفحص في `tests/test_main.py`
  * (`TestOfficeSceneContract`). ولو أُضيفت مرحلة في `main.py` ولم تُضف هنا، لما
- * ظهر خطأ — تبقى الشخصية نائمة أبداً. وهو الانحراف الصامت نفسه الذي أصلحناه في
- * الأدوات الخمس حين سقطت أداة التشريعات من نسخة موجّه واحدة.
+ * ظهر خطأ — تبقى الشخصية نائمة أبداً.
  *
  * و«أمين المكتبة» يغطّي سبع مراحل: الاستقبال، والأدوات الخمس، وتسليم المقاطع.
- * والسبب أنه هو من يعمل فيها كلها فعلاً — والنصّ المعروض تحته يقول أيّ رفّ
- * يبحث فيه. فشخصية واحدة صادقة خير من سبع شخصيات وهمية.
  */
 const STAGE_CHARACTER: Record<string, string> = Object.fromEntries(
-  Object.values(characterRegistry).flatMap((worker) => worker.legacy_stages.map((stage) => [stage, worker.id])),
+  Object.values(characterRegistry).flatMap((worker) =>
+    worker.legacy_stages.map((stage) => [stage, worker.id]),
+  ),
 );
 
 /** مفاتيح المراحل التي تخصّ كل شخصية — معكوسة من الجدول أعلاه. */
 const CHARACTER_STAGES: Record<string, string[]> = Object.entries(
-  STAGE_CHARACTER
+  STAGE_CHARACTER,
 ).reduce<Record<string, string[]>>((acc, [stage, character]) => {
   (acc[character] ??= []).push(stage);
   return acc;
@@ -122,9 +117,15 @@ const CHARACTER_STAGES: Record<string, string[]> = Object.entries(
 /** حالة الموظّف — تُشتقّ من مفاتيح المراحل التي وصلت فعلاً. */
 type Phase = "waiting" | "working" | "done";
 
+const STATE_LABEL: Record<Phase, string> = {
+  working: "يعمل الآن",
+  done: "انتهى",
+  waiting: "بانتظار دوره",
+};
+
 function phaseOf(worker: Worker, activeStage: string, completed: Set<string>): Phase {
   // النشِط أولاً: أمين المكتبة يعمل في سبع مراحل متتالية، ولو فُحص «المنتهي»
-  // قبله لظهر «أنجز مهمته» وهو ما زال يبحث.
+  // قبله لظهر «انتهى» وهو ما زال يبحث.
   if (STAGE_CHARACTER[activeStage] === worker.key) return "working";
   const stages = CHARACTER_STAGES[worker.key] ?? [];
   if (stages.some((stage) => completed.has(stage))) return "done";
@@ -147,229 +148,337 @@ function ElapsedClock({ startedAt }: { startedAt: number }) {
   const rest = seconds % 60;
 
   return (
-    <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-      <Clock className="h-3.5 w-3.5" />
+    <span className="lb-office-scene__clock">
+      <Clock aria-hidden="true" />
       {minutes > 0 ? `${minutes}:${String(rest).padStart(2, "0")} دقيقة` : `${rest} ثانية`}
     </span>
   );
 }
 
-/**
- * الامتدادات المجرَّبة بالترتيب.
- *
- * ⚠️ ولماذا امتدادان؟ لأن صور الفريق التي وُلِّدت فعلاً **JPEG بأسماء
- * `.png`** — والامتداد الكاذب ليس تفصيلاً شكلياً: الخادم يعلن `image/png`
- * والمحتوى JPEG، ومع ترويسة `X-Content-Type-Options: nosniff` **يرفض المتصفح
- * رسمها**. فأُعيدت تسميتها إلى `.jpg` الصحيحة.
- *
- * ويُجرَّب الامتدادان معاً لأن الصور المولَّدة مستقبلاً قد تكون PNG حقيقية.
- * والترتيب مقصود: `.jpg` أولاً لأنها الصيغة الموجودة، فلا يُطلَق طلب فاشل
- * عند كل تحميل للصفحة.
- */
-const ART_EXTENSIONS = ["jpg", "png"] as const;
+/* ============================================================================
+   هندسة المكتب الإيزومترية — حساب واحد يُستعمل في الرسم كله.
+   المحوران على ٣٠°: x يميل إلى أعلى اليمين، y إلى أسفل اليمين، والارتفاع z
+   يُطرح من الإحداثي الرأسي. فيبقى الرسم متّسقاً مهما كبر أو صغر.
+   ========================================================================= */
 
-/** مكتب واحد: الشخص، ومنضدته، واسمه، وحالته. */
-function Desk({ worker, phase }: { worker: Worker; phase: Phase }) {
-  const working = phase === "working";
-  const done = phase === "done";
-  const Icon = worker.icon;
+const ISO_COS = 0.8660254; // cos 30°
+const ISO_SIN = 0.5; // sin 30°
+const ISO_ORIGIN_X = 26;
+const ISO_ORIGIN_Y = 160;
 
-  /*
-   * ⚠️ **وهنا موضع `motion` في دليل الأنماط: تفضيل المستخدم.**
-   *
-   * نصّ الدليل: «In most operating systems, users may opt out of motion from
-   * their accessibility settings… it is crucial to respect the choice of the
-   * user».
-   *
-   * و`MotionConfig reducedMotion="user"` في `components/motion-preference.tsx`
-   * يوقف **الانتقالات الموضعية** (`y`)، وهما الانتقالان أدناه. لكن **الهالة
-   * النابضة ليست انتقالاً موضعياً**: هي `opacity` متكرّرة إلى ما لا نهاية،
-   * وهي **الحركة الوحيدة المستمرّة في المشروع كلّه**. وهي بالضبط ما تصفه
-   * الحجّة في الدليل («can even trigger physical reactions such as nausea and
-   * dizziness») — نبضٌ لا ينقطع في زاوية النظر.
-   *
-   * ⚠️ ولا تُحذف الهالة عند تعطيل الحركة: **ثباتها هو الحلّ لا غيابها**.
-   * فالهالة هي العلامة على «من يعمل الآن» حين تتشابه صور الفريق (وهو سببها
-   * المعلن في التعليق أدناه)؛ فتُثبَّت عند وهجٍ متوسّط ثابت بدل أن تُطفأ —
-   * فيبقى المعنى ويزول النبض.
-   */
-  const reduceMotion = useReducedMotion();
+function iso(x: number, y: number, z = 0): readonly [number, number] {
+  return [
+    ISO_ORIGIN_X + ISO_COS * (x + y),
+    ISO_ORIGIN_Y + ISO_SIN * (y - x) - z,
+  ];
+}
 
-  // هل توجد صورة مولَّدة لهذا الموظّف؟
-  //
-  // نحاول `/agents/<key>.jpg` ثم `.png`، وإن فشل الاثنان نرجع إلى الأيقونة.
-  // فبمجرد أن تُسقط الصور في `frontend/public/agents/` تعمل بلا تعديل في الكود.
-  const [attempt, setAttempt] = useState(0);
-  const artExtension = ART_EXTENSIONS[attempt];
+function poly(...points: ReadonlyArray<readonly [number, number]>): string {
+  return points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+}
 
+/** ساق مكتب: عمود رفيع بين الأرض والسطح — بوجهين حتى يبدو مجسّماً. */
+function DeskLeg({ x, y }: { x: number; y: number }) {
+  const half = 3;
+  const height = 46;
+  const front = [
+    iso(x - half, y - half, 0),
+    iso(x - half, y + half, 0),
+    iso(x - half, y + half, height),
+    iso(x - half, y - half, height),
+  ] as const;
+  const side = [
+    iso(x - half, y + half, 0),
+    iso(x + half, y + half, 0),
+    iso(x + half, y + half, height),
+    iso(x - half, y + half, height),
+  ] as const;
   return (
-    <motion.div
-      className="flex flex-col items-center"
-      /*
-       * ⚠️ ولا بوب متصل هنا — وهذا أهمّ إصلاح في المشهد.
-       *
-       * كان كل مكتب يهتزّ رأسياً بلا توقّف ما دام صاحبه يعمل، **وخمسة مكاتب
-       * بخمسة إيقاعات متوازية** (٠.٨٥ و١.١ و١.٤ و١.٨ ثانية). وهذا بالذات ما
-       * جعل المشهد يبدو رخيصاً: لا هو ساكن فيُقرأ، ولا هو متحرّك فيُفهم — بل
-       * **مضطرب**، والعين لا تجد شيئاً ترتاح إليه.
-       *
-       * والبديل **حالة منفصلة** على نمط محرّكات الروايات البصرية: انتقال واحد
-       * عند تغيّر الحالة ثم ثبات. و`key={phase}` يُجبر React على إعادة التركيب
-       * فيُشغَّل الانتقال **مرة واحدة لكل تغيّر** لا في حلقة لا تنتهي.
-       *
-       * ⚠️ **ولماذا بقي `spring` بلا مدّة مكتوبة؟** لأن الدليل يستثني النوابض
-       * من المدّة صراحةً: «motion in general does not adhere to the concept of
-       * durations and curves, but rather physical properties such as mass and
-       * tension». فكتابة `duration` على نابضٍ **تناقض نوعه** وتُلغي السبب الذي
-       * وُجد له. والإيقاع هنا مضبوط بالصلابة والتخميد لا بالزمن.
-       */
-      key={phase}
-      initial={{ opacity: 0.4, y: -6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 260, damping: 26 }}
-    >
-      <div className="relative h-24 w-24 sm:h-28 sm:w-28">
-        {/* هالة العمل — أوضح إشارة على من يشتغل الآن */}
-        {working && (
-          <motion.div
-            className="absolute inset-0 rounded-full"
-            style={{
-              background: `radial-gradient(circle, ${worker.glow} 0%, transparent 70%)`,
-            }}
-            /*
-             * ⚠️ الحركة المستمرّة **الوحيدة** الباقية في المشهد كله.
-             *
-             * وسببها وظيفي لا تجميلي: هي العلامة على «من يعمل الآن» حين
-             * تتشابه الصور. ولذلك **واحدة، وبطيئة (٢.٨ ثانية)، وعلى العنصر
-             * الفعّال وحده** — بخلاف اثنتَي عشرة حركة متوازية.
-             *
-             * ⚠️ وعند تعطيل الحركة تُثبَّت عند وهجٍ متوسّط `0.55` — أي منتصف
-             * المدى `0.35↔0.75` — بدل أن تختفي: المعنى يبقى والنبض يزول.
-             */
-            animate={reduceMotion ? { opacity: 0.55 } : { opacity: [0.35, 0.75, 0.35] }}
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : { repeat: Infinity, duration: 2.8, ease: "easeInOut" }
-            }
-          />
-        )}
-
-        {/* الشخص: صورة مولَّدة إن وُجدت، وإلا أيقونة الدور.
-            والشرط `!artExtension` لأن الفرعين مرتَّبان: الأيقونة أولاً
-            (حالة «لا صورة»)، والصورة ثانياً (الحالة الغالبة). */}
-        {!artExtension ? (
-          <>
-            {/* الرأس — أيقونة الدور بدل وجه، لتفادي تمثيل أشخاص بعينهم */}
-            <div
-              className="absolute start-1/2 top-2 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full border-2 bg-slate-900"
-              style={{
-                borderColor: working ? worker.color : "#334155",
-                boxShadow: working ? `0 0 14px ${worker.glow}` : "none",
-              }}
-            >
-              <Icon
-                className="h-5 w-5 transition-colors"
-                style={{ color: working ? worker.color : done ? "#64748b" : "#475569" }}
-              />
-            </div>
-
-            {/* الكتفان */}
-            <div
-              className="absolute bottom-5 start-1/2 h-7 w-14 -translate-x-1/2 rounded-t-2xl transition-colors"
-              style={{
-                background: working ? worker.color : "#334155",
-                opacity: working ? 0.9 : 0.5,
-              }}
-            />
-          </>
-        ) : (
-          /*
-           * الصورة: صدر الشخص فقط بلا منضدة — فالمنضدة والشاشة تُرسمان هنا
-           * بـ CSS فوقها، فتتّسق التركيبة مع الفريق كله سواء وُجدت صورهم أم لا.
-           * (ولهذا تطلب موجّهات التوليد «chest-up, no desk»).
-           *
-           * و`<img>` لا `next/image` عن قصد: الصور تُضاف بعد البناء، و
-           * `next/image` يطلب أبعاداً معروفة وقت البناء.
-           */
-          <motion.img
-            // المفتاح يُجبر React على إعادة تركيب العنصر عند تغيّر الامتداد،
-            // فيُطلَق طلب جديد بدل إعادة استخدام الصورة الفاشلة.
-            key={artExtension}
-            src={`/agents/${worker.key}.${artExtension}`}
-            alt=""
-            aria-hidden="true"
-            onError={() => setAttempt((value) => value + 1)}
-            className="absolute inset-x-0 bottom-2.5 mx-auto h-[72px] w-auto object-contain sm:h-[84px]"
-            /*
-             * ⚠️ التعتيم بـ `opacity` لا بـ `brightness` — وهذا حساب لا تفضيل.
-             *
-             * كان هنا `saturate(0.55) brightness(0.75)`. و`brightness` تضرب
-             * **الصورة كلها** في 0.75 — ومنها خلفيتها. فخلفية الصورة
-             * `(15,21,37)` تصير `(11,16,28)`، أي **أغمق من خلفية المشهد**،
-             * فيظهر حول كل منتظر **مستطيل داكن باهت**. والعيب لا يُنتج خطأً بل
-             * إطاراً — فيمرّ صامتاً.
-             *
-             * أما `opacity` فمضبوطة رياضياً: خلفية الصورة **بلون خلفية المشهد
-             * نفسه**، فـ ‎0.7×(15,21,37) + 0.3×(15,21,37) = (15,21,37)‎ —
-             * فالخلفية **لا تتغيّر إطلاقاً**، ولا يتعتّم إلا الشخص.
-             *
-             * ولهذا لا تُصلحها `saturate` ولا `grayscale`: كلتاهما تغيّر لون
-             * الخلفية نفسها ولو قليلاً.
-             */
-            style={{
-              opacity: working ? 1 : 0.7,
-              filter: working ? `drop-shadow(0 0 10px ${worker.glow})` : "none",
-            }}
-          />
-        )}
-
-        {/* المنضدة */}
-        <div className="absolute bottom-0 inset-x-0 h-2.5 rounded-md bg-slate-700" />
-
-        {/*
-          الشاشة المضيئة — **ثابتة لا وامضة**.
-
-          كانت تنبض ٠.٨٥ ثانية، وهي **أسرع حركة في المشهد** ومع ذلك أضعفها
-          معنى: خمس شاشات تومض بإيقاعات مختلفة تُنتج وميضاً لا يُقرأ. واللون
-          وحده يقول «تعمل» أو «لا تعمل» — فلا حاجة إلى نبض.
-        */}
-        <div
-          className="absolute bottom-2.5 start-1/2 h-1.5 w-9 -translate-x-1/2 rounded-sm"
-          style={{ background: working ? worker.color : "#1e293b" }}
-        />
-
-        {/* فنجان القهوة — لمن ينتظر دوره */}
-        {phase === "waiting" && (
-          <Coffee className="absolute bottom-3 end-2 h-3.5 w-3.5 text-slate-600" />
-        )}
-      </div>
-
-      <div className="mt-1.5 text-center leading-tight">
-        <div
-          className="text-[12px] font-bold transition-colors"
-          style={{ color: working ? worker.color : done ? "#cbd5e1" : "#64748b" }}
-        >
-          {worker.name}
-        </div>
-        <div className="text-[11px] text-slate-500">{worker.role}</div>
-      </div>
-
-      <div className="mt-1 h-4 text-[11px]">
-        {working ? (
-          <span style={{ color: worker.color }}>● يعمل الآن</span>
-        ) : done ? (
-          <span className="text-green-500">✓ أنجز مهمته</span>
-        ) : (
-          <span className="text-slate-600">ينتظر دوره</span>
-        )}
-      </div>
-    </motion.div>
+    <>
+      <polygon points={poly(...front)} fill="#E5E7EB" />
+      <polygon points={poly(...side)} fill="#F0F0EF" />
+    </>
   );
 }
 
+/** المكتب: سطح، ووجهان، وشخص جالس، وشاشة — كلّه بلا صورة ثقيلة. */
+function DeskArt({
+  worker,
+  phase,
+  moving,
+}: {
+  worker: Worker;
+  phase: Phase;
+  moving: boolean;
+}) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const working = phase === "working";
+  const done = phase === "done";
+
+  // سطح المكتب: مستطيل في المستوى الأفقي، مرتفع 46 وحدة.
+  const a = iso(0, 0, 46);
+  const b = iso(150, 0, 46);
+  const c = iso(150, 84, 46);
+  const d = iso(0, 84, 46);
+  const aLow = iso(0, 0, 38);
+  const dLow = iso(0, 84, 38);
+  const cLow = iso(150, 84, 38);
+
+  return (
+    <motion.svg
+      className="lb-desk__svg"
+      viewBox="0 0 264 208"
+      aria-hidden="true"
+      focusable="false"
+      /*
+       * الحركة الوحيدة في المشهد: بوب هادئ للمكتب العامل وحده.
+       * ٢.٦ ثانية، ease-in-out، بلا تسارع — و`reduceMotion` يوقفها تماماً
+       * بدل أن يستبدلها بحركة أخرى.
+       */
+      animate={moving ? { y: [0, -2, 0] } : { y: 0 }}
+      transition={
+        moving
+          ? { duration: 2.6, ease: "easeInOut", repeat: Infinity }
+          : { duration: 0 }
+      }
+    >
+      <defs>
+        <radialGradient id={`glow-${uid}`}>
+          <stop offset="0%" stopColor="#F5A524" stopOpacity="0.46" />
+          <stop offset="62%" stopColor="#F5A524" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="#F5A524" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id={`head-${uid}`}>
+          <circle cx="121" cy="24" r="13.5" />
+        </clipPath>
+      </defs>
+
+      {/* ظلّ على الأرض — تثبيت المكتب في الغرفة */}
+      <ellipse cx="128" cy="151" rx="86" ry="26" fill="#111111" opacity="0.035" />
+      <ellipse cx="128" cy="149" rx="60" ry="16" fill="#111111" opacity="0.04" />
+
+      {/* الكرسي: ظهر مستدير يظهر خلف الكتفين */}
+      <rect x="94" y="34" width="54" height="42" rx="15" fill="#E5E7EB" />
+
+      {/* الشخص: رقبة وكتفان هندسيان، والوجه من صورته الحقيقية في دائرة */}
+      <rect x="116" y="34" width="10" height="16" rx="4" fill="#111111" />
+      <path d="M98 80 L101 58 Q103 50 121 50 Q139 50 141 58 L144 80 Z" fill="#111111" opacity="0.94" />
+      <circle cx="121" cy="24" r="14.5" fill="#F4F4F3" />
+      <image
+        href={`/agents/${worker.key}.jpg`}
+        x="107.5"
+        y="10.5"
+        width="27"
+        height="27"
+        preserveAspectRatio="xMidYMin slice"
+        clipPath={`url(#head-${uid})`}
+      />
+      <circle cx="121" cy="24" r="14.5" fill="none" stroke="#E5E7EB" />
+
+      {/* أرجل المكتب — وإلا بدا السطح لوحاً معلّقاً في الهواء */}
+      <DeskLeg x={10} y={10} />
+      <DeskLeg x={140} y={10} />
+      <DeskLeg x={10} y={74} />
+      <DeskLeg x={140} y={74} />
+
+      {/* وجوه المكتب: الحافة اليمنى واليسرى بلون الهوية، ثم السطح */}
+      <polygon points={poly(a, d, dLow, aLow)} fill="#E5E7EB" />
+      <polygon points={poly(d, c, cLow, dLow)} fill="#E5E7EB" />
+      <polygon points={poly(a, b, c, d)} fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1" />
+
+      {/* هالة الشاشة — كهرمانية خفيفة، للعامل فقط */}
+      {working && (
+        <ellipse cx="167" cy="57" rx="36" ry="26" fill={`url(#glow-${uid})`} opacity="0.8" />
+      )}
+
+      {/* الشاشة على المكتب: حافة، ثم شاشة داخلها، ثم حاملها */}
+      <ellipse cx="166" cy="91" rx="11" ry="4" fill="#E5E7EB" />
+      <path d="M162 88 L170 84 L170 91 L162 95 Z" fill="#E5E7EB" />
+      <polygon points="148,86 185,65 185,32 148,53" fill="#FAFAFA" stroke="#E5E7EB" strokeWidth="1.6" />
+      <polygon
+        points="151,82 182,64 182,36 151,54"
+        fill={working ? "#FDEBC8" : "#F4F4F3"}
+        stroke={working ? "#F5A524" : "#E5E7EB"}
+        strokeWidth="1"
+      />
+      {working && (
+        <>
+          <path d="M157 69 L175 58" stroke="#8A5A00" strokeWidth="1.8" strokeLinecap="round" opacity="0.55" />
+          <path d="M157 76 L170 68" stroke="#8A5A00" strokeWidth="1.8" strokeLinecap="round" opacity="0.35" />
+        </>
+      )}
+      {done && (
+        <path
+          d="M159 66 L165 72 L176 58"
+          fill="none"
+          stroke="#8A5A00"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+      {phase === "waiting" && <circle cx="166" cy="62" r="2.4" fill="#B9BCC0" />}
+
+      {/* أوراق على المكتب */}
+      <polygon points="58,106 80,95 92,102 70,113" fill="#F4F4F3" stroke="#E5E7EB" strokeWidth="0.8" />
+      <polygon points="62,110 84,99 92,103 70,114" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="0.8" />
+      <path d="M67 108 L82 101" stroke="#9CA0A6" strokeWidth="0.9" opacity="0.6" />
+      <path d="M68 111 L78 106" stroke="#9CA0A6" strokeWidth="0.9" opacity="0.6" />
+
+      {/* فنجان */}
+      <ellipse cx="99" cy="128" rx="5.4" ry="2.2" fill="#B9BCC0" stroke="#E5E7EB" strokeWidth="0.8" />
+      <path d="M94 127 Q94.5 133 99 133 Q103.5 133 104 127 Z" fill="#FFFFFF" stroke="#C9CCD0" strokeWidth="0.8" />
+    </motion.svg>
+  );
+}
+
+/** مكتب واحد قابل للنقر: الرسم، ولوحة الاسم، وحالة المرحلة. */
+function Desk({ worker, phase }: { worker: Worker; phase: Phase }) {
+  const reduceMotion = useReducedMotion();
+  const working = phase === "working";
+  const done = phase === "done";
+
+  return (
+    /*
+     * كل مكتب **رابط** إلى ملف الشخصية: النقر يفتح `/office/{key}` في التبويب
+     * نفسه، و`Enter` يعمل تلقائياً لأن العنصر رابط لا زرّ مصنوع.
+     */
+    <Link
+      href={`/office/${worker.key}`}
+      className={`lb-desk lb-desk--${phase}`}
+      aria-label={`${worker.name} — ${worker.role} — ${STATE_LABEL[phase]}`}
+    >
+      <span className="lb-desk__scene" aria-hidden="true">
+        <DeskArt worker={worker} phase={phase} moving={working && !reduceMotion} />
+      </span>
+
+      <span className="lb-desk__plate">
+        <span className="lb-desk__thumb" aria-hidden="true">
+          <img src={`/agents/${worker.key}.jpg`} alt="" loading="lazy" />
+        </span>
+        <span className="lb-desk__id">
+          <span className="lb-desk__name">{worker.name}</span>
+          <span className="lb-desk__role">{worker.role}</span>
+        </span>
+      </span>
+
+      <span className="lb-desk__chip">
+        {done ? (
+          <Check aria-hidden="true" />
+        ) : (
+          <i className="lb-desk__dot" aria-hidden="true" />
+        )}
+        {STATE_LABEL[phase]}
+      </span>
+    </Link>
+  );
+}
+
+/* ============================================================================
+   الأنماط — داخل المكوّن لا في ملف عام.
+   السبب: المشهد يُعرض في لوحة قد تُركَّب وحدها، وكسول أن يعتمد على ملف CSS
+   بعيد قد يتغيّر بلا أن يلاحظ أحد. والقيم هنا هي هوية LIGHT نفسها.
+   ========================================================================= */
+
+const SCENE_CSS = `
+.lb-office-scene{
+  --lb-os-floor:#F4F4F3;--lb-os-wall:#FAFAFA;--lb-os-white:#FFFFFF;
+  --lb-os-line:#E5E7EB;--lb-os-ink:#111111;--lb-os-muted:#5B616B;
+  --lb-os-accent:#8A5A00;--lb-os-amber:#F5A524;
+  position:relative;container-type:inline-size;overflow:hidden;
+  border:1px solid var(--lb-os-line);border-radius:18px;
+  background:var(--lb-os-wall);color:var(--lb-os-ink);
+  padding:16px 18px 18px;font-family:inherit;
+}
+.lb-office-scene__head{position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-block-end:12px;border-block-end:1px solid var(--lb-os-line)}
+.lb-office-scene__title{margin:0;font-size:1.02rem;font-weight:700;line-height:1.4;color:var(--lb-os-ink)}
+.lb-office-scene__sub{margin:3px 0 0;font-size:.75rem;line-height:1.5;color:var(--lb-os-muted)}
+.lb-office-scene__clock{display:inline-flex;align-items:center;gap:6px;flex:none;border:1px solid var(--lb-os-line);background:var(--lb-os-white);border-radius:999px;padding:6px 11px;font-size:.68rem;color:var(--lb-os-muted);font-variant-numeric:tabular-nums}
+.lb-office-scene__clock svg{width:13px;height:13px;color:var(--lb-os-accent)}
+
+.lb-office-room{position:relative;z-index:1;margin-block-start:6px;padding:78px 4px 6px}
+.lb-room{position:absolute;inset:0;overflow:hidden;border-radius:14px;pointer-events:none}
+.lb-room__wall{position:absolute;inset-block-start:0;inset-inline:0;height:64px;background:var(--lb-os-wall);border-block-end:1px solid var(--lb-os-line);box-shadow:0 6px 14px rgba(17,17,17,.03)}
+.lb-room__window{position:absolute;inset-block-start:9px;inset-inline-start:24px;width:156px;height:46px;border:2px solid var(--lb-os-line);border-radius:3px;background:var(--lb-os-white);display:grid;grid-template-columns:repeat(3,1fr);overflow:hidden}
+.lb-room__window i{display:block;border-inline-start:1px solid var(--lb-os-line)}
+.lb-room__window i:first-child{border-inline-start:0}
+.lb-room__frame{position:absolute;inset-block-start:16px;inset-inline-end:28px;width:46px;height:32px;border:2px solid var(--lb-os-line);border-radius:2px;background:var(--lb-os-white)}
+.lb-room__frame i{position:absolute;inset-inline:8px;height:2px;border-radius:2px;background:var(--lb-os-line)}
+.lb-room__frame i:first-child{inset-block-start:11px}
+.lb-room__frame i:last-child{inset-block-start:18px;inset-inline-end:18px}
+.lb-room__floor{position:absolute;inset-block-start:64px;inset-inline:0;bottom:0;background-color:var(--lb-os-floor);background-image:radial-gradient(90% 60% at 78% -8%,#FFFFFF 0%,rgba(255,255,255,0) 62%),repeating-linear-gradient(30deg,transparent 0 47px,rgba(17,17,17,.055) 47px 48px),repeating-linear-gradient(-30deg,transparent 0 47px,rgba(17,17,17,.055) 47px 48px);box-shadow:inset 0 8px 12px -8px rgba(17,17,17,.16)}
+
+.lb-office-grid{position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 4px;align-items:end}
+@container (max-width:879px){.lb-office-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (max-width:559px){.lb-office-grid{grid-template-columns:minmax(0,1fr)}}
+/* على عرض لوحي نبقى ٣+٢ مهما اتّسعت البطاقة — والفصل بالتغطية لا بالحاوية وحدها */
+@media (max-width:1023px){.lb-office-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.lb-desk{display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 2px 0;text-decoration:none;color:inherit;border-radius:14px;position:relative;min-width:0;transition:transform .18s ease}
+.lb-desk:hover{transform:translateY(-2px)}
+.lb-desk:focus-visible{transform:translateY(-2px);outline:2px solid var(--lb-os-ink);outline-offset:3px}
+.lb-desk__scene{display:block;width:100%;max-width:206px;pointer-events:none}
+.lb-desk__svg{display:block;width:100%;height:auto;overflow:visible}
+
+.lb-desk__plate{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:var(--lb-os-white);border:1px solid var(--lb-os-line);border-radius:9px;padding:6px 9px;box-shadow:0 1px 2px rgba(17,17,17,.05);transition:border-color .18s ease,box-shadow .18s ease}
+.lb-desk:hover .lb-desk__plate,.lb-desk:focus-visible .lb-desk__plate{border-color:#D6D8DA;box-shadow:0 6px 14px rgba(17,17,17,.08)}
+.lb-desk__id{display:flex;flex-direction:column;align-items:center;line-height:1.3;min-width:0}
+.lb-desk__name{font-size:.75rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lb-desk__role{font-size:.61rem;color:var(--lb-os-muted);opacity:0;transition:opacity .16s ease;white-space:nowrap}
+
+.lb-desk__chip{display:inline-flex;align-items:center;gap:4px;font-size:.61rem;font-weight:600;line-height:1;border:1px solid var(--lb-os-line);border-radius:999px;padding:4px 8px;background:var(--lb-os-white);color:var(--lb-os-muted);white-space:nowrap}
+.lb-desk__chip svg{width:10px;height:10px}
+.lb-desk__dot{width:5px;height:5px;border-radius:50%;background:var(--lb-os-muted)}
+.lb-desk--working .lb-desk__chip{background:#FFF7E2;border-color:#EFD59A;color:var(--lb-os-accent)}
+.lb-desk--working .lb-desk__dot{background:var(--lb-os-amber)}
+.lb-desk--done .lb-desk__chip{color:var(--lb-os-accent);border-color:#E3D6BE;background:var(--lb-os-white)}
+
+.lb-desk__thumb{display:none;width:40px;height:40px;border-radius:50%;overflow:hidden;border:1px solid var(--lb-os-line);background:var(--lb-os-floor);flex:none}
+.lb-desk__thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+
+.lb-office-bubble{position:relative;z-index:2;display:flex;align-items:flex-start;gap:10px;margin-block-start:10px;border:1px solid var(--lb-os-line);border-radius:12px;background:var(--lb-os-white);padding:11px 13px}
+.lb-office-bubble__mark{width:7px;height:7px;flex:none;margin-block-start:6px;background:var(--lb-os-accent)}
+.lb-office-bubble p{margin:0;font-size:.8rem;line-height:1.75;color:var(--lb-os-ink)}
+
+@media (max-width:767px){
+  .lb-office-room{padding:0}
+  .lb-room{display:none}
+  .lb-office-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .lb-desk{flex-direction:row;align-items:center;gap:10px;background:var(--lb-os-white);border:1px solid var(--lb-os-line);border-radius:14px;padding:10px 12px}
+  .lb-desk__scene{display:none}
+  .lb-desk__thumb{display:block}
+  .lb-desk__plate{flex:1;min-width:0;border:0;background:transparent;box-shadow:none;padding:0}
+  .lb-desk__id{align-items:flex-start}
+  .lb-desk__role{opacity:1}
+  .lb-desk__chip{margin-inline-start:auto}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .lb-office-scene *,.lb-team-strip *{animation:none!important;transition-duration:.01ms!important}
+}
+`;
+
+/* ============================================================================
+   الشريط السفلي — شريط الفريق بعد انتهاء العمل، من شارك فعلاً.
+   ========================================================================= */
+
+const STRIP_CSS = `
+.lb-team-strip{
+  --lb-os-floor:#F4F4F3;--lb-os-wall:#FAFAFA;--lb-os-line:#E5E7EB;
+  --lb-os-ink:#111111;--lb-os-muted:#5B616B;--lb-os-accent:#8A5A00;
+  display:flex;flex-wrap:wrap;align-items:center;gap:7px 16px;
+  border-block-start:1px solid var(--lb-os-line);background:var(--lb-os-wall);
+  padding:14px 18px;color:var(--lb-os-muted);font-size:.72rem;font-family:inherit;
+}
+.lb-team-strip__label{font-weight:700;color:var(--lb-os-ink)}
+.lb-team-strip__item{display:inline-flex;align-items:center;gap:5px;color:var(--lb-os-muted);white-space:nowrap}
+.lb-team-strip__item svg{width:13px;height:13px;color:var(--lb-os-accent)}
+.lb-team-strip__role{color:var(--lb-os-muted);opacity:.8}
+@media (prefers-reduced-motion:reduce){.lb-team-strip *{animation:none!important;transition-duration:.01ms!important}}
+`;
+
 /**
- * المشهد الكامل — يُعرض أثناء الصياغة.
+ * المشهد الكامل — يُعرض أثناء الصياغة وفي وضع الانتظار.
  *
  * @param activeStage   مفتاح المرحلة الجارية الآن (من الخادم)
  * @param completedKeys كل مفاتيح المراحل التي انتهت
@@ -400,40 +509,24 @@ export function OfficeScene({
   const idle = startedAt <= 0;
 
   return (
-    /*
-     * ⚠️ لون الخلفية `#0F1525` لا `slate-900` (`#0F172A`)، والفرق مقصود.
-     *
-     * الصور المولَّدة جاءت بخلفية `(15,21,37)` = `#0F1525` — أي أخفض من
-     * `slate-900` بمقدار درجتين في الأخضر وخمس في الأزرق. والفرق طفيف لكنه
-     * **حدّ صريح**: مستطيل داكن باهت حول كل شخص.
-     *
-     * فطابقنا خلفية المشهد بها، فاندمجت الصور بلا إطار. وتغيير اللون بمقدار
-     * ٢/٢٥٥ لا تراه العين، أما الحدّ فتراه.
-     */
-    <div className="relative overflow-hidden border border-slate-800 bg-[#0f1525] p-6">
-      {/* جدار المكتب: نافذة ونبتة — تفاصيل صغيرة تصنع المكان */}
-      <div className="pointer-events-none absolute inset-0 opacity-[0.07]">
-        <div className="absolute start-6 top-6 h-20 w-32 rounded-t-full border-4 border-slate-400" />
-        <div className="absolute start-10 top-10 h-0.5 w-24 bg-slate-400" />
-        <div className="absolute start-20 top-6 h-20 w-0.5 bg-slate-400" />
-        <div className="absolute end-8 bottom-8 h-16 w-6 rounded-t-full bg-green-400" />
-      </div>
+    <div className="lb-office-scene">
+      <style>{SCENE_CSS}</style>
 
       {/* ترويسة المكتب */}
-      <div className="relative mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="lb-office-scene__head">
         <div>
-          <h3 className="text-lg font-bold text-amber-500">مكتب العقل القانوني</h3>
-          <p className="text-xs text-slate-500">
+          <h3 className="lb-office-scene__title">مكتب العقل القانوني</h3>
+          <p className="lb-office-scene__sub">
             {idle
               ? "الفريق في مقاعده — بانتظار موجزك"
               : "الفريق يعمل على مستندك الآن — كل شخص ومهمته"}
           </p>
         </div>
-        <div className="border border-slate-700 bg-slate-950 px-3 py-1 text-[10px] tracking-[0.15em] text-slate-500">
+        <div>
           {/* وفي الخمول لا ساعة: عدّاد وقت بلا عمل يوهم بأن شيئاً يجري */}
           {idle ? (
-            <span className="inline-flex items-center gap-1">
-              <Coffee className="h-3.5 w-3.5" />
+            <span className="lb-office-scene__clock">
+              <Coffee aria-hidden="true" />
               بانتظار الموجز
             </span>
           ) : (
@@ -442,18 +535,39 @@ export function OfficeScene({
         </div>
       </div>
 
-      {/* المكتب: خمسة مكاتب في صفّ واحد على الشاشات الواسعة */}
-      <div className="relative grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
-        {TEAM.map((worker) => (
-          <Desk key={worker.key} worker={worker} phase={phaseOf(worker, activeStage, completed)} />
-        ))}
+      {/* الغرفة: جدار بنافذة وإطار، وأرضية إيزومترية بمكاتبها */}
+      <div className="lb-office-room">
+        <div className="lb-room" aria-hidden="true">
+          <div className="lb-room__wall">
+            <span className="lb-room__window">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="lb-room__frame">
+              <i />
+              <i />
+            </span>
+          </div>
+          <div className="lb-room__floor" />
+        </div>
+
+        <div className="lb-office-grid">
+          {TEAM.map((worker) => (
+            <Desk
+              key={worker.key}
+              worker={worker}
+              phase={phaseOf(worker, activeStage, completed)}
+            />
+          ))}
+        </div>
       </div>
 
       {/* فقاعة الكلام: ما يفعله المكتب الآن */}
-      <div className="relative mt-6 flex items-start gap-3 border border-slate-700 bg-slate-950 p-4">
+      <div className="lb-office-bubble">
         {/* مربّع لا نقطة، وثابت لا نابض — فحالة «جارٍ» يقولها النصّ نفسه */}
-        <span className="mt-1.5 h-2 w-2 shrink-0 bg-amber-500" aria-hidden="true" />
-        <p className="text-sm leading-relaxed text-amber-200">{message}</p>
+        <span className="lb-office-bubble__mark" aria-hidden="true" />
+        <p>{message}</p>
       </div>
     </div>
   );
@@ -467,25 +581,23 @@ export function OfficeScene({
  */
 export function TeamStrip({ stageKeys }: { stageKeys: string[] }) {
   const worked = new Set(
-    stageKeys.map((stage) => STAGE_CHARACTER[stage]).filter(Boolean)
+    stageKeys.map((stage) => STAGE_CHARACTER[stage]).filter(Boolean),
   );
   const participants = TEAM.filter((worker) => worked.has(worker.key));
 
   if (participants.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200 bg-slate-50 px-6 py-4">
-      <span className="text-xs font-semibold text-slate-600">من عمل على هذا المستند:</span>
+    <div className="lb-team-strip">
+      <style>{STRIP_CSS}</style>
+      <span className="lb-team-strip__label">من عمل على هذا المستند:</span>
       {participants.map((worker) => {
         const Icon = worker.icon;
         return (
-          <span
-            key={worker.key}
-            className="inline-flex items-center gap-1.5 text-xs text-slate-600"
-          >
-            <Icon className="h-3.5 w-3.5" style={{ color: worker.color }} />
+          <span key={worker.key} className="lb-team-strip__item">
+            <Icon aria-hidden="true" />
             {worker.name}
-            <span className="text-slate-400">({worker.role})</span>
+            <span className="lb-team-strip__role">({worker.role})</span>
           </span>
         );
       })}
