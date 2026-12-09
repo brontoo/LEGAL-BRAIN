@@ -521,7 +521,9 @@ GEMINI_MODEL = os.environ.get("LEGAL_BRAIN_GEMINI_MODEL", "").strip() or "gemini
 _gemini_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
 llm = (
     ChatGoogleGenerativeAI(model=GEMINI_MODEL, google_api_key=_gemini_key, temperature=0.3,
-                           timeout=30, max_retries=0, max_output_tokens=8192)
+                           # A full draft (up to 8,192 tokens) exceeded the old
+                           # 30s client timeout and surfaced as a provider 504.
+                           timeout=180, max_retries=0, max_output_tokens=8192)
     if _gemini_key else UnconfiguredModel()
 )
 tools = [
