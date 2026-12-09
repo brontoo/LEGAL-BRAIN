@@ -26,6 +26,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+import {
+  QuickContractForm,
+  EMPTY_QUICK_CONTRACT,
+  CONTRACT_DOC_TYPES,
+  buildQuickContractPrompt,
+  isContractDocType,
+  type QuickContractFields,
+} from "./quick-contract";
 import { OfficeScene, TeamStrip } from "@/components/office-scene";
 import { ReviewPanel, type ReviewReport } from "@/components/review-panel";
 // ⚠️ منظّف مخلفات Markdown — وحدة مستقلّة، لأن جواب `/chat` يستعمله أيضاً.
@@ -3854,6 +3862,10 @@ function DraftingEntry({
 }) {
   const [prompt, setPrompt] = useState(DEMO_MODE ? DEMO_PROMPT : "");
   const [docType, setDocType] = useState("لائحة دعوى تجارية");
+  // وضع العقد السريع: يظهر لأنواع العقود فقط، ويُركّب نصّ الوقائع من الحقول.
+  const [quickMode, setQuickMode] = useState(true);
+  const [quick, setQuick] = useState<QuickContractFields>(EMPTY_QUICK_CONTRACT);
+  const quickActive = quickMode && isContractDocType(docType);
   /*
    * معرّفا الحقلين الأعلى في النموذج — لأن تسميتيهما كانتا `<label>` مجرّدة
    * بلا `htmlFor`، وهذا **عطب القاعدة نفسه** الذي أُصلح في `Field` و`LinesField`
@@ -4164,8 +4176,17 @@ function DraftingEntry({
                   id={docTypeId}
                   className="w-full p-3 bg-slate-950 border border-slate-800 text-white focus:ring-amber-500"
                   value={docType}
-                  onChange={(e) => setDocType(e.target.value)}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setDocType(next);
+                    if (quickMode && isContractDocType(next)) setPrompt(buildQuickContractPrompt(next, quick));
+                  }}
                 >
+                  <optgroup label="عقود">
+                    {CONTRACT_DOC_TYPES.map((type) => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </optgroup>
                   <option value="لائحة دعوى تجارية">لائحة دعوى تجارية</option>
                   <option value="إنذار قانوني">إنذار قانوني</option>
                   <option value="وكالة قانونية خاصة">وكالة قانونية خاصة</option>
@@ -4173,6 +4194,32 @@ function DraftingEntry({
                 </select>
               </div>
 
+              {isContractDocType(docType) ? (
+                <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
+                  <span>{quickMode ? "وضع العقد السريع" : "كتابة حرّة"}</span>
+                  <button
+                    type="button"
+                    className="underline underline-offset-2 hover:text-slate-200"
+                    onClick={() => {
+                      // عند الخروج من الوضع السريع تبقى الصياغة المركّبة قابلة للتعديل يدوياً.
+                      if (quickMode) setPrompt(buildQuickContractPrompt(docType, quick));
+                      setQuickMode(!quickMode);
+                    }}
+                  >
+                    {quickMode ? "التحويل إلى كتابة حرّة" : "العودة إلى الوضع السريع"}
+                  </button>
+                </div>
+              ) : null}
+
+              {quickActive ? (
+                <QuickContractForm
+                  value={quick}
+                  onChange={(next) => {
+                    setQuick(next);
+                    setPrompt(buildQuickContractPrompt(docType, next));
+                  }}
+                />
+              ) : (
               <div className="space-y-2">
                 <label htmlFor={promptId} className="text-sm font-medium text-slate-300">الوقائع والمعطيات</label>
                 <Textarea 
@@ -4184,6 +4231,7 @@ function DraftingEntry({
                   onChange={(e) => setPrompt(e.target.value)}
                 />
               </div>
+              )}
 
               {/* ⚠️ **ومدخلات الفحوص الأربعة قبل زرّ الإرسال**، لأنها مدخلات
                   الطلب لا ملحقٌ به: من كتب وقائعه ثم أرسل بلا مصفوفةٍ ولا سندٍ
