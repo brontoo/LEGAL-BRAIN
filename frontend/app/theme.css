@@ -119,3 +119,7 @@ body {
   font-weight: 600;
   font-family: var(--lb-heading);
 }
+
+/* The site is light everywhere now: literal white text can only be unreadable.
+   Buttons on amber already use ink, so this is safe and fixes the draft body. */
+.lb-content .text-white { color: var(--lb-ink); }
