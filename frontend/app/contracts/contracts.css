@@ -71,3 +71,9 @@ body:has(.clm) .lb-shell-toolbar{height:48px}body:has(.clm) .lb-shell-content{pa
 @media(max-width:850px){.clm-team{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}}
 @media(max-width:680px){body:has(.clm)>.lb-shell-navigation,body:has(.clm) .lb-shell-toolbar{display:none}
 body:has(.clm) .lb-shell-content{padding:0}.clm-main,.clm-header,.clm-nav{padding:9px}.clm-surface{padding:10px}.clm .studio-compare-grid{grid-template-columns:1fr}}
+
+.clm-facts{display:grid;gap:1px;margin:0;background:var(--clm-border);border:1px solid var(--clm-border);border-radius:var(--lb-radius-sm)}
+.clm-facts>div{display:grid;grid-template-columns:minmax(120px,28%) 1fr;gap:10px;background:var(--lb-white);padding:8px 10px;min-width:0}
+.clm-facts .clm-facts{border:0;border-radius:0}
+.clm-tech{margin-block-start:8px}.clm-tech summary{color:var(--clm-muted);font-size:12px;cursor:pointer}
+.clm-empty-card{display:grid;gap:10px;justify-items:start;border:1px dashed var(--clm-border);border-radius:var(--lb-radius-sm)}

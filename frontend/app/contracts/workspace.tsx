@@ -43,6 +43,33 @@ const states:Record<string,string>={intake:"الاستلام",drafting:"الصي
   human_resources:"الموارد البشرية",property_management:"إدارة الممتلكات",commercial:"تجاري",settlement:"تسوية",
   standard:"اعتيادي",financial:"مالي",escalated:"تصعيدي",approve:"اعتماد",approved:"معتمد",draft:"صياغة",
 };
+// تسميات عربية للمفاتيح التقنية (أنواع الحقول والأحداث والمصادر) حتى لا يظهر snake_case إنجليزي في الواجهة العربية.
+const labels:Record<string,string>={
+  contract:"العقد",contracts:"العقود",category:"النوع",department:"الإدارة",risk:"المخاطر",state:"الحالة",status:"الحالة",
+  title:"العنوان",reference:"المرجع",counterparty:"الطرف المقابل",advisor:"المستشار",owner:"المسؤول",owner_id:"المسؤول",
+  effective:"تاريخ النفاذ",commencement:"تاريخ البدء",expiry:"تاريخ الانتهاء",notice_date:"تاريخ الإخطار",
+  governing_law:"القانون الحاكم",jurisdiction:"الاختصاص",represented_party:"الطرف الممثّل",external_reference:"المرجع الخارجي",
+  nominal_value:"القيمة الاسمية",currency:"العملة",tax_treatment:"المعاملة الضريبية",payment_terms:"شروط الدفع",
+  term:"المدة",duration:"المدة",rent:"الأجرة",deposit:"التأمين",premises:"العقار",property:"العقار",purpose:"الغرض",
+  fee:"المقابل",commission:"العمولة",scope:"النطاق",services:"الخدمات",confidentiality:"السرية",
+  notice_period:"مدة الإخطار",renewal:"التجديد",termination:"الإنهاء",payment:"الدفع",amount:"المبلغ",
+  nda:"عدم إفصاح",origin:"المصدر",uploaded:"مرفوع",studio:"الاستوديو",imported:"مستورد",generated:"مولَّد",
+  created:"أُنشئ",updated:"حُدّث",id:"المعرّف",created_at:"تاريخ الإنشاء",updated_at:"تاريخ التحديث",actor:"المنفّذ",
+  code:"الرمز",kind:"النوع",revision:"رقم التعديل",payload:"التفاصيل",filename:"اسم الملف",digest:"البصمة",
+  version:"الإصدار",version_id:"معرّف الإصدار",document_id:"معرّف المستند",sequence:"التسلسل",notes:"الملاحظات",note:"ملاحظة",
+  summary:"الملخص",reason:"السبب",decision:"القرار",action:"الإجراء",priority:"الأولوية",normal:"عادي",urgent:"عاجل",
+  due:"تاريخ الاستحقاق",legal_date:"التاريخ القانوني",trigger:"المحرّك",condition:"الشرط",description:"الوصف",
+  obligated:"الطرف الملزم",beneficiary:"المستفيد",recurrence:"التكرار",none:"بلا",monthly:"شهري",annual:"سنوي",
+  wet:"توقيع حي",electronic_reported:"توقيع إلكتروني مُبلَّغ",imported_unknown:"مستورد غير معروف",
+  assign:"إسناد",clarify:"طلب توضيح",return:"إعادة",received:"وارد",sent:"صادر",internal:"داخلي",open:"مفتوح",accepted:"مقبول",
+  rejected:"مرفوض",corporate:"شركة",individual:"فرد",reader:"قارئ",reviewer:"مراجع",finance:"المالية",
+  findings:"النتائج",report:"التقرير",clauses:"البنود",clause:"البند",quote:"الاقتباس",section:"القسم",
+  language:"اللغة",instructions:"التعليمات",en:"الإنجليزية",ar:"العربية",bilingual:"ثنائي اللغة",
+  executed_on:"تاريخ التوقيع",execution_date:"تاريخ التوقيع",method:"طريقة التوقيع",signatory:"الموقّع",capacity:"الصفة",
+  authority_evidence:"دليل الصلاحية",evidence_note:"ملاحظة الدليل",approved:"معتمد",pending:"معلّق",
+};
+const arLabel=(key:string)=>labels[key]??states[key]??clean(key);
+const boolWords=(value:boolean,lang:"en"|"ar")=>lang==="ar"?(value?"نعم":"لا"):(value?"Yes":"No");
 const money=["AED","USD","EUR","GBP","SAR","OMR","KWD","QAR","BHD","JPY"];
 const f=(key:string,en:string,ar:string,type?:FieldSpec["type"],initial?:string):FieldSpec=>({key,en,ar,type,initial});
 const options=(key:string,en:string,ar:string,values:string[],initial?:string):FieldSpec=>({key,en,ar,options:values,initial});
@@ -64,7 +91,7 @@ function Form({fields,label,t,name,submit,disabled=false}:{fields:FieldSpec[];la
       return <label key={field.key}><span>{title}</span>
         {field.options?<select aria-label={title} value={value} required={field.required}
           onChange={e=>setValues({...values,[field.key]:e.target.value})}><option value="">{t("Choose","اختر")}</option>
-          {field.options.map(item=><option key={item} value={item}>{t(clean(item),states[item]||clean(item))}</option>)}</select>:
+          {field.options.map(item=><option key={item} value={item}>{t(clean(item),arLabel(item))}</option>)}</select>:
          field.type==="textarea"?<textarea aria-label={title} value={value} required={field.required}
            onChange={e=>setValues({...values,[field.key]:e.target.value})}/>:
          <input aria-label={title} type={field.type||"text"} value={value} required={field.required}
@@ -76,12 +103,26 @@ function Form({fields,label,t,name,submit,disabled=false}:{fields:FieldSpec[];la
   </form>;
 }
 
-function Data({data}:{data:unknown}) {
-  return <pre className="clm-data" dir="auto">{JSON.stringify(data,null,2)}</pre>;
+function Facts({data,lang,depth=0}:{data:unknown;lang:"en"|"ar";depth?:number}) {
+  if (data==null||data==="") return <span>—</span>;
+  if (typeof data==="boolean") return <span>{boolWords(data,lang)}</span>;
+  if (typeof data!=="object") return <span dir="auto">{String(data)}</span>;
+  const entries:[string,unknown][]=Array.isArray(data)?data.map((v,i)=>[String(i+1),v]):Object.entries(data as RecordValue);
+  if (!entries.length) return <span>{lang==="ar"?"لا توجد بيانات":"No data"}</span>;
+  return <dl className="clm-facts" data-depth={depth}>{entries.map(([k,v])=><div key={k}>
+    <dt>{Array.isArray(data)?"#"+k:lang==="ar"?arLabel(k):clean(k)}</dt><dd><Facts data={v} lang={lang} depth={depth+1}/></dd></div>)}</dl>;
+}
+
+function Data({data,lang}:{data:unknown;lang:"en"|"ar"}) {
+  return <div className="clm-data-view">
+    <Facts data={data} lang={lang}/>
+    <details className="clm-tech"><summary>{lang==="ar"?"تفاصيل تقنية":"Technical details"}</summary>
+      <pre className="clm-data" dir="ltr">{JSON.stringify(data,null,2)}</pre></details>
+  </div>;
 }
 
 function Badge({value,lang}:{value:string;lang:Lang}) {
-  return <span data-value={value} className="clm-badge">{lang==="ar"?states[value]||clean(value):clean(value)}</span>;
+  return <span data-value={value} className="clm-badge">{lang==="ar"?arLabel(value):clean(value)}</span>;
 }
 
 const tabList=[
@@ -93,8 +134,9 @@ const tabList=[
 ] as const;
 
 export function ContractWorkspace({initialSelected="",initialOffice=false}:{initialSelected?:string;initialOffice?:boolean}){
-  const [lang,setLang]=useState<Lang>(useWorkspaceLocale());
+  const lang:Lang=useWorkspaceLocale()==="en"?"en":"ar";
   const t:Translate=(en,ar)=>lang==="ar"?ar:en;
+  const lbl=(key:string)=>lang==="ar"?arLabel(key):clean(key);
   const [screen,setScreen]=useState(initialSelected?"detail":initialOffice?"office":"dashboard");
   const [kit,setKit]=useState<Catalog>();
   const [rows,setRows]=useState<Row[]>([]);
@@ -251,7 +293,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
           <button disabled={!canManage||!analysisVersion||working} className="clm-primary" onClick={()=>void analyze("extract")}>{t("Assign extraction","إسناد الاستخراج")}</button>
           <button disabled={!canManage||!analysisVersion||working} onClick={()=>void analyze("review")}>{t("Assign clause review","إسناد مراجعة البنود")}</button>
         </div>}
-        {activity&&<details open><summary>{t("Inspect actual findings","معاينة النتائج الفعلية")}</summary><Data data={activity.report}/></details>}
+        {activity&&<details open><summary>{t("Inspect actual findings","معاينة النتائج الفعلية")}</summary><Data lang={lang} data={activity.report}/></details>}
       </>}
     </section>
   </section>;
@@ -268,7 +310,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
           <button onClick={()=>setShowColumns(!showColumns)} aria-expanded={showColumns}>{t("Columns","الأعمدة")}</button>
         </div></div>
       {showColumns&&<div className="clm-actions">{Object.entries(columns).map(([key,checked])=><label key={key}>
-        <input type="checkbox" checked={checked} onChange={e=>setColumns({...columns,[key]:e.target.checked})}/>{clean(key)}</label>)}</div>}
+        <input type="checkbox" checked={checked} onChange={e=>setColumns({...columns,[key]:e.target.checked})}/>{lbl(key)}</label>)}</div>}
       <div className="clm-filters">
         <label><Search size={15}/><input aria-label={t("Search contracts","بحث العقود")} placeholder={t("Reference, title or counterparty","المرجع أو العنوان أو الطرف")} value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></label>
         {[
@@ -278,7 +320,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
           ["sort","Sort","الترتيب",["recent","title","expiry","lifecycle"]],
         ].map(([key,en,ar,items])=><select key={String(key)} aria-label={t(String(en),String(ar))} value={filters[String(key)]??""}
           onChange={e=>filter(String(key),e.target.value)}><option value="">{t(String(en),String(ar))}</option>
-          {(items as string[]).map(option=><option key={option} value={option}>{t(clean(option),states[option]||clean(option))}</option>)}</select>)}
+          {(items as string[]).map(option=><option key={option} value={option}>{lbl(option)}</option>)}</select>)}
         <details><summary>{t("More filters","مرشحات أخرى")}</summary>
           <div className="clm-filters"><label>{t("Expiry from","الانتهاء من")}<input type="date" onChange={e=>filter("expiry_from",e.target.value)}/></label>
           <label>{t("Expiry to","الانتهاء إلى")}<input type="date" onChange={e=>filter("expiry_to",e.target.value)}/></label>
@@ -297,8 +339,8 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
         {columns.risk&&<th>{t("Risk","المخاطر")}</th>}{columns.date&&<th>{t("Expiry / notice","الانتهاء / الإخطار")}</th>}
         {columns.finance&&<th>{t("Nominal value","القيمة الاسمية")}</th>}
       </tr></thead><tbody>{rows.map(row=><tr key={row.id}>
-        <td><button className="clm-text-button" onClick={()=>void open(row.id)}>{row.title}</button><small>{row.reference} · {t(clean(row.category),states[row.category]||clean(row.category))}</small></td>
-        <td>{row.counterparty||"—"}</td><td>{t(clean(row.department),states[row.department]||clean(row.department))}</td><td><Badge value={row.state} lang={lang}/></td>
+        <td><button className="clm-text-button" onClick={()=>void open(row.id)}>{row.title}</button><small>{row.reference} · {lbl(row.category)}</small></td>
+        <td>{row.counterparty||"—"}</td><td>{lbl(row.department)}</td><td><Badge value={row.state} lang={lang}/></td>
         {columns.risk&&<td><Badge value={row.risk} lang={lang}/></td>}{columns.date&&<td>{row.expiry||"—"}<small>{row.notice_date}</small></td>}
         {columns.finance&&<td dir="ltr">{[row.finance?.currency,row.finance?.nominal_value].filter(Boolean).join(" ")||"—"}</td>}
       </tr>)}</tbody></table></div>}
@@ -355,7 +397,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
             [{name:representative,capacity,role:"representative"}]:[]});setParties(await api<Party[]>(endpoint+"/counterparties"));
         }}/>
       {parties.map(p=><article className="clm-item" key={p.id}><h3>{p.name}</h3><small>{str(p.payload.kind)} · {str(p.payload.jurisdiction)}</small>
-        <details><summary>{t("Record details","تفاصيل السجل")}</summary><Data data={{...p.payload,id:p.id,merged_into:p.merged_into}}/></details>
+        <details><summary>{t("Record details","تفاصيل السجل")}</summary><Data lang={lang} data={{...p.payload,id:p.id,merged_into:p.merged_into}}/></details>
         {!p.merged_into&&<details><summary>{t("Reconcile confirmed duplicate","تسوية تكرار مؤكد")}</summary><Form name="Reconcile" t={t}
           fields={[f("target","Canonical counterparty ID","معرّف الطرف الأصلي"),f("reason","Reason","السبب")]}
           label={t("Reconcile","تسوية")} submit={async value=>{await api(endpoint+"/counterparties/"+p.id+"/reconcile",value);setParties(await api<Party[]>(endpoint+"/counterparties"));}}/></details>}
@@ -378,7 +420,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
     const studioLink=workingVersion?.origin==="studio"?"/workspace?contractDraft="+workingVersion.document_id:null;
     const renderVersion=(v:Version)=>{
       return <article className="clm-item" key={v.id}>
-        <div className="clm-surface-title"><div><strong>{v.filename} · v{v.sequence}</strong><p>{clean(v.origin)} · {v.digest.slice(0,12)}</p></div>
+        <div className="clm-surface-title"><div><strong>{v.filename} · v{v.sequence}</strong><p>{lbl(v.origin)} · {v.digest.slice(0,12)}</p></div>
           <div className="clm-actions">{v.id===d.working_version&&<Badge value="working" lang={lang}/>}
             {v.id===d.approved_version&&<Badge value="approved" lang={lang}/>}
             {v.id===d.executed_version&&<Badge value="executed" lang={lang}/>}
@@ -448,9 +490,9 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
           const decisions=item.status==="candidate"?["confirm","reject"]:item.status==="open"?["complete","cancel"]:
             ["confirmed","scheduled","disputed"].includes(item.status)?["schedule","complete","dispute","waive","supersede","cancel"]:[];
           return <article className="clm-item" key={item.id}>
-            <div className="clm-surface-title"><div><strong>{clean(title)}</strong><small>{str(item.payload.due||item.payload.legal_date)}</small></div>
+            <div className="clm-surface-title"><div><strong>{lbl(title)}</strong><small>{str(item.payload.due||item.payload.legal_date)}</small></div>
               <Badge value={item.status} lang={lang}/></div>
-            <details><summary>{t("Evidence and record details","الأدلة وتفاصيل القيد")}</summary><Data data={item.payload}/></details>
+            <details><summary>{t("Evidence and record details","الأدلة وتفاصيل القيد")}</summary><Data lang={lang} data={item.payload}/></details>
             {mayEdit&&decisions.length>0&&<details><summary>{t("Human decision","قرار بشري")}</summary>
               <Form t={t} name="Entry decision" label={t("Record decision","تسجيل القرار")} fields={[
                 options("action","Action","الإجراء",decisions,decisions[0]),{...f("reason","Reason","السبب"),required:true},
@@ -466,7 +508,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
 
     return <div className="clm-stack">
       <header className="clm-surface clm-contract-head"><button onClick={()=>navigate("register")}><ArrowLeft size={15}/>{t("Back to register","العودة للسجل")}</button>
-        <div className="clm-surface-title"><div><small>{d.reference} · {clean(d.category)}</small><h2>{d.title}</h2></div><div className="clm-actions">
+        <div className="clm-surface-title"><div><small>{d.reference} · {lbl(d.category)}</small><h2>{d.title}</h2></div><div className="clm-actions">
           <Link className="clm-button" href={corporateAuthority}>{t("Recorded signing authority","صلاحية التوقيع المسجلة")}</Link><Link className="clm-button" href={relatedMail}>{t("Correspondence","المراسلات")}</Link>{studioLink&&<Link className="clm-button" href={studioLink}>{t("Open Drafting Studio","فتح استوديو الصياغة")}</Link>}
           <button aria-expanded={office} onClick={()=>setOffice(!office)}><Users size={15}/>{t("Office panel","لوحة المكتب")}</button>
           <Badge value={d.state} lang={lang}/></div></div>
@@ -478,13 +520,13 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
         <h2>{t(tabList.find(item=>item[0]===tab)?.[1]??"",tabList.find(item=>item[0]===tab)?.[2]??"")}</h2>
         {tab==="overview"&&<>
           <dl className="clm-summary">{[
-            ["Category","النوع",clean(d.category)],["Department","الإدارة",clean(d.department)],
+            ["Category","النوع",lbl(d.category)],["Department","الإدارة",lbl(d.department)],
             ["Represented party","الطرف الممثّل",d.terms.represented_party],["Counterparty","الطرف المقابل",parties.find(p=>p.id===d.counterparty_id)?.name],
             ["Governing law","القانون الحاكم",d.terms.governing_law],["Jurisdiction","الاختصاص",d.terms.jurisdiction],
             ["Effective","النفاذ",d.terms.effective],["Commencement","البدء",d.terms.commencement],["Expiry","الانتهاء",d.terms.expiry],
             ["Nominal value","القيمة الاسمية",[d.financial_terms?.currency,d.financial_terms?.nominal_value].filter(Boolean).join(" ")],
             ["Working version","نسخة العمل",workingVersion?.filename],["Approved version","النسخة المعتمدة",approvedVersion?.filename],
-            ["Executed version","النسخة الموقعة",executedVersion?.filename],["Risk","المخاطر",clean(d.risk)],["Owner","المسؤول",d.owner_id],
+            ["Executed version","النسخة الموقعة",executedVersion?.filename],["Risk","المخاطر",lbl(d.risk)],["Owner","المسؤول",d.owner_id],
           ].map(([en,ar,value])=><div key={str(en)}><dt>{t(str(en),str(ar))}</dt><dd dir="auto">{str(value)||"—"}</dd></div>)}</dl>
           {canManage&&!!kit?.transitions[d.state]?.length&&<details open><summary>{t("Lifecycle action","إجراء المرحلة")}</summary>
             <Form t={t} name="Lifecycle transition" label={t("Apply transition","تنفيذ الانتقال")} fields={[
@@ -506,7 +548,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
               options("basis","Value basis","أساس القيمة",["fixed","recurring","variable","contingent","nonmonetary","unknown"],str(d.financial_terms?.basis)||"unknown"),
               f("nominal_value","Nominal value","القيمة الاسمية",undefined,str(d.financial_terms?.nominal_value)),
               f("tax_treatment","Tax treatment","المعاملة الضريبية",undefined,str(d.financial_terms?.tax_treatment)),
-              ...((kit?.category_fields[kit.categories[d.category]]??[]).map(key=>f("category_"+key,clean(key),clean(key)))),
+              ...((kit?.category_fields[kit.categories[d.category]]??[]).map(key=>f("category_"+key,clean(key),arLabel(key)))),
             ]} submit={async values=>{
               const category=Object.entries(values).filter(([key,value])=>key.startsWith("category_")&&value);
               const terms=Object.fromEntries(Object.entries(values).filter(([key])=>!key.startsWith("category_")));
@@ -573,13 +615,13 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
             <button className="clm-primary" disabled={!canManage||!analysisVersion||working} onClick={()=>void analyze("review")}>{t("Run legal review","تشغيل المراجعة القانونية")}</button>
             <button disabled={!canManage||!analysisVersion||working} onClick={()=>void analyze("extract")}>{t("Extract candidates","استخراج المرشحات")}</button>
           </div>
-          {activity&&<details open><summary>{t("Inspect actual findings","معاينة النتائج الفعلية")}</summary><Data data={activity.report}/></details>}
+          {activity&&<details open><summary>{t("Inspect actual findings","معاينة النتائج الفعلية")}</summary><Data lang={lang} data={activity.report}/></details>}
           {entryList(["review"],"Clause review")}
         </>}
         {tab==="approvals"&&<>
           <p>{t("Approval applies to the exact working version. Execution is recorded separately.","ينطبق الاعتماد على نسخة العمل المحددة. يسجل التوقيع منفصلاً.")}</p>
           {detail.approvals.map(item=><article className="clm-item" key={str(item.id)}>
-            <div className="clm-surface-title"><strong>{clean(str(item.action).replace("clm.",""))}</strong><Badge value={str(item.status)} lang={lang}/></div>
+            <div className="clm-surface-title"><strong>{lbl(str(item.action).replace("clm.",""))}</strong><Badge value={str(item.status)} lang={lang}/></div>
             <small>{str(item.version_id)} · {str(item.decided_at||item.created_at)}</small>
             {detail.permissions.can_approve&&item.requester!==me?.user_id&&item.status==="pending"&&d.state==="internal_approval"&&
               <button onClick={guarded(()=>action("/approval",{revision:d.revision,stage:str(item.action).replace("clm.",""),decision:"approved"}))}>
@@ -607,7 +649,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
         {tab==="execution"&&<>
           <p>{t("Record evidence of existing signatures. Dates of signature, effectiveness and commencement may differ.",
             "سجّل دليل التوقيعات القائمة. قد تختلف تواريخ التوقيع والنفاذ والبدء.")}</p>
-          {detail.execution&&<article className="clm-item"><h3>{t("Execution evidence","دليل التوقيع")}</h3><Data data={detail.execution}/></article>}
+          {detail.execution&&<article className="clm-item"><h3>{t("Execution evidence","دليل التوقيع")}</h3><Data lang={lang} data={detail.execution}/></article>}
           {!detail.execution&&canManage&&d.state==="pending_execution"&&<>
             <label className="clm-file">{t("Signed original","الأصل الموقّع")}<input type="file" accept=".pdf,.docx,.txt" onChange={e=>setFile(e.target.files?.[0])}/></label>
             <Form t={t} name="Register executed contract" label={t("Register signed document","تسجيل المستند الموقّع")} fields={[
@@ -622,8 +664,8 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
               submit={v=>action("/execution/confirm",{revision:d.revision,review_note:v.review_note,difference_reviewed:v.difference_reviewed==="yes"})}/>}
         </>}
         {tab==="audit"&&<div className="clm-list">{detail.events.map((e,index)=>
-          <article key={index} className="clm-item"><strong>{clean(str(e.code))}</strong><small>{str(e.created_at)} · {str(e.actor)}</small>
-            <p>{[e.from_state,e.to_state].filter(Boolean).map(str).map(clean).join(" → ")}</p></article>)}</div>}
+          <article key={index} className="clm-item"><strong>{lbl(str(e.code))}</strong><small>{str(e.created_at)} · {str(e.actor)}</small>
+            <p>{[e.from_state,e.to_state].filter(Boolean).map(str).map(lbl).join(" → ")}</p></article>)}</div>}
       </section>
     </div>;
   }
@@ -632,7 +674,6 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
     <header className="clm-header"><div className="clm-brand"><BriefcaseBusiness size={24}/><div>
       <h1>{t("Contract management","إدارة العقود")}</h1>
       <p>{t("Requests, agreements and ongoing commitments","الطلبات والاتفاقيات والالتزامات المستمرة")}</p></div></div>
-      <button onClick={()=>setLang(lang==="ar"?"en":"ar")}>{lang==="ar"?"English":"العربية"}</button>
     </header>
     <nav className="clm-nav" aria-label={t("Contract workspace","مساحة العقود")}>
       {[
@@ -652,15 +693,20 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
         <section className="clm-surface"><div className="clm-surface-title"><div><h2>{t("Contract dashboard","لوحة متابعة العقود")}</h2>
           <p>{t("Authorized portfolio · 30-day outlook","المحفظة المصرّح بها · أفق ٣٠ يوماً")}{dash?" · "+dash.as_of:""}</p></div>
           <button className="clm-primary" onClick={()=>navigate("requests")}>{t("New request","طلب جديد")}</button></div>
-          {dash&&<dl className="clm-metrics">{[
+          {dash&&(dash.metrics.contracts??0)===0&&<div className="clm-empty clm-empty-card">
+            <p>{t("No contracts yet. Start with a new request and it will appear here with its stage, deadlines and approvals.","لا توجد عقود بعد. ابدأ بطلب جديد ليظهر هنا مع مرحلته ومواعيده واعتماداته.")}</p>
+            <button className="clm-primary" onClick={()=>navigate("requests")}>{t("Create the first request","أنشئ أول طلب")}</button></div>}
+          {dash&&(dash.metrics.contracts??0)>0&&<dl className="clm-metrics">{[
             ["contracts","Contracts","العقود"],["active","Active","السارية"],["under_review","Under review","قيد المراجعة"],
             ["pending_approvals_visible","Pending approvals","اعتمادات معلقة"],["pending_execution","Awaiting execution","بانتظار التسجيل"],
             ["expiring","Expiring soon","قريبة الانتهاء"],["notice_deadlines","Notice deadlines","مواعيد الإخطار"],
             ["overdue_obligations","Overdue obligations","التزامات متأخرة"],
-          ].map(([key,en,ar])=><div key={key}><dt>{t(en,ar)}</dt><dd>{dash.metrics[key]??0}</dd></div>)}</dl>}
+          ].filter(([key])=>["contracts","active","under_review"].includes(key)||(dash.metrics[key]??0)>0)
+            .map(([key,en,ar])=><div key={key}><dt>{t(en,ar)}</dt><dd>{dash.metrics[key]??0}</dd></div>)}</dl>}
         </section>
         <div className="clm-dash-grid"><section className="clm-surface"><h2>{t("Contracts by stage","العقود حسب المرحلة")}</h2>
           {dash?.grouped.state.map(group=><p className="clm-metric-row" key={str(group.key)}><Badge value={str(group.key)} lang={lang}/><strong>{str(group.count)}</strong></p>)}
+          {!!dash&&!dash.grouped.state.length&&<p className="clm-empty">{t("No contracts in any stage yet.","لا توجد عقود في أي مرحلة بعد.")}</p>}
         </section><section className="clm-surface"><h2>{t("Portfolio by currency","المحفظة حسب العملة")}</h2>
           {dash?.grouped.portfolio.map(group=><p className="clm-metric-row" key={str(group.currency)}><span>{str(group.currency)}</span><strong>{str(group.nominal_value)}</strong></p>)}
           {!!dash&&!dash.grouped.portfolio.length&&<p className="clm-empty">{t("No authorized nominal values.","لا توجد قيم اسمية مصرّح بها.")}</p>}
@@ -677,15 +723,15 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
       {screen==="inbox"&&<section className="clm-surface"><h2>{t("Approval inbox","قائمة الاعتماد")}</h2>
         {dash?.inbox.map(item=><article className="clm-item" key={str(item.id)}>
           <button className="clm-text-button" onClick={()=>{open(str(item.contract_id));setTab("approvals");}}>{str(item.title)}</button>
-          <small>{clean(str(item.action))} · {str(item.created_at)}</small></article>)}
+          <small>{lbl(str(item.action).replace("clm.",""))} · {str(item.created_at)}</small></article>)}
         {!!dash&&!dash.inbox.length&&<p className="clm-empty">{t("No visible pending approvals.","لا توجد طلبات اعتماد معلقة مرئية.")}</p>}</section>}
       {screen==="settings"&&<section className="clm-surface"><h2>{t("Contract templates and settings","قوالب العقود والإعدادات")}</h2>
         <p>{t("Synthetic templates and approval policies","القوالب وسياسات الاعتماد التجريبية")}</p>
         <div className="clm-dash-grid">{Object.entries(kit?.approval_policies??{}).map(([key,steps])=><article className="clm-item" key={key}>
-          <h3>{t(clean(key),states[key]??clean(key))}</h3><ol>{Object.entries(steps).sort((a,b)=>a[1]-b[1]).map(([step,order])=>
-            <li key={step}>{order} · {t(clean(step),states[step]??clean(step))}</li>)}</ol></article>)}</div>
+          <h3>{lbl(key)}</h3><ol>{Object.entries(steps).sort((a,b)=>a[1]-b[1]).map(([step,order])=>
+            <li key={step}>{order} · {lbl(step)}</li>)}</ol></article>)}</div>
         <dl className="clm-summary">{Object.entries(kit?.categories??{}).map(([key,template])=><div key={key}>
-          <dt>{t(clean(key),states[key]??clean(key))}</dt><dd>{t("Studio template","قالب الاستوديو")} · {clean(template)}</dd></div>)}</dl>
+          <dt>{lbl(key)}</dt><dd>{t("Studio template","قالب الاستوديو")} · {lbl(template)}</dd></div>)}</dl>
       </section>}
     </div>
   </section>;
