@@ -134,3 +134,9 @@ body {
 .lb-content :is(.studio, .studio *) [style*="color:#fff"] {
   color: var(--lb-ink) !important;
 }
+
+/* The slate remap above turns the dark text tokens light (slate-900 -> white,
+   800/700 -> pale grey), so `text-slate-900` bodies, such as the generated
+   draft, were white on white. Dark text utilities must stay dark. */
+.lb-content :is(.text-slate-950, .text-slate-900, .text-slate-800) { color: var(--lb-ink); }
+.lb-content .text-slate-700 { color: #374151; }
