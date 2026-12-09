@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * مشهد «فريق المكتب» — غرفة إيزومترية فاتحة، تفاعلية، بمراحل الصياغة.
+ * مشهد «فريق المكتب» — غرفة واحدة مشتركة يتحرّك فيها الفريق ويعمل بمراحل الصياغة.
  * ============================================================================
  * الفريق **أسماء موجودة في النظام نفسه** لا مخترعة هنا:
  *
@@ -29,7 +29,7 @@
  */
 
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
   Archive,
@@ -156,228 +156,286 @@ function ElapsedClock({ startedAt }: { startedAt: number }) {
 }
 
 /* ============================================================================
-   هندسة المكتب الإيزومترية — حساب واحد يُستعمل في الرسم كله.
-   المحوران على ٣٠°: x يميل إلى أعلى اليمين، y إلى أسفل اليمين، والارتفاع z
-   يُطرح من الإحداثي الرأسي. فيبقى الرسم متّسقاً مهما كبر أو صغر.
+   غرفة واحدة مشتركة — فضاء تصميم ثابت (١٠٠٠ × ٤٢٠) يُكبَّر ويُصغَّر كله معاً.
+   كل الإحداثيات بالبكسل داخل هذا الفضاء، والاتجاه فيه LTR عن قصد حتى تبقى
+   المواضع (مكتب أمين المكتبة عند اليمين … أبو الختم عند اليسار) كما تُقرأ
+   العربية. أما النصوص فتبقى RTL داخل لوحات الأسماء.
    ========================================================================= */
 
-const ISO_COS = 0.8660254; // cos 30°
-const ISO_SIN = 0.5; // sin 30°
-const ISO_ORIGIN_X = 26;
-const ISO_ORIGIN_Y = 160;
+const STAGE_H = 420;
 
-function iso(x: number, y: number, z = 0): readonly [number, number] {
-  return [
-    ISO_ORIGIN_X + ISO_COS * (x + y),
-    ISO_ORIGIN_Y + ISO_SIN * (y - x) - z,
-  ];
+/**
+ * هندستان للغرفة نفسها: واسعة وضيّقة. الضيقة تُقرّب المكاتب بدل أن تُصغّر النصّ
+ * حتى لا يصير اسم الموظف غير مقروء على الحاوية الضيّقة.
+ */
+type Geo = { w: number; seats: Record<string, number>; desk: number; plate: number; k: number };
+const ORDER = ["library", "drafter", "inspector", "polisher", "sealer"];
+function makeGeo(compact: boolean): Geo {
+  const w = compact ? 650 : 1000;
+  const gap = compact ? 124 : 182;
+  const first = w - (compact ? 74 : 142);
+  const seats = Object.fromEntries(ORDER.map((key, i) => [key, first - i * gap]));
+  return { w, seats, desk: compact ? 112 : 144, plate: compact ? 118 : 156, k: w / 1000 };
+}
+const SEAT_Y = 186; // أعلى رأس الشخص وهو جالس
+
+
+/**
+ * جولة الخمول: أين يتمشّى كل شخص حين لا عمل جارياً. أزاحات من المقعد.
+ * مدة الدورة وتأخيرها مختلفان فلا يتحرّك الجميع معاً كأنهم راقصون.
+ */
+const WANDER: Record<
+  string,
+  { dx: number; dy: number; seconds: number; delay: number }
+> = {
+  library: { dx: 78, dy: -44, seconds: 21, delay: 0 },
+  drafter: { dx: -120, dy: -8, seconds: 25, delay: 4 },
+  inspector: { dx: -24, dy: -46, seconds: 19, delay: 8 },
+  polisher: { dx: -96, dy: -22, seconds: 23, delay: 2 },
+  sealer: { dx: 84, dy: -40, seconds: 27, delay: 6 },
+};
+
+/** ما يظهر فوق الشخص وهو يعمل — يطابق دوره الفعلي. */
+const WORKING_NOTE: Record<string, string> = {
+  library: "يبحث في الأرشيف",
+  drafter: "يكتب المسودّة",
+  inspector: "يفحص الثغرات",
+  polisher: "يصقل الصياغة",
+  sealer: "يختم المستند",
+};
+
+/** نسبة ما أنجزه كل موظف من مراحله — من مفاتيح وصلت فعلاً لا من تخمين. */
+function progressOf(worker: Worker, completed: Set<string>, activeStage: string) {
+  const stages = CHARACTER_STAGES[worker.key] ?? [];
+  const done = stages.filter((stage) => completed.has(stage)).length;
+  return { done, total: stages.length, active: STAGE_CHARACTER[activeStage] === worker.key };
 }
 
-function poly(...points: ReadonlyArray<readonly [number, number]>): string {
-  return points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-}
-
-/** ساق مكتب: عمود رفيع بين الأرض والسطح — بوجهين حتى يبدو مجسّماً. */
-function DeskLeg({ x, y }: { x: number; y: number }) {
-  const half = 3;
-  const height = 46;
-  const front = [
-    iso(x - half, y - half, 0),
-    iso(x - half, y + half, 0),
-    iso(x - half, y + half, height),
-    iso(x - half, y - half, height),
-  ] as const;
-  const side = [
-    iso(x - half, y + half, 0),
-    iso(x + half, y + half, 0),
-    iso(x + half, y + half, height),
-    iso(x - half, y + half, height),
-  ] as const;
+/** الأثاث الثابت للغرفة: جدار بنافذة ولوح ورفوف، وأرضية، وركن قهوة. */
+function RoomArt({ geo }: { geo: Geo }) {
+  const { w, k } = geo;
+  const shelfW = 214 * k;
+  const books = Math.max(5, Math.round(10 * k));
   return (
-    <>
-      <polygon points={poly(...front)} fill="#E5E7EB" />
-      <polygon points={poly(...side)} fill="#F0F0EF" />
-    </>
-  );
-}
-
-/** المكتب: سطح، ووجهان، وشخص جالس، وشاشة — كلّه بلا صورة ثقيلة. */
-function DeskArt({
-  worker,
-  phase,
-  moving,
-}: {
-  worker: Worker;
-  phase: Phase;
-  moving: boolean;
-}) {
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const working = phase === "working";
-  const done = phase === "done";
-
-  // سطح المكتب: مستطيل في المستوى الأفقي، مرتفع 46 وحدة.
-  const a = iso(0, 0, 46);
-  const b = iso(150, 0, 46);
-  const c = iso(150, 84, 46);
-  const d = iso(0, 84, 46);
-  const aLow = iso(0, 0, 38);
-  const dLow = iso(0, 84, 38);
-  const cLow = iso(150, 84, 38);
-
-  return (
-    <motion.svg
-      className="lb-desk__svg"
-      viewBox="0 0 264 208"
+    <svg
+      className="lb-room2__art"
+      viewBox={`0 0 ${w} ${STAGE_H}`}
       aria-hidden="true"
       focusable="false"
-      /*
-       * الحركة الوحيدة في المشهد: بوب هادئ للمكتب العامل وحده.
-       * ٢.٦ ثانية، ease-in-out، بلا تسارع — و`reduceMotion` يوقفها تماماً
-       * بدل أن يستبدلها بحركة أخرى.
-       */
-      animate={moving ? { y: [0, -2, 0] } : { y: 0 }}
-      transition={
-        moving
-          ? { duration: 2.6, ease: "easeInOut", repeat: Infinity }
-          : { duration: 0 }
-      }
     >
+      <rect x="0" y="0" width={w} height="132" fill="#FAFAFA" />
+      <rect x="0" y="130" width={w} height="3" fill="#E5E7EB" />
+      <rect x="0" y="133" width={w} height="14" fill="#000" opacity="0.025" />
+
+      {/* نافذة */}
+      <rect x={40 * k + 12} y="22" width={150 * k + 40} height="82" rx="3" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
+      <line x1={40 * k + 12 + (150 * k + 40) / 3} y1="22" x2={40 * k + 12 + (150 * k + 40) / 3} y2="104" stroke="#E5E7EB" strokeWidth="2" />
+      <line x1={40 * k + 12 + ((150 * k + 40) * 2) / 3} y1="22" x2={40 * k + 12 + ((150 * k + 40) * 2) / 3} y2="104" stroke="#E5E7EB" strokeWidth="2" />
+      <rect x={40 * k + 16} y="26" width={(150 * k + 40) / 3 - 6} height="74" fill="#FFF7E2" opacity="0.55" />
+
+      {/* ساعة */}
+      <circle cx={318 * k} cy="52" r="20" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="2.5" />
+      <path d={`M${318 * k} 52 L${318 * k} 40 M${318 * k} 52 L${318 * k + 9} 57`} stroke="#111111" strokeWidth="2" strokeLinecap="round" />
+
+      {/* لوح الأدلة */}
+      <rect x={420 * k} y="20" width={170 * k} height="86" rx="3" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
+      <path d={`M${420 * k + 16} 44 H${420 * k + 16 + 82 * k} M${420 * k + 16} 60 H${420 * k + 150 * k} M${420 * k + 16} 76 H${420 * k + 120 * k}`} stroke="#E5E7EB" strokeWidth="3" strokeLinecap="round" />
+      <rect x={420 * k + 126 * k} y="36" width="24" height="18" fill="#FDEBC8" stroke="#F5A524" strokeWidth="1" />
+
+      {/* رفوف الكتب — ركن أمين المكتبة */}
+      <rect x={w - shelfW - 26} y="14" width={shelfW} height="104" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
+      <line x1={w - shelfW - 26} y1="66" x2={w - 26} y2="66" stroke="#D6D8DA" strokeWidth="3" />
+      {Array.from({ length: books }, (_, n) => (
+        <rect key={`a${n}`} x={w - shelfW - 14 + n * ((shelfW - 24) / books)} y={28 + (n % 3) * 3} width={Math.max(8, (shelfW - 24) / books - 6)} height={34 - (n % 3) * 3} fill={n % 4 === 0 ? "#F5A524" : "#E5E7EB"} stroke="#C9CCD0" strokeWidth="0.8" />
+      ))}
+      {Array.from({ length: books - 1 }, (_, n) => (
+        <rect key={`b${n}`} x={w - shelfW - 10 + n * ((shelfW - 24) / (books - 1))} y={78 + (n % 2) * 4} width={Math.max(8, (shelfW - 24) / (books - 1) - 6)} height={34 - (n % 2) * 4} fill={n % 3 === 1 ? "#FDEBC8" : "#F4F4F3"} stroke="#C9CCD0" strokeWidth="0.8" />
+      ))}
+
+      {/* أرضية */}
       <defs>
-        <radialGradient id={`glow-${uid}`}>
-          <stop offset="0%" stopColor="#F5A524" stopOpacity="0.46" />
-          <stop offset="62%" stopColor="#F5A524" stopOpacity="0.14" />
-          <stop offset="100%" stopColor="#F5A524" stopOpacity="0" />
-        </radialGradient>
-        <clipPath id={`head-${uid}`}>
-          <circle cx="121" cy="24" r="13.5" />
-        </clipPath>
+        <pattern id="lb-floor-grid" width="96" height="55.4" patternUnits="userSpaceOnUse">
+          <path d="M0 27.7 L48 0 L96 27.7 L48 55.4 Z" fill="none" stroke="#111111" strokeOpacity="0.055" strokeWidth="1" />
+        </pattern>
       </defs>
+      <rect x="0" y="147" width={w} height={STAGE_H - 147} fill="#F4F4F3" />
+      <rect x="0" y="147" width={w} height={STAGE_H - 147} fill="url(#lb-floor-grid)" />
+      <ellipse cx={w / 2} cy="318" rx={w * 0.43} ry="60" fill="#FFFFFF" opacity="0.55" />
 
-      {/* ظلّ على الأرض — تثبيت المكتب في الغرفة */}
-      <ellipse cx="128" cy="151" rx="86" ry="26" fill="#111111" opacity="0.035" />
-      <ellipse cx="128" cy="149" rx="60" ry="16" fill="#111111" opacity="0.04" />
+      {/* ركن القهوة */}
+      <rect x={w * 0.56} y="164" width="64" height="30" rx="3" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1.5" />
+      <rect x={w * 0.56 + 12} y="152" width="14" height="14" rx="2" fill="#E5E7EB" />
+      <ellipse cx={w * 0.56 + 44} cy="166" rx="6" ry="2.4" fill="#B9BCC0" />
 
-      {/* الكرسي: ظهر مستدير يظهر خلف الكتفين */}
-      <rect x="94" y="34" width="54" height="42" rx="15" fill="#E5E7EB" />
-
-      {/* الشخص: رقبة وكتفان هندسيان، والوجه من صورته الحقيقية في دائرة */}
-      <rect x="116" y="34" width="10" height="16" rx="4" fill="#111111" />
-      <path d="M98 80 L101 58 Q103 50 121 50 Q139 50 141 58 L144 80 Z" fill="#111111" opacity="0.94" />
-      <circle cx="121" cy="24" r="14.5" fill="#F4F4F3" />
-      <image
-        href={`/agents/${worker.key}.jpg`}
-        x="107.5"
-        y="10.5"
-        width="27"
-        height="27"
-        preserveAspectRatio="xMidYMin slice"
-        clipPath={`url(#head-${uid})`}
-      />
-      <circle cx="121" cy="24" r="14.5" fill="none" stroke="#E5E7EB" />
-
-      {/* أرجل المكتب — وإلا بدا السطح لوحاً معلّقاً في الهواء */}
-      <DeskLeg x={10} y={10} />
-      <DeskLeg x={140} y={10} />
-      <DeskLeg x={10} y={74} />
-      <DeskLeg x={140} y={74} />
-
-      {/* وجوه المكتب: الحافة اليمنى واليسرى بلون الهوية، ثم السطح */}
-      <polygon points={poly(a, d, dLow, aLow)} fill="#E5E7EB" />
-      <polygon points={poly(d, c, cLow, dLow)} fill="#E5E7EB" />
-      <polygon points={poly(a, b, c, d)} fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1" />
-
-      {/* هالة الشاشة — كهرمانية خفيفة، للعامل فقط */}
-      {working && (
-        <ellipse cx="167" cy="57" rx="36" ry="26" fill={`url(#glow-${uid})`} opacity="0.8" />
-      )}
-
-      {/* الشاشة على المكتب: حافة، ثم شاشة داخلها، ثم حاملها */}
-      <ellipse cx="166" cy="91" rx="11" ry="4" fill="#E5E7EB" />
-      <path d="M162 88 L170 84 L170 91 L162 95 Z" fill="#E5E7EB" />
-      <polygon points="148,86 185,65 185,32 148,53" fill="#FAFAFA" stroke="#E5E7EB" strokeWidth="1.6" />
-      <polygon
-        points="151,82 182,64 182,36 151,54"
-        fill={working ? "#FDEBC8" : "#F4F4F3"}
-        stroke={working ? "#F5A524" : "#E5E7EB"}
-        strokeWidth="1"
-      />
-      {working && (
-        <>
-          <path d="M157 69 L175 58" stroke="#8A5A00" strokeWidth="1.8" strokeLinecap="round" opacity="0.55" />
-          <path d="M157 76 L170 68" stroke="#8A5A00" strokeWidth="1.8" strokeLinecap="round" opacity="0.35" />
-        </>
-      )}
-      {done && (
-        <path
-          d="M159 66 L165 72 L176 58"
-          fill="none"
-          stroke="#8A5A00"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      )}
-      {phase === "waiting" && <circle cx="166" cy="62" r="2.4" fill="#B9BCC0" />}
-
-      {/* أوراق على المكتب */}
-      <polygon points="58,106 80,95 92,102 70,113" fill="#F4F4F3" stroke="#E5E7EB" strokeWidth="0.8" />
-      <polygon points="62,110 84,99 92,103 70,114" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="0.8" />
-      <path d="M67 108 L82 101" stroke="#9CA0A6" strokeWidth="0.9" opacity="0.6" />
-      <path d="M68 111 L78 106" stroke="#9CA0A6" strokeWidth="0.9" opacity="0.6" />
-
-      {/* فنجان */}
-      <ellipse cx="99" cy="128" rx="5.4" ry="2.2" fill="#B9BCC0" stroke="#E5E7EB" strokeWidth="0.8" />
-      <path d="M94 127 Q94.5 133 99 133 Q103.5 133 104 127 Z" fill="#FFFFFF" stroke="#C9CCD0" strokeWidth="0.8" />
-    </motion.svg>
+      {/* نبتة */}
+      <rect x="14" y="170" width="26" height="30" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1.5" />
+      <path d="M27 170 C14 150 18 134 27 126 C36 134 40 150 27 170 Z" fill="#C9CCD0" />
+      <path d="M27 170 C42 156 52 150 56 140 C44 142 32 152 27 170 Z" fill="#E5E7EB" />
+    </svg>
   );
 }
 
-/** مكتب واحد قابل للنقر: الرسم، ولوحة الاسم، وحالة المرحلة. */
-function Desk({ worker, phase }: { worker: Worker; phase: Phase }) {
-  const reduceMotion = useReducedMotion();
+/** شخص واحد: وجهه الحقيقي ومنكباه. يتمشّى في الخمول، ويجلس ويكتب وهو يعمل. */
+function Person({
+  worker,
+  phase,
+  idle,
+  reduceMotion,
+  geo,
+}: {
+  geo: Geo;
+  worker: Worker;
+  phase: Phase;
+  idle: boolean;
+  reduceMotion: boolean;
+}) {
+  const seatX = geo.seats[worker.key];
+  const wander = WANDER[worker.key];
   const working = phase === "working";
-  const done = phase === "done";
+  const roaming = idle && !reduceMotion;
+
+  const path = roaming
+    ? {
+        x: [0, wander.dx * Math.max(0.7, geo.k), wander.dx * Math.max(0.7, geo.k), 0, 0],
+        y: [0, wander.dy, wander.dy, 0, 0],
+      }
+    : { x: 0, y: 0 };
 
   return (
-    /*
-     * كل مكتب **رابط** إلى ملف الشخصية: النقر يفتح `/office/{key}` في التبويب
-     * نفسه، و`Enter` يعمل تلقائياً لأن العنصر رابط لا زرّ مصنوع.
-     */
-    <Link
-      href={`/office/${worker.key}`}
-      className={`lb-desk lb-desk--${phase}`}
-      aria-label={`${worker.name} — ${worker.role} — ${STATE_LABEL[phase]}`}
+    <motion.div
+      className={`lb-person lb-person--${phase}`}
+      style={{ left: seatX - 24, top: SEAT_Y }}
+      animate={path}
+      transition={
+        roaming
+          ? {
+              duration: wander.seconds,
+              delay: wander.delay,
+              times: [0, 0.12, 0.34, 0.46, 1],
+              ease: "easeInOut",
+              repeat: Infinity,
+            }
+          : { duration: 0.5, ease: "easeOut" }
+      }
     >
-      <span className="lb-desk__scene" aria-hidden="true">
-        <DeskArt worker={worker} phase={phase} moving={working && !reduceMotion} />
-      </span>
-
-      <span className="lb-desk__plate">
-        <span className="lb-desk__thumb" aria-hidden="true">
+      {working && (
+        <motion.span
+          className="lb-person__note"
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          {WORKING_NOTE[worker.key]}
+          <i className="lb-person__dots" aria-hidden="true">
+            <b />
+            <b />
+            <b />
+          </i>
+        </motion.span>
+      )}
+      <motion.span
+        className="lb-person__sprite"
+        animate={
+          working && !reduceMotion
+            ? { y: [0, -3, 0, -2, 0] }
+            : roaming
+              ? { y: [0, -1.5, 0] }
+              : { y: 0 }
+        }
+        transition={
+          working && !reduceMotion
+            ? { duration: 0.9, ease: "easeInOut", repeat: Infinity }
+            : roaming
+              ? { duration: 1.4, ease: "easeInOut", repeat: Infinity }
+              : { duration: 0 }
+        }
+      >
+        <span className="lb-person__head">
           <img src={`/agents/${worker.key}.jpg`} alt="" loading="lazy" />
         </span>
-        <span className="lb-desk__id">
-          <span className="lb-desk__name">{worker.name}</span>
-          <span className="lb-desk__role">{worker.role}</span>
-        </span>
-      </span>
+        <span className="lb-person__body" />
+      </motion.span>
+    </motion.div>
+  );
+}
 
-      <span className="lb-desk__chip">
-        {done ? (
-          <Check aria-hidden="true" />
-        ) : (
-          <i className="lb-desk__dot" aria-hidden="true" />
-        )}
+/** مكتب وشاشة وأوراق — يُرسم فوق الشخص فيبدو جالساً خلفه. */
+function DeskPiece({ worker, phase, geo }: { worker: Worker; phase: Phase; geo: Geo }) {
+  const seatX = geo.seats[worker.key];
+  const working = phase === "working";
+  const done = phase === "done";
+  return (
+    <span className={`lb-desk2 lb-desk2--${phase}`} style={{ left: seatX - geo.desk / 2, width: geo.desk }} aria-hidden="true">
+      <span className="lb-desk2__top" />
+      <span className="lb-desk2__front" />
+      <span className="lb-desk2__screen">
+        {working && <i className="lb-desk2__lines" />}
+        {done && <Check />}
+      </span>
+      <span className="lb-desk2__paper" />
+      <span className="lb-desk2__cup" />
+    </span>
+  );
+}
+
+/** لوحة الاسم: رابط إلى ملف الشخصية — ثابتة تحت المكتب فتسهل النقر عليها. */
+function Plate({
+  worker,
+  phase,
+  progress,
+  geo,
+}: {
+  geo: Geo;
+  worker: Worker;
+  phase: Phase;
+  progress: { done: number; total: number };
+}) {
+  const seatX = geo.seats[worker.key];
+  const done = phase === "done";
+  const percent = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
+  return (
+    <Link
+      href={`/office/${worker.key}`}
+      className={`lb-plate lb-plate--${phase}`}
+      style={{ left: seatX - geo.plate / 2, width: geo.plate }}
+      aria-label={`${worker.name} — ${worker.role} — ${STATE_LABEL[phase]}`}
+    >
+      <span className="lb-plate__name">{worker.name}</span>
+      <span className="lb-plate__role">{worker.role}</span>
+      <span className="lb-plate__chip">
+        {done ? <Check aria-hidden="true" /> : <i className="lb-plate__dot" aria-hidden="true" />}
         {STATE_LABEL[phase]}
+      </span>
+      <span className="lb-plate__bar" aria-hidden="true">
+        <i style={{ width: `${percent}%` }} />
       </span>
     </Link>
   );
 }
 
+/** ورقة تنتقل من يد إلى يد حين تنتقل المرحلة — لا تظهر إلا عند انتقال حقيقي. */
+function Handoff({ from, to, geo }: { from: string; to: string; geo: Geo }) {
+  const SEAT_X = geo.seats;
+  return (
+    <motion.span
+      key={`${from}-${to}`}
+      className="lb-handoff"
+      initial={{ x: SEAT_X[from] - 10, y: SEAT_Y + 52, opacity: 0, rotate: -8 }}
+      animate={{
+        x: [SEAT_X[from] - 10, (SEAT_X[from] + SEAT_X[to]) / 2 - 10, SEAT_X[to] - 10],
+        y: [SEAT_Y + 52, SEAT_Y + 16, SEAT_Y + 52],
+        opacity: [0, 1, 0],
+        rotate: [-8, 6, -4],
+      }}
+      transition={{ duration: 1.3, ease: "easeInOut" }}
+      aria-hidden="true"
+    >
+      <FileText />
+    </motion.span>
+  );
+}
+
 /* ============================================================================
-   الأنماط — داخل المكوّن لا في ملف عام.
-   السبب: المشهد يُعرض في لوحة قد تُركَّب وحدها، وكسول أن يعتمد على ملف CSS
-   بعيد قد يتغيّر بلا أن يلاحظ أحد. والقيم هنا هي هوية LIGHT نفسها.
+   الأنماط — داخل المكوّن لا في ملف عام (كما كان). هوية LIGHT نفسها.
    ========================================================================= */
 
 const SCENE_CSS = `
@@ -385,7 +443,7 @@ const SCENE_CSS = `
   --lb-os-floor:#F4F4F3;--lb-os-wall:#FAFAFA;--lb-os-white:#FFFFFF;
   --lb-os-line:#E5E7EB;--lb-os-ink:#111111;--lb-os-muted:#5B616B;
   --lb-os-accent:#8A5A00;--lb-os-amber:#F5A524;
-  position:relative;container-type:inline-size;overflow:hidden;
+  position:relative;overflow:hidden;
   border:1px solid var(--lb-os-line);border-radius:18px;
   background:var(--lb-os-wall);color:var(--lb-os-ink);
   padding:16px 18px 18px;font-family:inherit;
@@ -396,62 +454,58 @@ const SCENE_CSS = `
 .lb-office-scene__clock{display:inline-flex;align-items:center;gap:6px;flex:none;border:1px solid var(--lb-os-line);background:var(--lb-os-white);border-radius:999px;padding:6px 11px;font-size:.68rem;color:var(--lb-os-muted);font-variant-numeric:tabular-nums}
 .lb-office-scene__clock svg{width:13px;height:13px;color:var(--lb-os-accent)}
 
-.lb-office-room{position:relative;z-index:1;margin-block-start:6px;padding:78px 4px 6px}
-.lb-room{position:absolute;inset:0;overflow:hidden;border-radius:14px;pointer-events:none}
-.lb-room__wall{position:absolute;inset-block-start:0;inset-inline:0;height:64px;background:var(--lb-os-wall);border-block-end:1px solid var(--lb-os-line);box-shadow:0 6px 14px rgba(17,17,17,.03)}
-.lb-room__window{position:absolute;inset-block-start:9px;inset-inline-start:24px;width:156px;height:46px;border:2px solid var(--lb-os-line);border-radius:3px;background:var(--lb-os-white);display:grid;grid-template-columns:repeat(3,1fr);overflow:hidden}
-.lb-room__window i{display:block;border-inline-start:1px solid var(--lb-os-line)}
-.lb-room__window i:first-child{border-inline-start:0}
-.lb-room__frame{position:absolute;inset-block-start:16px;inset-inline-end:28px;width:46px;height:32px;border:2px solid var(--lb-os-line);border-radius:2px;background:var(--lb-os-white)}
-.lb-room__frame i{position:absolute;inset-inline:8px;height:2px;border-radius:2px;background:var(--lb-os-line)}
-.lb-room__frame i:first-child{inset-block-start:11px}
-.lb-room__frame i:last-child{inset-block-start:18px;inset-inline-end:18px}
-.lb-room__floor{position:absolute;inset-block-start:64px;inset-inline:0;bottom:0;background-color:var(--lb-os-floor);background-image:radial-gradient(90% 60% at 78% -8%,#FFFFFF 0%,rgba(255,255,255,0) 62%),repeating-linear-gradient(30deg,transparent 0 47px,rgba(17,17,17,.055) 47px 48px),repeating-linear-gradient(-30deg,transparent 0 47px,rgba(17,17,17,.055) 47px 48px);box-shadow:inset 0 8px 12px -8px rgba(17,17,17,.16)}
+.lb-room2{direction:ltr;position:relative;margin-block-start:12px;border:1px solid var(--lb-os-line);border-radius:14px;overflow-x:auto;overflow-y:hidden;background:var(--lb-os-floor)}
+.lb-room2__frame{position:relative;margin-inline:auto;direction:ltr}
+.lb-room2__stage{position:absolute;inset-block-start:0;inset-inline-start:0;transform-origin:top left;direction:ltr}
+.lb-room2__art{position:absolute;inset:0;width:100%;height:100%;display:block}
 
-.lb-office-grid{position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 4px;align-items:end}
-@container (max-width:879px){.lb-office-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@container (max-width:559px){.lb-office-grid{grid-template-columns:minmax(0,1fr)}}
-/* على عرض لوحي نبقى ٣+٢ مهما اتّسعت البطاقة — والفصل بالتغطية لا بالحاوية وحدها */
-@media (max-width:1023px){.lb-office-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lb-person{position:absolute;width:48px;z-index:2;pointer-events:none}
+.lb-person__sprite{position:relative;display:block;width:48px;height:76px}
+.lb-person__head{position:absolute;inset-block-start:0;inset-inline-start:4px;width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid var(--lb-os-white);box-shadow:0 0 0 1px var(--lb-os-line);background:var(--lb-os-floor);z-index:2}
+.lb-person__head img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.lb-person__body{position:absolute;inset-block-start:36px;inset-inline-start:0;width:48px;height:40px;border-radius:20px 20px 4px 4px;background:var(--lb-os-ink);opacity:.94}
+.lb-person--done .lb-person__body{background:#3A3A3A}
+.lb-person__note{position:absolute;inset-block-end:100%;inset-inline-start:50%;transform:translateX(-50%);margin-block-end:4px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:#FFF7E2;border:1px solid #EFD59A;color:var(--lb-os-accent);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;z-index:4}
+.lb-person__dots{display:inline-flex;gap:2px}
+.lb-person__dots b{width:3px;height:3px;border-radius:50%;background:var(--lb-os-amber);animation:lbdot 1s infinite ease-in-out}
+.lb-person__dots b:nth-child(2){animation-delay:.15s}
+.lb-person__dots b:nth-child(3){animation-delay:.3s}
+@keyframes lbdot{0%,100%{opacity:.25}50%{opacity:1}}
 
-.lb-desk{display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 2px 0;text-decoration:none;color:inherit;border-radius:14px;position:relative;min-width:0;transition:transform .18s ease}
-.lb-desk:hover{transform:translateY(-2px)}
-.lb-desk:focus-visible{transform:translateY(-2px);outline:2px solid var(--lb-os-ink);outline-offset:3px}
-.lb-desk__scene{display:block;width:100%;max-width:206px;pointer-events:none}
-.lb-desk__svg{display:block;width:100%;height:auto;overflow:visible}
+.lb-desk2{position:absolute;inset-block-start:238px;width:144px;height:66px;z-index:3;pointer-events:none}
+.lb-desk2__top{position:absolute;inset-inline:0;inset-block-start:0;height:30px;border-radius:6px;background:var(--lb-os-white);border:1px solid var(--lb-os-line);box-shadow:0 1px 0 #D6D8DA}
+.lb-desk2__front{position:absolute;inset-inline:6px;inset-block-start:30px;height:36px;background:#EEEFEF;border:1px solid var(--lb-os-line);border-block-start:0;border-radius:0 0 6px 6px}
+.lb-desk2__screen{position:absolute;inset-block-start:-26px;inset-inline-end:14px;width:40px;height:30px;border-radius:3px;background:#F4F4F3;border:2px solid #D6D8DA;display:flex;align-items:center;justify-content:center;color:var(--lb-os-accent)}
+.lb-desk2__screen svg{width:15px;height:15px}
+.lb-desk2--working .lb-desk2__screen{background:#FDEBC8;border-color:var(--lb-os-amber);box-shadow:0 0 18px rgba(245,165,36,.45)}
+.lb-desk2__lines{display:block;width:22px;height:2px;background:var(--lb-os-accent);opacity:.55;box-shadow:0 5px 0 var(--lb-os-accent),0 10px 0 rgba(138,90,0,.35);animation:lbtype 1.2s infinite steps(4)}
+@keyframes lbtype{0%{width:6px}100%{width:24px}}
+.lb-desk2__paper{position:absolute;inset-block-start:7px;inset-inline-start:18px;width:30px;height:16px;background:#FAFAFA;border:1px solid var(--lb-os-line);transform:skewX(-20deg)}
+.lb-desk2__cup{position:absolute;inset-block-start:10px;inset-inline-start:62px;width:10px;height:9px;border-radius:0 0 5px 5px;background:var(--lb-os-white);border:1px solid #C9CCD0}
 
-.lb-desk__plate{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:var(--lb-os-white);border:1px solid var(--lb-os-line);border-radius:9px;padding:6px 9px;box-shadow:0 1px 2px rgba(17,17,17,.05);transition:border-color .18s ease,box-shadow .18s ease}
-.lb-desk:hover .lb-desk__plate,.lb-desk:focus-visible .lb-desk__plate{border-color:#D6D8DA;box-shadow:0 6px 14px rgba(17,17,17,.08)}
-.lb-desk__id{display:flex;flex-direction:column;align-items:center;line-height:1.3;min-width:0}
-.lb-desk__name{font-size:.75rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.lb-desk__role{font-size:.61rem;color:var(--lb-os-muted);opacity:0;transition:opacity .16s ease;white-space:nowrap}
+.lb-plate{position:absolute;inset-block-start:312px;width:156px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:inherit;background:var(--lb-os-white);border:1px solid var(--lb-os-line);border-radius:10px;padding:7px 8px 8px;box-shadow:0 1px 2px rgba(17,17,17,.05);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;direction:rtl}
+.lb-plate:hover,.lb-plate:focus-visible{transform:translateY(-2px);border-color:#D6D8DA;box-shadow:0 6px 14px rgba(17,17,17,.1)}
+.lb-plate:focus-visible{outline:2px solid var(--lb-os-ink);outline-offset:3px}
+.lb-plate__name{font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap}
+.lb-room2__frame--compact .lb-plate__role{display:none}
+.lb-room2__frame--compact .lb-plate__name{font-size:12px}
+.lb-plate__role{font-size:10.5px;line-height:1.3;color:var(--lb-os-muted);white-space:nowrap}
+.lb-plate__chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;line-height:1;border:1px solid var(--lb-os-line);border-radius:999px;padding:4px 8px;background:var(--lb-os-white);color:var(--lb-os-muted);white-space:nowrap}
+.lb-plate__chip svg{width:11px;height:11px}
+.lb-plate__dot{width:5px;height:5px;border-radius:50%;background:var(--lb-os-muted)}
+.lb-plate--working{border-color:#EFD59A}
+.lb-plate--working .lb-plate__chip{background:#FFF7E2;border-color:#EFD59A;color:var(--lb-os-accent)}
+.lb-plate--working .lb-plate__dot{background:var(--lb-os-amber)}
+.lb-plate--done .lb-plate__chip{color:var(--lb-os-accent);border-color:#E3D6BE}
+.lb-plate__bar{display:block;width:100%;height:3px;border-radius:3px;background:var(--lb-os-line);overflow:hidden;margin-block-start:2px}
+.lb-plate__bar i{display:block;height:100%;background:var(--lb-os-amber);transition:width .5s ease;margin-inline-start:auto}
 
-.lb-desk__chip{display:inline-flex;align-items:center;gap:4px;font-size:.61rem;font-weight:600;line-height:1;border:1px solid var(--lb-os-line);border-radius:999px;padding:4px 8px;background:var(--lb-os-white);color:var(--lb-os-muted);white-space:nowrap}
-.lb-desk__chip svg{width:10px;height:10px}
-.lb-desk__dot{width:5px;height:5px;border-radius:50%;background:var(--lb-os-muted)}
-.lb-desk--working .lb-desk__chip{background:#FFF7E2;border-color:#EFD59A;color:var(--lb-os-accent)}
-.lb-desk--working .lb-desk__dot{background:var(--lb-os-amber)}
-.lb-desk--done .lb-desk__chip{color:var(--lb-os-accent);border-color:#E3D6BE;background:var(--lb-os-white)}
-
-.lb-desk__thumb{display:none;width:40px;height:40px;border-radius:50%;overflow:hidden;border:1px solid var(--lb-os-line);background:var(--lb-os-floor);flex:none}
-.lb-desk__thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.lb-handoff{position:absolute;inset-block-start:0;inset-inline-start:0;width:22px;height:22px;z-index:5;color:var(--lb-os-accent);background:var(--lb-os-white);border:1px solid #EFD59A;border-radius:5px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.lb-handoff svg{width:13px;height:13px}
 
 .lb-office-bubble{position:relative;z-index:2;display:flex;align-items:flex-start;gap:10px;margin-block-start:10px;border:1px solid var(--lb-os-line);border-radius:12px;background:var(--lb-os-white);padding:11px 13px}
 .lb-office-bubble__mark{width:7px;height:7px;flex:none;margin-block-start:6px;background:var(--lb-os-accent)}
 .lb-office-bubble p{margin:0;font-size:.8rem;line-height:1.75;color:var(--lb-os-ink)}
-
-@media (max-width:767px){
-  .lb-office-room{padding:0}
-  .lb-room{display:none}
-  .lb-office-grid{grid-template-columns:minmax(0,1fr);gap:8px}
-  .lb-desk{flex-direction:row;align-items:center;gap:10px;background:var(--lb-os-white);border:1px solid var(--lb-os-line);border-radius:14px;padding:10px 12px}
-  .lb-desk__scene{display:none}
-  .lb-desk__thumb{display:block}
-  .lb-desk__plate{flex:1;min-width:0;border:0;background:transparent;box-shadow:none;padding:0}
-  .lb-desk__id{align-items:flex-start}
-  .lb-desk__role{opacity:1}
-  .lb-desk__chip{margin-inline-start:auto}
-}
 
 @media (prefers-reduced-motion:reduce){
   .lb-office-scene *,.lb-team-strip *{animation:none!important;transition-duration:.01ms!important}
@@ -478,22 +532,17 @@ const STRIP_CSS = `
 `;
 
 /**
- * المشهد الكامل — يُعرض أثناء الصياغة وفي وضع الانتظار.
+ * المشهد الكامل — غرفة واحدة يتحرّك فيها الفريق، أثناء الصياغة وفي الانتظار.
+ *
+ * - الخمول: الفريق في غرفة واحدة، ويتمشّى كلٌّ في ركنه (أرشيف، قهوة، لوح، نافذة).
+ * - الصياغة: من تصل مرحلته يجلس ويعمل بشاشة مضيئة وعبارة تخصّ دوره، وتنتقل
+ *   ورقة من الذي انتهى إلى الذي يبدأ، ويظهر شريط إنجاز لكل شخص من مراحله الفعلية.
  *
  * @param activeStage   مفتاح المرحلة الجارية الآن (من الخادم)
  * @param completedKeys كل مفاتيح المراحل التي انتهت
  * @param message       نصّ المرحلة كما وصل من الخادم
  * @param startedAt     وقت بدء الطلب (Date.now)
  */
-/* === الحالتان في مكوّنة واحدة ==============================================
-   `activeStage` و`startedAt` اختياريان عن قصد: تُستدعى هذه المكوّنة مرّتين —
-   في **الوضع الافتراضي** (الفريق في مقاعده، لا مرحلة ولا ساعة) وأثناء
-   **الصياغة**. فالمكوّنة الواحدة تخدم الحالتين، ولا تُبنى نسخة ثانية تنحرف
-   عن الأولى بعد شهر.
-
-   و«الخمول» يُشتقّ من `startedAt <= 0` لا من خاصية منفصلة: فحالة واحدة لا
-   تتناقض مع نفسها، بدل خاصيّتين قد تختلفان.
-   ========================================================================= */
 export function OfficeScene({
   activeStage = "",
   completedKeys = [],
@@ -507,6 +556,43 @@ export function OfficeScene({
 }) {
   const completed = new Set(completedKeys);
   const idle = startedAt <= 0;
+  const reduceMotion = useReducedMotion() ?? false;
+
+  // مقياس الغرفة: تتّسع مع الحاوية، ولا تصغر عن حدّ يبقى فيه النصّ مقروءاً.
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [compact, setCompact] = useState(false);
+  const geo = makeGeo(compact);
+  useEffect(() => {
+    const node = frameRef.current?.parentElement;
+    if (!node) return;
+    const measure = () => {
+      const width = node.clientWidth;
+      const narrow = width < 900;
+      setCompact(narrow);
+      const design = narrow ? 650 : 1000;
+      setScale(Math.min(1.25, Math.max(0.62, width / design)));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  // انتقال المرحلة من شخص إلى آخر → ورقة تعبر الغرفة.
+  const activeCharacter = STAGE_CHARACTER[activeStage] ?? "";
+  const previous = useRef("");
+  const [handoff, setHandoff] = useState<{ from: string; to: string; id: number } | null>(null);
+  useEffect(() => {
+    if (!activeCharacter) return;
+    if (previous.current && previous.current !== activeCharacter && !reduceMotion) {
+      setHandoff({ from: previous.current, to: activeCharacter, id: Date.now() });
+      const timer = setTimeout(() => setHandoff(null), 1400);
+      previous.current = activeCharacter;
+      return () => clearTimeout(timer);
+    }
+    previous.current = activeCharacter;
+  }, [activeCharacter, reduceMotion]);
 
   return (
     <div className="lb-office-scene">
@@ -518,7 +604,7 @@ export function OfficeScene({
           <h3 className="lb-office-scene__title">مكتب العقل القانوني</h3>
           <p className="lb-office-scene__sub">
             {idle
-              ? "الفريق في مقاعده — بانتظار موجزك"
+              ? "الفريق في مكتبه — بانتظار موجزك"
               : "الفريق يعمل على مستندك الآن — كل شخص ومهمته"}
           </p>
         </div>
@@ -535,31 +621,47 @@ export function OfficeScene({
         </div>
       </div>
 
-      {/* الغرفة: جدار بنافذة وإطار، وأرضية إيزومترية بمكاتبها */}
-      <div className="lb-office-room">
-        <div className="lb-room" aria-hidden="true">
-          <div className="lb-room__wall">
-            <span className="lb-room__window">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span className="lb-room__frame">
-              <i />
-              <i />
-            </span>
+      {/* غرفة واحدة مشتركة */}
+      <div className="lb-room2">
+        <div
+          ref={frameRef}
+          className={`lb-room2__frame${compact ? " lb-room2__frame--compact" : ""}`}
+          style={{ width: geo.w * scale, height: STAGE_H * scale }}
+        >
+          <div
+            className="lb-room2__stage"
+            style={{ width: geo.w, height: STAGE_H, transform: `scale(${scale})` }}
+          >
+            <RoomArt geo={geo} />
+            {TEAM.map((worker) => (
+              <Person
+                key={`p-${worker.key}`}
+                worker={worker}
+                phase={phaseOf(worker, activeStage, completed)}
+                idle={idle}
+                reduceMotion={reduceMotion}
+                geo={geo}
+              />
+            ))}
+            {TEAM.map((worker) => (
+              <DeskPiece
+                key={`d-${worker.key}`}
+                worker={worker}
+                phase={phaseOf(worker, activeStage, completed)}
+                geo={geo}
+              />
+            ))}
+            {TEAM.map((worker) => (
+              <Plate
+                key={`l-${worker.key}`}
+                worker={worker}
+                phase={phaseOf(worker, activeStage, completed)}
+                progress={progressOf(worker, completed, activeStage)}
+                geo={geo}
+              />
+            ))}
+            {handoff && <Handoff key={handoff.id} from={handoff.from} to={handoff.to} geo={geo} />}
           </div>
-          <div className="lb-room__floor" />
-        </div>
-
-        <div className="lb-office-grid">
-          {TEAM.map((worker) => (
-            <Desk
-              key={worker.key}
-              worker={worker}
-              phase={phaseOf(worker, activeStage, completed)}
-            />
-          ))}
         </div>
       </div>
 
