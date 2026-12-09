@@ -91,3 +91,14 @@ body {
 .lb-content :is(.text-slate-100, .text-slate-200, .text-slate-300) { color: var(--lb-ink); }
 .lb-content .text-slate-400 { color: var(--lb-muted); }
 [style*="#0F1525"] :is(.text-slate-100, .text-slate-200, .text-slate-300) { color: #f1f5f9; }
+
+/* Normalise the workspace heading scale to the landing page.
+   Module pages were written for a display serif at 30-44px; the new identity
+   uses one family and a calmer scale, so headings are pinned here. */
+.lb-content :is(h1, h2, h3) {
+  font-family: var(--lb-heading);
+  letter-spacing: 0;
+}
+.lb-content h1 { font-size: 1.625rem; line-height: 1.35; font-weight: 600; }
+.lb-content h2 { font-size: 1.25rem; line-height: 1.4; font-weight: 600; }
+.lb-content h3 { font-size: 1.05rem; line-height: 1.5; font-weight: 600; }

@@ -280,7 +280,7 @@ export default function Chat() {
       {/* ── ١ · الترويسة وحال الجلسة ───────────────────────────────────── */}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-heading text-3xl tracking-tight text-slate-100">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">
             {t(["Legal Assistant","المساعد القانوني"])}
           </h1>
           <p className="mt-1 text-sm leading-relaxed text-slate-400">
@@ -405,7 +405,7 @@ export default function Chat() {
               size="lg"
               onClick={() => void send()}
               disabled={!draft.trim()}
-              className="bg-amber-600 px-6 text-white hover:bg-amber-700"
+              className="bg-[var(--lb-amber)] px-6 font-medium text-[var(--lb-ink)] hover:bg-[#E0920F]"
             >
               <Send className="size-4" aria-hidden="true" />
               {t(["Send question","أرسل السؤال"])}
