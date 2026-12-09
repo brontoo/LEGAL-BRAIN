@@ -1,6 +1,7 @@
 """Versioned assembly of approved-in-scope fields into fictional template structures."""
 
 from .domain import Block, Draft
+from . import firm_templates as firm
 
 GROUPS = {
     "litigation": [
@@ -44,10 +45,15 @@ SECTIONS = {
                  ("Analysis", "التحليل"), ("Conclusion and next steps", "الخلاصة والخطوات التالية")],
 }
 
+for _group, _definitions in firm.NEW_TYPES.items():
+    GROUPS[_group] = GROUPS[_group] + _definitions
+
 TYPES = {code: {"id": code, "en": en, "ar": ar, "group": group, "version": 1,
-                "status": "SYNTHETIC_TEMPLATE", "required_for_review": ["represented"] if group == "litigation" else [],
+                "status": firm.STATUS if code in firm.SECTIONS_BY_TYPE else "SYNTHETIC_TEMPLATE",
+                "required_for_review": ["represented"] if group == "litigation" else [],
                 "optional": ["registration", "address", "signatory", "court", "relevant_date", "amount",
-                             "asset_or_property", "agreement_reference"], "paper": "A4", "jurisdiction": "unconfirmed"}
+                             "asset_or_property", "agreement_reference"], "paper": "A4",
+                "jurisdiction": "UAE" if code in firm.SECTIONS_BY_TYPE else "unconfirmed"}
          for group, definitions in GROUPS.items() for code, en, ar in definitions}
 SECTIONS_BY_TYPE = {
     "nda": [("Confidential information", "المعلومات السرية"), ("Use and disclosure", "الاستخدام والإفصاح"),
@@ -60,6 +66,8 @@ SECTIONS_BY_TYPE = {
                  ("No authority and confidentiality", "انعدام سلطة التمثيل والسرية"), ("Term and signatures", "المدة والتوقيعات")],
 }
 
+SECTIONS_BY_TYPE.update(firm.SECTIONS_BY_TYPE)
+
 CLAUSES = [
     {"id": "nda-purpose", "category": "confidentiality", "position": "balanced", "status": "SYNTHETIC_CANDIDATE",
      "en": "Each party may use disclosed confidential information only to evaluate the proposed transaction.",
@@ -70,7 +78,7 @@ CLAUSES = [
     {"id": "notice-delivery", "category": "notices", "position": "sender", "status": "REQUIRES_REVIEW",
      "en": "The parties may agree a deemed-delivery rule and specify the evidence and exceptions that apply.",
      "ar": "يجوز للطرفين الاتفاق على قاعدة للتسليم الحكمي وتحديد أدلتها واستثناءاتها."},
-]
+] + firm.NEW_CLAUSES
 
 
 def assemble(kind, language, intake, example_style=None):
@@ -92,6 +100,8 @@ def assemble(kind, language, intake, example_style=None):
             label = ar if locale == "ar" else en
             value = "\n\n".join(str(getattr(intake, field)) for field in fields.get(en, ())
                                 if getattr(intake, field))
+            if not value and (kind, en) in firm.SKELETON:
+                value = firm.SKELETON[(kind, en)][1 if locale == "ar" else 0]
             blocks.append(Block(label=label, direction=direction, text=value[:3800]))
         if intake.amount and group == "contract":
             label = "بيانات المقابل" if locale == "ar" else "Consideration details"
