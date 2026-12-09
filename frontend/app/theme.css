@@ -123,3 +123,7 @@ body {
 /* The site is light everywhere now: literal white text can only be unreadable.
    Buttons on amber already use ink, so this is safe and fixes the draft body. */
 .lb-content .text-white { color: var(--lb-ink); }
+
+/* Opacity variants (bg-slate-950/60) and slate-50 escaped the earlier sweep. */
+.lb-content [class*="bg-slate-9"] { background-color: #ffffff; }
+.lb-content :is(.text-slate-50, .text-gray-50, .text-neutral-50) { color: var(--lb-ink); }
