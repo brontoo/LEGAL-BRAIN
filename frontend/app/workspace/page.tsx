@@ -1303,7 +1303,7 @@ function BriefingPanel({ frame }: { frame: BriefingFrame | null }) {
               disabled={DEMO_MODE}
               onClick={() =>
                 !DEMO_MODE && navigator.clipboard.writeText(
-                  `${report?.headline ? report.headline + "\n\n" : ""}${frame.markdown}`
+                  `${report?.headline ? stripMarkdownArtifacts(report.headline) + "\n\n" : ""}${stripMarkdownArtifacts(frame.markdown)}`
                 )
               }
             >
@@ -1315,21 +1315,29 @@ function BriefingPanel({ frame }: { frame: BriefingFrame | null }) {
               .split("\n")
               .map((line) => line.trim())
               .filter((line) => line.length > 0)
-              .map((line, index) => (
-                <div
-                  key={`md-${index}`}
-                  dir="auto"
-                  className={
-                    line.startsWith("#")
-                      ? "pt-2 text-sm font-bold text-slate-900 whitespace-pre-wrap"
-                      : line.startsWith("-")
-                        ? "ps-3 text-sm leading-relaxed text-slate-700 whitespace-pre-wrap"
-                        : "text-sm leading-relaxed text-slate-700 whitespace-pre-wrap font-mono"
-                  }
-                >
-                  {line}
-                </div>
-              ))}
+              .map((line, index) => {
+                // التقرير الداخلي يُبنى بوسوم Markdown (# و - و **): تُعرض نصّاً
+                // نظيفاً، فالمحامي لا يرى النجوم ولا علامات العناوين.
+                const isHeading = line.startsWith("#");
+                const isItem = !isHeading && /^[-*•]\s/.test(line);
+                const text = stripMarkdownArtifacts(isItem ? line.replace(/^[-*•]\s+/, "") : line);
+                if (!text) return null;
+                return (
+                  <div
+                    key={`md-${index}`}
+                    dir="auto"
+                    className={
+                      isHeading
+                        ? "pt-2 text-sm font-bold text-slate-900 whitespace-pre-wrap"
+                        : isItem
+                          ? "ps-3 text-sm leading-relaxed text-slate-700 whitespace-pre-wrap before:content-['•'] before:me-2"
+                          : "text-sm leading-relaxed text-slate-700 whitespace-pre-wrap"
+                    }
+                  >
+                    {text}
+                  </div>
+                );
+              })}
           </div>
         </div>
       )}
@@ -1354,7 +1362,7 @@ function BriefingPanel({ frame }: { frame: BriefingFrame | null }) {
       */}
       {report?.headline && (
         <p className="border-s-2 border-slate-400 ps-3 text-sm leading-relaxed text-slate-700" dir="auto">
-          {report.headline}
+          {stripMarkdownArtifacts(report.headline)}
         </p>
       )}
     </div>
