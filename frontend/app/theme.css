@@ -5,10 +5,14 @@
  * them here restyles the whole shell (sidebar, header, cards, tables, panels)
  * without touching component CSS or behaviour.
  *
- * Palette (measured from the landing page): paper #FAFAFA, surface #F4F4F3,
- * ink #111111, border #E5E7EB, muted #5B616B. The amber used as a fill on the
- * landing (#F5A524) is not legible as text on paper, so the workspace accent
- * is a darker amber of the same family.
+ * Palette (measured from the landing page): paper #FAFAFA, surface #FFFFFF,
+ * muted surface #F4F4F3, ink #111111, border #E5E7EB, muted #5B616B. The amber
+ * used as a fill on the landing (#F5A524) is not legible as text on paper, so
+ * the workspace accent is a darker amber of the same family (#8A5A00) for
+ * text/links/borders, while #F5A524 stays a fill with ink text only.
+ *
+ * The semantic colours are for status text and badges only; they are never
+ * used as large fills or as body copy.
  */
 
 :root {
@@ -22,6 +26,18 @@
   --lb-gold: #b47708;
   --lb-focus: #111111;
   --lb-radius: 12px;
+
+  /* Module tokens — module stylesheets map their private variables here. */
+  --lb-surface-muted: #f4f4f3;
+  --lb-amber: #f5a524;
+  --lb-amber-strong: #e0920f;
+  --lb-success: #15803d;
+  --lb-warning: #b45309;
+  --lb-danger: #b91c1c;
+  --lb-info: #1d4ed8;
+  --lb-radius-sm: 8px;
+  --lb-shadow: 0 1px 2px rgba(17, 17, 17, 0.04);
+
   --lb-copy: var(--font-plex-arabic), system-ui, -apple-system, "Segoe UI", sans-serif;
   --lb-heading: var(--font-plex-arabic), system-ui, sans-serif;
 }
