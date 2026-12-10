@@ -12,6 +12,7 @@ from enterprise.database import ResourceDenied, current_access
 from enterprise.scoped_data import CHUNKS
 from retrieval.normalization import normalize
 from . import intelligence
+from .terms import search_terms, tsquery
 from .legal import CASE, INSTRUMENT, JURISDICTIONS, quotation_dimensions, temporal_status
 
 router = APIRouter(prefix="/enterprise/knowledge")
@@ -93,6 +94,7 @@ def search(q: str = Query("", max_length=400), category: str = Query("", max_len
     """ if vector else ""
     similarity_sql = """case when v.manifest is not null and c.embedding is not null then
             1-(c.embedding <=> %(vector)s::vector) end""" if vector else "null::double precision"
+    DOC = "regexp_replace(regexp_replace(translate(lower(coalesce(search_text,chunk_content)),'أإآٱ','اااا'),'[\\u064b-\\u065f\\u0670\\u0640]','','g'),'(^|[^[:alnum:]])(وال|بال|كال|فال|لل|ال)(?=[[:alpha:]])','\\\\1','g')"
     with access.transaction() as conn:
         rows = conn.execute(RESEARCH + f"""
             , eligible as materialized (
@@ -103,9 +105,11 @@ def search(q: str = Query("", max_length=400), category: str = Query("", max_len
                   and (%(instrument)s::text is null or coalesce(review->>'instrument_number',passage->>'instrument_number')=%(instrument)s)
                   and (%(year)s::text is null or coalesce(review->>'instrument_year',passage->>'instrument_year')=%(year)s)
                 ) as reference_match,
-                to_tsvector('simple',coalesce(search_text,chunk_content)) @@ plainto_tsquery('simple',%(query)s) as lexical_match,
-                ts_rank(to_tsvector('simple',coalesce(search_text,chunk_content)),plainto_tsquery('simple',%(query)s)) as relevance
+                tv.v @@ to_tsquery('simple',%(tsq)s) as lexical_match,
+                (select count(*) from unnest(%(terms)s::text[]) w where tv.v @@ to_tsquery('simple',quote_literal(w)))
+                  + 0.01*ts_rank(tv.v,to_tsquery('simple',%(tsq)s)) as relevance
               from candidates c {vector_join}
+              cross join lateral (select to_tsvector('simple',{DOC}) as v) tv
               where (%(category)s='' or passage->>'kind'=%(category)s)
               and (cardinality(%(office_categories)s::text[])=0 or passage->>'kind'=any(%(office_categories)s))
               and (%(jurisdiction)s='' or coalesce(review->>'jurisdiction',passage->>'jurisdiction')=%(jurisdiction)s)
@@ -138,7 +142,7 @@ def search(q: str = Query("", max_length=400), category: str = Query("", max_len
             select id,document_id,version_id,document_name,chunk_content,passage,review,updated_at,
                    exact,relevance,lexical_rank,semantic_rank,qualified
             from grouped where not %(group)s or document_rank=1 order by {order_sql} limit %(limit)s
-            """, dict(query=query, article=article.group(1) if article else None, case=case.group(1) if case else None,
+            """, dict(query=query, tsq=tsquery(q), terms=search_terms(q), article=article.group(1) if article else None, case=case.group(1) if case else None,
                       instrument=instrument.group(1) if instrument else None, year=year.group(1) if year else None,
                       category=category,jurisdiction=jurisdiction,court=court,verification=verification,
                       office_categories=list(OFFICE_FILTERS.get(office, ())),
