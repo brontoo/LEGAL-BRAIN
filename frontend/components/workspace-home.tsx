@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, ChevronRight, CircleHelp, FileText, ShieldCheck } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { HubIcon, ModuleIcon } from "./site-nav";
 import { useWords, useWorkspaceLocale } from "./workspace-locale";
@@ -119,6 +119,11 @@ export function WorkspaceHome({ signedIn, scoped, name }: { signedIn: boolean; s
   }
 
   const router = useRouter();
+  const lastModule = useSyncExternalStore(
+    () => () => {},
+    () => { try { return window.localStorage.getItem("lb-last-module") ?? ""; } catch { return ""; } },
+    () => "",
+  );
   const [start, setStart] = useState("");
   const goStart = () => {
     const text = start.trim();
@@ -155,6 +160,11 @@ export function WorkspaceHome({ signedIn, scoped, name }: { signedIn: boolean; s
             {t(["Start","ابدأ"])}
           </button>
         </form>}
+        {!DEMO_MODE && signedIn && lastModule && lastModule !== "workspace" && lastModule in modules && <p>
+          <Link href={"/" + lastModule} className="lb-button lb-button-quiet">
+            {t(["Continue where you left off: ","تابع من حيث توقفت: "])}{t(modules[lastModule as ModuleId].name)}
+          </Link>
+        </p>}
         <div className="lb-welcome-actions">
           <Link href="/chat" className="lb-button lb-button-dark">
             <ModuleIcon module="chat" size={17} />{t(["Start with the assistant","ابدأ بالمساعد"])}

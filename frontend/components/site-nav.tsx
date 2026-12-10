@@ -62,6 +62,11 @@ export function WorkspaceShell({ children, signedIn, scopeName, name, permission
   const viewed = route==="explore" ? pathname.split("/")[2] : route;
   const activeModule = isModule(viewed) ? viewed : undefined;
   const activeHub = activeModule ? hubForModule(activeModule) : undefined;
+  useEffect(() => {
+    if (activeModule && !DEMO_MODE) {
+      try { window.localStorage.setItem("lb-last-module", activeModule); } catch { /* storage unavailable */ }
+    }
+  }, [activeModule]);
   const activeHubMeta = activeHub ? hubs.find(hub => hub.id === activeHub) : undefined;
   const current: Words = activeModule ? modules[activeModule].name :
     route === "foundation" ? ["Workspace settings","إعدادات مساحة العمل"] as const :

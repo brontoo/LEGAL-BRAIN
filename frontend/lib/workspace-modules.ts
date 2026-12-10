@@ -30,7 +30,7 @@ export const hubs = [
     name: ["Work", "اعمل"],
     description: ["Assistant, drafting and review.", "المساعد والصياغة والمراجعة."],
     icon: "MessagesSquare",
-    modules: ["chat", "workspace"],
+    modules: ["workspace", "chat"],
   },
   {
     id: "research",
