@@ -81,6 +81,46 @@ const guidedTypes:Record<string,string>={
  * تقسيم نصّ التوليد إلى مقاطع بحجم `Block.text` (٣٨٠٠ حرف) — حدّ الخادم.
  * والقطع عند آخر سطر قبل الحدّ، ثم عند آخر فراغ، وإلا عند الحدّ نفسه.
  */
+type ContractPick={id:string;reference:string;title:string;state:string};
+
+function ContractLink({t,document,version,disabled}:{t:(en:string,ar:string)=>string;document:string;version:string;disabled:boolean}) {
+  const [items,setItems]=useState<ContractPick[]|null>(null);
+  const [query,setQuery]=useState("");
+  const [contract,setContract]=useState("");
+  const [status,setStatus]=useState<"idle"|"working"|"done"|"failed">("idle");
+  const [message,setMessage]=useState("");
+  useEffect(()=>{
+    let live=true;
+    const timer=window.setTimeout(()=>{
+      api<{rows:ContractPick[]}>("/api/enterprise/clm/contracts?q="+encodeURIComponent(query))
+        .then(data=>{if(live)setItems(data.rows);}).catch(()=>{if(live)setItems([]);});
+    },query?300:0);
+    return()=>{live=false;window.clearTimeout(timer);};
+  },[query]);
+  async function link(){
+    if(!contract||disabled||status==="working")return;
+    setStatus("working");setMessage("");
+    try{
+      const detail=await api<{revision:number}>("/api/enterprise/clm/contracts/"+contract);
+      await api("/api/enterprise/clm/contracts/"+contract+"/versions",
+        {revision:detail.revision,document,version,origin:"studio",notes:""});
+      setStatus("done");
+    }catch(reason){setStatus("failed");setMessage(reason instanceof Error?reason.message:"operation_unavailable");}
+  }
+  return <details className="studio-export"><summary><FileText size={15}/>{t("Link to a contract","ربط بعقد")}</summary>
+    <p>{t("Links this exact saved version as the working version of a contract in contract management.","يربط هذا الإصدار المحفوظ تحديداً بعقد في إدارة العقود كنسخة عمل.")}</p>
+    <label>{t("Search contracts","بحث في العقود")}<input value={query} onChange={e=>setQuery(e.target.value)}/></label>
+    <label>{t("Contract","العقد")}<select value={contract} onChange={e=>{setContract(e.target.value);setStatus("idle");}}>
+      <option value="">{items===null?t("Loading…","جارٍ التحميل…"):t("Choose a contract","اختر عقداً")}</option>
+      {items?.map(item=><option key={item.id} value={item.id}>{item.reference} · {item.title}</option>)}</select></label>
+    <button disabled={disabled||!contract||status==="working"} onClick={()=>void link()}>
+      {status==="working"?t("Working…","قيد التنفيذ…"):t("Link version","ربط الإصدار")}</button>
+    {disabled&&<p>{t("Save your edits first, and open the current version.","احفظ تعديلاتك أولاً وافتح الإصدار الحالي.")}</p>}
+    {status==="done"&&<p role="status">{t("Linked. Open the contract to continue.","تم الربط. افتح العقد للمتابعة.")} <a href="/contracts">{t("Contracts","العقود")}</a></p>}
+    {status==="failed"&&<p role="alert">{t("Could not link","تعذّر الربط")} · {message}</p>}
+  </details>;
+}
+
 function generatedBlocks(text:string,label:string):Block[]{
   const chunks:string[]=[];
   let rest=text.trim();
@@ -740,6 +780,7 @@ export function Studio({entry}: {entry?: StudioEntry}) {
               <button disabled={dirty||!beforeVersion} onClick={()=>void exportVersion("docx","tracked")}>{t("Track Changes proof of concept","نموذج تعقّب التغييرات")}</button>
             </div>
           </details>
+          {current&&<ContractLink t={t} document={details.document.id} version={current.id} disabled={dirty||historical}/>}
         </>}
         {side==="workpaper"&&<>
           <details><summary>{t("Assignment intake","مدخلات التكليف")}</summary>{intakeControls(draft.intake,updateIntake)}</details>
