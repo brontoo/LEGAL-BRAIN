@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, ChevronRight, CircleHelp, FileText, ShieldCheck } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { HubIcon, ModuleIcon } from "./site-nav";
 import { useWords, useWorkspaceLocale } from "./workspace-locale";
 import { hubs, modules, type ModuleId } from "@/lib/workspace-modules";
@@ -117,6 +118,14 @@ export function WorkspaceHome({ signedIn, scoped, name }: { signedIn: boolean; s
     </div>;
   }
 
+  const router = useRouter();
+  const [start, setStart] = useState("");
+  const goStart = () => {
+    const text = start.trim();
+    if (!text) return;
+    router.push("/workspace?start=" + encodeURIComponent(text.slice(0, 1500)));
+  };
+
   return <div className="lb-home lb-home-v2">
     <section className="lb-welcome" aria-labelledby="welcome-title">
       <div className="lb-welcome-copy">
@@ -126,6 +135,26 @@ export function WorkspaceHome({ signedIn, scoped, name }: { signedIn: boolean; s
         </p>
         <h1 id="welcome-title">{t(["Your legal work, in one place.","كل عملك القانوني، في مكان واحد."])}</h1>
         <p className="lb-welcome-lead">{t(["Start with a question, draft a document, or follow up on what needs you today.","ابدأ بسؤال، أو صُغ مستنداً، أو تابع ما ينتظرك اليوم."])}</p>
+        {!DEMO_MODE && signedIn && <form
+          aria-label={t(["Start a draft","ابدأ مسودة"])}
+          onSubmit={(event) => { event.preventDefault(); goStart(); }}
+          style={{ display: "grid", gap: "0.5rem", margin: "1rem 0" }}
+        >
+          <label htmlFor="home-start" style={{ fontWeight: 600 }}>{t(["What do you want to draft?","ماذا تريد أن تصيغ؟"])}</label>
+          <textarea
+            id="home-start"
+            value={start}
+            onChange={(event) => setStart(event.target.value)}
+            onKeyDown={(event) => { if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) goStart(); }}
+            rows={3}
+            dir="auto"
+            placeholder={t(["e.g. an office lease in Dubai between Ahmed and Company X, AED 120,000 a year","مثال: عقد إيجار مكتب في دبي بين أحمد وشركة س بـ 120 ألف درهم سنوياً"])}
+            style={{ width: "100%", padding: "0.75rem", border: "1px solid currentColor", borderRadius: "0.5rem", background: "transparent", color: "inherit" }}
+          />
+          <button type="submit" className="lb-button lb-button-dark" disabled={!start.trim()} style={{ justifySelf: "start" }}>
+            {t(["Start","ابدأ"])}
+          </button>
+        </form>}
         <div className="lb-welcome-actions">
           <Link href="/chat" className="lb-button lb-button-dark">
             <ModuleIcon module="chat" size={17} />{t(["Start with the assistant","ابدأ بالمساعد"])}

@@ -5,7 +5,7 @@ import { LEGAL_CLIENT_TIMEOUT_MS } from "@/lib/legal-timeouts";
 import { previewFetch } from "@/lib/preview-fetch";
 import { DEMO_MODE, DEMO_PROMPT } from "@/lib/preview";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { detectDocType } from "@/lib/detect-doc-type";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -3869,6 +3869,20 @@ function DraftingEntry({
   // النوع يُستنتج من الجملة ما لم يخترْه المحامي بيده.
   const [docTypeAuto, setDocTypeAuto] = useState(true);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  // الجملة القادمة من الصفحة الرئيسية (?start=): تملأ الخانة وتُحدَّد النوع منها مرة واحدة.
+  /* eslint-disable react-hooks/set-state-in-effect -- one-time read of the URL on mount; SSR cannot see it. */
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const start = params.get("start")?.trim();
+    if (!start) return;
+    setPrompt(start.slice(0, 1500));
+    const guess = detectDocType(start);
+    if (guess) setDocType(guess);
+    params.delete("start");
+    const rest = params.toString();
+    window.history.replaceState(null, "", window.location.pathname + (rest ? "?" + rest : ""));
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
   const [quick, setQuick] = useState<QuickContractFields>(EMPTY_QUICK_CONTRACT);
   const quickActive = quickMode && isContractDocType(docType);
   /*
