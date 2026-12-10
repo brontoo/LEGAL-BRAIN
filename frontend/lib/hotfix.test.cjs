@@ -119,3 +119,40 @@ test('drafting stream interruption uses the existing SSE error contract', async 
     assert.ok(!text.includes('PRIVATE'));
   } finally { global.fetch = previous; }
 });
+
+test('explicit sign-in never mints a shared session; public library still does', async () => {
+  process.env.LEGAL_BRAIN_OPEN_ACCESS = 'true';
+  process.env.LEGAL_BRAIN_INGRESS_KEY = 'synthetic-test-ingress-key-not-for-production';
+  const { proxy } = load('proxy.ts');
+  const previous = global.fetch;
+  const calls = [];
+  const token = 'b'.repeat(43);
+  try {
+    global.fetch = async (url, init) => {
+      const pathname = new URL(url).pathname;
+      calls.push(pathname);
+      if (pathname === '/enterprise/open-session') return Response.json({ session: token });
+      assert.equal(pathname, '/enterprise/session');
+      assert.equal(init.headers.authorization, `Bearer ${token}`);
+      return Response.json({ organizations: [{ id, entities: [{id}] }] });
+    };
+    for (const [url, method] of [['/login?next=%2Flibrary','GET'],['/api/enterprise/login','POST']]) {
+      const response = await proxy(new NextRequest('http://localhost:3000'+url,{method}));
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('location'),null);
+      assert.equal(response.headers.get('set-cookie'),null);
+    }
+    assert.deepEqual(calls, []);
+    const response = await proxy(new NextRequest('http://localhost:3000/library'));
+    assert.deepEqual(calls, ['/enterprise/open-session','/enterprise/session']);
+    assert.ok(response.headers.get('set-cookie'));
+    calls.length = 0;
+    const existingSession = await proxy(new NextRequest('http://localhost:3000/library',{headers:{cookie:`lb_session=${token}`}}));
+    assert.equal(existingSession.status, 200);
+    assert.deepEqual(calls, ['/enterprise/session']);
+  } finally {
+    global.fetch = previous;
+    delete process.env.LEGAL_BRAIN_OPEN_ACCESS;
+    delete process.env.LEGAL_BRAIN_INGRESS_KEY;
+  }
+});

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useWorkspaceLocale } from "@/components/workspace-locale";
@@ -41,6 +42,8 @@ export default function LoginForm() {
       <div className="foundation-panel">
         <Button variant="outline" onClick={() => setEnglish(!english)}>{t("English", "العربية")}</Button>
         <h1>{t("تسجيل الدخول", "Sign in")}</h1>
+        <p>{t("استخدم حسابك في العقل القانوني. لا يلزم تسجيل الدخول للبحث في المصادر العامة.",
+          "Use your Legal Brain account. You can search public sources without signing in.")}</p>
         <form onSubmit={submit}>
           <label htmlFor="login-email">{t("البريد الإلكتروني", "Email")}</label>
           <Input id="login-email" name="email" type="email" dir="ltr" autoComplete="username" maxLength={254} required />
@@ -49,6 +52,7 @@ export default function LoginForm() {
           {failed && <p role="alert">{t("تعذّر تسجيل الدخول. تحقّق من بياناتك أو حاول لاحقًا.", "Sign-in failed. Check your credentials or try again later.")}</p>}
           <Button type="submit" disabled={busy}>{t("دخول", "Sign in")}</Button>
         </form>
+        <Link href="/library" prefetch={false}>{t("العودة إلى مكتبة التشريعات", "Back to the public library")}</Link>
       </div>
     </section>
   );

@@ -3,6 +3,8 @@
 import { useWorkspaceLocale } from "@/components/workspace-locale";
 
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { DEMO_MODE } from "@/lib/preview";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -212,6 +214,9 @@ export function KnowledgeHub({ back }: { back: () => void }) {
       <header className="kh-header">
         <h1>{t("مركز المعرفة القانونية", "Legal Knowledge Hub")}</h1>
         <div className="kh-actions">
+          {!DEMO_MODE && <Link className="kh-sign-in" prefetch={false} href="/login?next=%2Flibrary">
+            {t("دخول بحسابك", "Sign in with your account")}
+          </Link>}
           <Button variant="outline" onClick={() => setEnglish(!english)}>{t("English", "العربية")}</Button>
           {adminConnectors.length>0 && <Button variant="outline" onClick={() => setPanel({view,admin:!administration})}>
             {administration ? t("البحث القانوني", "Legal research") : t("إدارة المصادر", "Source administration")}</Button>}

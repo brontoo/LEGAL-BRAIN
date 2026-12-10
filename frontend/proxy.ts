@@ -26,6 +26,12 @@ export async function proxy(request: NextRequest) {
     }
     return NextResponse.next();
   }
+  // Explicit sign-in stays available beside the open workspace. Do not mint an
+  // anonymous session for the sign-in page or for the credential exchange.
+  if (path === "/login" || (path === "/api/enterprise/login" && request.method === "POST")) {
+    return NextResponse.next();
+  }
+
   // Open access: mint a hidden session before any page decision so visitors
   // never meet a sign-in screen. Inert unless the backend identity is set.
   let token = request.cookies.get(SESSION_COOKIE)?.value ?? "";
@@ -46,8 +52,7 @@ export async function proxy(request: NextRequest) {
   };
 
   // These public pages and the independently guarded API never use the page-session redirect.
-  if (["", "api", "office", "explore", "login"].includes(moduleId)) {
-    if (moduleId === "login" && OPEN_ACCESS) return NextResponse.redirect(new URL("/", request.url));
+  if (["", "api", "office", "explore"].includes(moduleId)) {
     return pass();
   }
   const response = sessionToken.test(token) ? await upstreamSession(token).catch(() => null) : null;
