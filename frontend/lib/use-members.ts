@@ -28,3 +28,20 @@ export function useMembers(enabled = true): MemberOption[] | null {
   }, [enabled]);
   return members;
 }
+
+export type MatterOption = { id: string; title: string };
+let matterCache: Promise<MatterOption[] | null> | undefined;
+
+/** مسائل النطاق الحالي للاختيار من قائمة؛ null عند تعذّر القراءة فيبقى الحقل نصّاً. */
+export function useMatters(): MatterOption[] | null {
+  const [matters, setMatters] = useState<MatterOption[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    matterCache ??= fetch("/api/enterprise/matters", { cache: "no-store" })
+      .then(async (response) => (response.ok ? ((await response.json()) as MatterOption[]) : null))
+      .catch(() => null);
+    void matterCache.then((rows) => { if (live) setMatters(rows && rows.length ? rows : null); });
+    return () => { live = false; };
+  }, []);
+  return matters;
+}

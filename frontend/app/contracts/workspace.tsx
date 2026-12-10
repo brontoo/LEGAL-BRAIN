@@ -28,7 +28,7 @@ type Party = {id:string;name:string;payload:RecordValue;merged_into:string|null}
 type Catalog = {categories:Record<string,string>;category_fields:Record<string,string[]>;departments:string[];
   request_types:string[];transitions:Record<string,string[]>;approval_policies:Record<string,Record<string,number>>};
 type Dashboard={metrics:Record<string,number>;grouped:Record<string,RecordValue[]>;inbox:RecordValue[];as_of:string};
-type FieldSpec = {key:string;en:string;ar:string;type?:"text"|"date"|"number"|"textarea"|"member";options?:string[];required?:boolean;initial?:string};
+type FieldSpec = {choices?:{value:string;label:string}[];key:string;en:string;ar:string;type?:"text"|"date"|"number"|"textarea"|"member";options?:string[];required?:boolean;initial?:string};
 type Translate = (en:string,ar:string)=>string;
 
 const endpoint="/api/enterprise/clm";
@@ -94,6 +94,9 @@ function Form({fields,label,t,name,submit,disabled=false}:{fields:FieldSpec[];la
         {field.options?<select aria-label={title} value={value} required={field.required}
           onChange={e=>setValues({...values,[field.key]:e.target.value})}><option value="">{t("Choose","اختر")}</option>
           {field.options.map(item=><option key={item} value={item}>{t(clean(item),arLabel(item))}</option>)}</select>:
+         field.choices&&field.choices.length?<select aria-label={title} value={value} required={field.required}
+           onChange={e=>setValues({...values,[field.key]:e.target.value})}><option value="">{t("Choose","اختر")}</option>
+           {field.choices.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select>:
          field.type==="member"&&members?<select aria-label={title} value={value} required={field.required}
            onChange={e=>setValues({...values,[field.key]:e.target.value})}><option value="">{t("Choose a person","اختر شخصاً")}</option>
            {members.map(item=><option key={item.user_id} value={item.user_id}>{item.display_name||item.user_id}</option>)}</select>:
@@ -182,6 +185,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
   const [screen,setScreen]=useState(initialSelected?"detail":initialOffice?"office":"dashboard");
   const [kit,setKit]=useState<Catalog>();
   const [rows,setRows]=useState<Row[]>([]);
+  const filterMembers=useMembers();
   const [dash,setDash]=useState<Dashboard>();
   const [me,setMe]=useState<{user_id:string;can_manage:boolean}>();
   const [requests,setRequests]=useState<Intake[]>([]);
@@ -366,7 +370,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
         <details><summary>{t("More filters","مرشحات أخرى")}</summary>
           <div className="clm-filters"><label>{t("Expiry from","الانتهاء من")}<input type="date" onChange={e=>filter("expiry_from",e.target.value)}/></label>
           <label>{t("Expiry to","الانتهاء إلى")}<input type="date" onChange={e=>filter("expiry_to",e.target.value)}/></label>
-          <label>{t("Advisor ID","معرّف المستشار")}<input onBlur={e=>filter("advisor",e.target.value)}/></label></div>
+          <label>{t("Advisor","المستشار")}{filterMembers?<select onChange={e=>filter("advisor",e.target.value)}><option value="">{t("All","الكل")}</option>{filterMembers.map(m=><option key={m.user_id} value={m.user_id}>{m.display_name||m.user_id}</option>)}</select>:<input onBlur={e=>filter("advisor",e.target.value)}/>}</label></div>
         </details>
       </div>
       {view==="board"?<div className="clm-board">
@@ -453,7 +457,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
       {parties.map(p=><article className="clm-item" key={p.id}><h3>{p.name}</h3><small>{str(p.payload.kind)} · {str(p.payload.jurisdiction)}</small>
         <details><summary>{t("Record details","تفاصيل السجل")}</summary><Data lang={lang} data={{...p.payload,id:p.id,merged_into:p.merged_into}}/></details>
         {!p.merged_into&&<details><summary>{t("Reconcile confirmed duplicate","تسوية تكرار مؤكد")}</summary><Form name="Reconcile" t={t}
-          fields={[f("target","Canonical counterparty ID","معرّف الطرف الأصلي"),f("reason","Reason","السبب")]}
+          fields={[{...f("target","Canonical counterparty","الطرف الأصلي"),choices:parties.filter(x=>x.id!==p.id&&!x.merged_into).map(x=>({value:x.id,label:x.name}))},f("reason","Reason","السبب")]}
           label={t("Reconcile","تسوية")} submit={async value=>{await api(endpoint+"/counterparties/"+p.id+"/reconcile",value);setParties(await api<Party[]>(endpoint+"/counterparties"));}}/></details>}
       </article>)}
     </section>;
@@ -693,7 +697,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
         </>}
         {tab==="relationships"&&<>
           {mayEdit&&<Form t={t} name="Related agreement" label={t("Add relationship candidate","إضافة علاقة مرشحة")} fields={[
-            f("target","Related contract ID","معرّف العقد المرتبط"),options("relation","Relationship","العلاقة",
+            {...f("target","Related contract","العقد المرتبط"),choices:rows.filter(x=>x.id!==active).map(x=>({value:x.id,label:x.reference+" · "+x.title}))},options("relation","Relationship","العلاقة",
               ["parent","amendment","addendum","extension","renewal","statement_of_work","side_letter","guarantee","settlement","undertaking","superseding"],"amendment"),
             f("effective","Effective date","تاريخ النفاذ","date"),f("note","Explanation","التوضيح","textarea")]}
             submit={v=>action("/entries",{revision:d.revision,kind:"relationship",relationship:{...v,effective:u(v,"effective")}})}/>}

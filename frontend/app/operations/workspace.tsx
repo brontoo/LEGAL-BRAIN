@@ -3,6 +3,7 @@
 import { useWorkspaceLocale } from "@/components/workspace-locale";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useMatters } from "@/lib/use-members";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -133,6 +134,7 @@ export function Operations({office,item,view}:{office:boolean;item?:string;view?
   const [focus,setFocus]=useState(()=>zoneDay(new Date().toISOString(),"Asia/Dubai"));
   const [zone,setZone]=useState("Asia/Dubai");
   const [matter,setMatter]=useState("");
+  const matterList=useMatters();
   const [person,setPerson]=useState("");
   const [module,setModule]=useState("");
   const [layout,setLayout]=useState<"list"|"kanban"|"agenda">("list");
@@ -336,7 +338,7 @@ export function Operations({office,item,view}:{office:boolean;item?:string;view?
     <div className="ops-toolbar">
       <label>{t("Focus date","التاريخ")}<Input type="date" value={focus} onChange={event=>event.target.value&&setFocus(event.target.value)}/></label>
       <label>{t("Time zone","المنطقة الزمنية")}<select value={zone} onChange={event=>setZone(event.target.value)}>{zoneList.map(value=><option key={value}>{value}</option>)}</select></label>
-      <label>{t("Matter ID","معرّف المسألة")}<Input onBlur={event=>setMatter(event.target.value)} placeholder={t("Current scope","النطاق الحالي")}/></label>
+      <label>{t("Matter","المسألة")}{matterList?<select onChange={event=>setMatter(event.target.value)}><option value="">{t("Current scope","النطاق الحالي")}</option>{matterList.map(m=><option key={m.id} value={m.id}>{m.title}</option>)}</select>:<Input onBlur={event=>setMatter(event.target.value)} placeholder={t("Current scope","النطاق الحالي")}/>}</label>
       <label>{t("Employee","الموظف")}<select value={person} onChange={event=>setPerson(event.target.value)}><option value="">{t("All scoped","الجميع ضمن النطاق")}</option>{peopleOptions()}</select></label>
       <label>{t("Source module","الوحدة المصدر")}<select value={module} onChange={event=>setModule(event.target.value)}><option value="">{t("All","الكل")}</option>
         {Object.entries(moduleNames).map(([key,value])=><option key={key} value={key}>{t(...value)}</option>)}</select></label>
