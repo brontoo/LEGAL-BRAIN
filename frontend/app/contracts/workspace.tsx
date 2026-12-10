@@ -7,7 +7,7 @@ import Link from "next/link";
 import { ArrowLeft, BriefcaseBusiness, CalendarDays, Check, ClipboardList, Download, FileText, GitCompare, LayoutList,
   Search, ShieldCheck, Users } from "lucide-react";
 import registry from "@/lib/intelligent-office.json";
-import { api } from "@/app/workspace/studio/data";
+import { api, studio as studioBase } from "@/app/workspace/studio/data";
 import { VersionComparison } from "@/app/workspace/studio/sections";
 import type { Comparison } from "@/app/workspace/studio/data";
 
@@ -100,6 +100,43 @@ function Form({fields,label,t,name,submit,disabled=false}:{fields:FieldSpec[];la
     })}</div>
     {error&&<p role="alert" className="clm-error">{t("Action could not be completed","تعذّر إتمام الإجراء")} · {error}</p>}
     <button type="submit" className="clm-primary" disabled={waiting||disabled}>{waiting?t("Working…","قيد التنفيذ…"):label}</button>
+  </form>;
+}
+
+type StudioPick={id:string;title:string;document_type:string;language?:string};
+
+function StudioPicker({t,initial,submit}:{t:Translate;initial?:string;
+  submit:(values:{document:string;version:string;notes:string})=>Promise<void>}) {
+  const [items,setItems]=useState<StudioPick[]|null>(null);
+  const [loadError,setLoadError]=useState("");
+  const [doc,setDoc]=useState(initial??"");
+  const [notes,setNotes]=useState("");
+  const [waiting,setWaiting]=useState(false);
+  const [error,setError]=useState("");
+  useEffect(()=>{let live=true;
+    api<StudioPick[]>(studioBase+"/documents").then(rows=>{if(live)setItems(rows);})
+      .catch(reason=>{if(live)setLoadError(reason instanceof Error?reason.message:"operation_unavailable");});
+    return()=>{live=false;};},[]);
+  return <form aria-label="Pick Studio document" className="clm-form" onSubmit={async event=>{
+    event.preventDefault();if(!doc)return;setWaiting(true);setError("");
+    try{
+      const details=await api<{current:{id:string}}>(studioBase+"/documents/"+doc);
+      await submit({document:doc,version:details.current.id,notes});
+    }catch(reason){setError(reason instanceof Error?reason.message:"operation_unavailable");}finally{setWaiting(false);}
+  }}>
+    <div className="clm-form-grid">
+      <label><span>{t("Studio document","مستند الاستوديو")}</span>
+        <select aria-label={t("Studio document","مستند الاستوديو")} value={doc} required onChange={e=>setDoc(e.target.value)}>
+          <option value="">{items===null&&!loadError?t("Loading…","جارٍ التحميل…"):t("Choose a document","اختر مستنداً")}</option>
+          {items?.map(item=><option key={item.id} value={item.id}>{item.title} · {item.document_type}</option>)}
+        </select></label>
+      <label><span>{t("Notes","الملاحظات")}</span>
+        <input aria-label={t("Notes","الملاحظات")} value={notes} onChange={e=>setNotes(e.target.value)}/></label>
+    </div>
+    <p>{t("The latest saved version of the chosen document is linked.","يُربط آخر إصدار محفوظ من المستند المختار.")}</p>
+    {loadError&&<p role="alert" className="clm-error">{t("Could not load Studio documents","تعذّر تحميل مستندات الاستوديو")} · {loadError}</p>}
+    {error&&<p role="alert" className="clm-error">{t("Action could not be completed","تعذّر إتمام الإجراء")} · {error}</p>}
+    <button type="submit" className="clm-primary" disabled={waiting||!doc}>{waiting?t("Working…","قيد التنفيذ…"):t("Link revision","ربط الإصدار")}</button>
   </form>;
 }
 
@@ -578,9 +615,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
                 received_on:u(v,"received_on"),sent_on:u(v,"sent_on")})}/>
           </details>}
           {mayEdit&&<details><summary>{t("Link exact Studio revision","ربط إصدار الاستوديو المحدد")}</summary>
-            <Form t={t} name="Link Studio revision" label={t("Link revision","ربط الإصدار")} fields={[
-              f("document","Studio document ID","معرّف مستند الاستوديو",undefined,workingVersion?.document_id),
-              f("version","Studio version ID","معرّف الإصدار"),f("notes","Notes","الملاحظات")]}
+            <StudioPicker t={t} initial={workingVersion?.document_id}
               submit={v=>action("/versions",{...v,revision:d.revision,origin:"studio"})}/>
           </details>}
           {versions.map(renderVersion)}
