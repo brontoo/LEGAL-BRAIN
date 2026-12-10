@@ -6,6 +6,7 @@ import { previewFetch } from "@/lib/preview-fetch";
 import { DEMO_MODE, DEMO_PROMPT } from "@/lib/preview";
 
 import { useId, useRef, useState } from "react";
+import { detectDocType } from "@/lib/detect-doc-type";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Send,
@@ -3863,7 +3864,11 @@ function DraftingEntry({
   const [prompt, setPrompt] = useState(DEMO_MODE ? DEMO_PROMPT : "");
   const [docType, setDocType] = useState("لائحة دعوى تجارية");
   // وضع العقد السريع: يظهر لأنواع العقود فقط، ويُركّب نصّ الوقائع من الحقول.
-  const [quickMode, setQuickMode] = useState(true);
+  // الأصل كتابة حرّة بجملة واحدة؛ النموذج السريع اختياري عبر الرابط.
+  const [quickMode, setQuickMode] = useState(false);
+  // النوع يُستنتج من الجملة ما لم يخترْه المحامي بيده.
+  const [docTypeAuto, setDocTypeAuto] = useState(true);
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [quick, setQuick] = useState<QuickContractFields>(EMPTY_QUICK_CONTRACT);
   const quickActive = quickMode && isContractDocType(docType);
   /*
@@ -4276,6 +4281,7 @@ function DraftingEntry({
                   value={docType}
                   onChange={(e) => {
                     const next = e.target.value;
+                    setDocTypeAuto(false);
                     setDocType(next);
                     if (quickMode && isContractDocType(next)) setPrompt(buildQuickContractPrompt(next, quick));
                   }}
@@ -4326,20 +4332,42 @@ function DraftingEntry({
                   placeholder="مثال: مطالبة مالية بقيمة 20,000 درهم عن فواتير غير مسددة..." 
                   className="min-h-[200px] bg-slate-950 border-slate-800 focus-visible:ring-amber-500 text-white resize-none"
                   value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setPrompt(value);
+                    if (docTypeAuto) {
+                      const guess = detectDocType(value);
+                      if (guess && guess !== docType) setDocType(guess);
+                    }
+                  }}
                 />
+                {docTypeAuto ? (
+                  <p className="text-xs text-slate-500">نوع المستند يُحدَّد تلقائياً من كتابتك، وتقدر تغيّره من القائمة أعلاه.</p>
+                ) : null}
               </div>
               )}
 
               {/* ⚠️ **ومدخلات الفحوص الأربعة قبل زرّ الإرسال**، لأنها مدخلات
                   الطلب لا ملحقٌ به: من كتب وقائعه ثم أرسل بلا مصفوفةٍ ولا سندٍ
                   يقرأ في اللوحات «لم تُبنَ» — وهو صحيح، لكنه يُدخِلها الآن. */}
-              <GenerateInputsSection
-                inputs={generateInputs}
-                setInputs={setGenerateInputs}
-                openGroup={openInputGroup}
-                setOpenGroup={setOpenInputGroup}
-              />
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  className="text-xs text-slate-400 underline underline-offset-2 hover:text-slate-200"
+                  aria-expanded={showAdvanced}
+                  onClick={() => setShowAdvanced((v) => !v)}
+                >
+                  {showAdvanced ? "إخفاء التحقق المتقدم" : "تحقق متقدم (اختياري)"}
+                </button>
+                {showAdvanced ? (
+                  <GenerateInputsSection
+                    inputs={generateInputs}
+                    setInputs={setGenerateInputs}
+                    openGroup={openInputGroup}
+                    setOpenGroup={setOpenInputGroup}
+                  />
+                ) : null}
+              </div>
 
               {/*
                 ⚠️ **والمنع معلنٌ قبل الإرسال لا بعده**: المدخل الذي يردّه

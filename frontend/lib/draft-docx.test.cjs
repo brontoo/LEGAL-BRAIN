@@ -47,3 +47,13 @@ test('/edit is routed by the gateway and gets the long model timeout', () => {
   const gateway = fs.readFileSync(path.resolve(__dirname, '..', 'app/api/[...path]/route.ts'), 'utf8');
   assert.ok(gateway.includes('"POST edit"'));
 });
+
+test('doc type is detected from a one-sentence request, and left alone when unclear', () => {
+  const { detectDocType } = load('lib/detect-doc-type.ts');
+  assert.equal(detectDocType('عقد إيجار مكتب في دبي بين أحمد وشركة س'), 'عقد إيجار');
+  assert.equal(detectDocType('اتفاقية عدم إفصاح مع شركة'), 'اتفاقية عدم إفصاح');
+  assert.equal(detectDocType('وكالة خاصة لبيع سيارة'), 'وكالة قانونية خاصة');
+  assert.equal(detectDocType('إنذار للمستأجر بالسداد'), 'إنذار قانوني');
+  assert.equal(detectDocType('مطالبة مالية بقيمة 20,000 درهم'), 'لائحة دعوى تجارية');
+  assert.equal(detectDocType('مرحبا'), null);
+});
