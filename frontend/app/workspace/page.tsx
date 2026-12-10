@@ -3929,6 +3929,9 @@ function DraftingEntry({
   // المرجع (ref) لا حالة: القيمة تُقرأ وتُكتب داخل معالج البثّ بلا حاجة لإعادة
   // رسم، واستخدام حالة هنا كان سيقرأ قيمة قديمة داخل الحلقة.
   const lastStageRef = useRef("");
+  // المتحكّم الجاري: يوقفه زرّ «إيقاف» فيقطع البثّ ويتوقف الخادم عند أقرب خطوة.
+  const abortRef = useRef<AbortController | null>(null);
+  const userStoppedRef = useRef(false);
 
   // معرّف الجلسة يُولَّد **عند الإرسال** لا عند العرض.
   // السبب: `crypto.randomUUID()` لا يعمل على الخادم، وتوليده أثناء العرض يُنتج
@@ -4017,6 +4020,8 @@ function DraftingEntry({
     setSessionId("");
 
     const controller = new AbortController();
+    abortRef.current = controller;
+    userStoppedRef.current = false;
     const timeoutId = setTimeout(() => controller.abort(), GENERATION_TIMEOUT_MS);
 
     try {
@@ -4158,6 +4163,12 @@ function DraftingEntry({
       }
     } catch (error) {
       const aborted = error instanceof DOMException && error.name === "AbortError";
+      if (aborted && userStoppedRef.current) {
+        setErrorMessage("");
+        setLiveMessage("أُوقفت الصياغة بطلبك.");
+        setStatus("idle");
+        return;
+      }
       setErrorMessage(
         aborted
           ? "انتهت المهلة (3 دقائق) قبل اكتمال الصياغة."
@@ -4168,7 +4179,13 @@ function DraftingEntry({
       setStatus("error");
     } finally {
       clearTimeout(timeoutId);
+      if (abortRef.current === controller) abortRef.current = null;
     }
+  };
+
+  const handleStop = () => {
+    userStoppedRef.current = true;
+    abortRef.current?.abort();
   };
 
   return (
@@ -4306,6 +4323,16 @@ function DraftingEntry({
                   )}
                 </span>
               </Button>
+              {status === "processing" && !DEMO_MODE ? (
+                <Button
+                  type="button"
+                  onClick={handleStop}
+                  variant="outline"
+                  className="w-full border-red-800 text-red-300 hover:bg-red-950/40"
+                >
+                  إيقاف الصياغة
+                </Button>
+              ) : null}
             </CardContent>
           </Card>
         </div>
