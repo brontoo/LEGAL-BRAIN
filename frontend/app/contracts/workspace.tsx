@@ -3,6 +3,7 @@
 import { useWorkspaceLocale } from "@/components/workspace-locale";
 
 import { useEffect, useState } from "react";
+import { useMembers } from "@/lib/use-members";
 import Link from "next/link";
 import { ArrowLeft, BriefcaseBusiness, CalendarDays, Check, ClipboardList, Download, FileText, GitCompare, LayoutList,
   Search, ShieldCheck, Users } from "lucide-react";
@@ -27,7 +28,7 @@ type Party = {id:string;name:string;payload:RecordValue;merged_into:string|null}
 type Catalog = {categories:Record<string,string>;category_fields:Record<string,string[]>;departments:string[];
   request_types:string[];transitions:Record<string,string[]>;approval_policies:Record<string,Record<string,number>>};
 type Dashboard={metrics:Record<string,number>;grouped:Record<string,RecordValue[]>;inbox:RecordValue[];as_of:string};
-type FieldSpec = {key:string;en:string;ar:string;type?:"text"|"date"|"number"|"textarea";options?:string[];required?:boolean;initial?:string};
+type FieldSpec = {key:string;en:string;ar:string;type?:"text"|"date"|"number"|"textarea"|"member";options?:string[];required?:boolean;initial?:string};
 type Translate = (en:string,ar:string)=>string;
 
 const endpoint="/api/enterprise/clm";
@@ -80,6 +81,7 @@ function Form({fields,label,t,name,submit,disabled=false}:{fields:FieldSpec[];la
   const [values,setValues]=useState<Record<string,string>>({});
   const [waiting,setWaiting]=useState(false);
   const [error,setError]=useState("");
+  const members=useMembers(fields.some(field=>field.type==="member"));
   return <form aria-label={name} className="clm-form" onSubmit={async event=>{
     event.preventDefault();setWaiting(true);setError("");
     const selected=Object.fromEntries(fields.map(field=>[field.key,values[field.key]??field.initial??""]));
@@ -92,6 +94,9 @@ function Form({fields,label,t,name,submit,disabled=false}:{fields:FieldSpec[];la
         {field.options?<select aria-label={title} value={value} required={field.required}
           onChange={e=>setValues({...values,[field.key]:e.target.value})}><option value="">{t("Choose","اختر")}</option>
           {field.options.map(item=><option key={item} value={item}>{t(clean(item),arLabel(item))}</option>)}</select>:
+         field.type==="member"&&members?<select aria-label={title} value={value} required={field.required}
+           onChange={e=>setValues({...values,[field.key]:e.target.value})}><option value="">{t("Choose a person","اختر شخصاً")}</option>
+           {members.map(item=><option key={item.user_id} value={item.user_id}>{item.display_name||item.user_id}</option>)}</select>:
          field.type==="textarea"?<textarea aria-label={title} value={value} required={field.required}
            onChange={e=>setValues({...values,[field.key]:e.target.value})}/>:
          <input aria-label={title} type={field.type||"text"} value={value} required={field.required}
@@ -426,7 +431,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
         </div>}
         {me?.can_manage&&!["converted","cancelled"].includes(item.status)&&<details><summary>{t("Assign or request clarification","إسناد أو طلب توضيح")}</summary>
           <Form t={t} name="Request action" label={t("Record action","تسجيل الإجراء")} fields={[
-            options("action","Action","الإجراء",["assign","clarify","return"],"assign"),f("advisor","Advisor ID","معرّف المستشار"),
+            options("action","Action","الإجراء",["assign","clarify","return"],"assign"),f("advisor","Advisor","المستشار","member"),
             options("priority","Priority","الأولوية",["low","normal","urgent"]),f("note","Message","الرسالة","textarea")]}
             submit={values=>intakeAction(item,values.action,values)}/>
         </details>}
@@ -489,7 +494,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
         options("kind","Obligation type","نوع الالتزام",["payment","deliverable","reporting","insurance","guarantee","confidentiality","maintenance",
           "performance","handover","notice","renewal","return","submission","survival"],"deliverable"),
         f("description","Obligation","الالتزام"),f("obligated","Obligated party","الطرف الملزم"),f("beneficiary","Beneficiary","المستفيد"),
-        f("owner","Internal owner ID","المسؤول الداخلي",undefined,me?.user_id),
+        f("owner","Internal owner","المسؤول الداخلي","member",me?.user_id),
         f("due","Due date","تاريخ الاستحقاق","date"),options("recurrence","Recurrence","التكرار",["none","monthly","annual"],"none"),
         f("trigger","Trigger","الشرط المحرّك"),f("condition","Condition","الشرط"),
       ]:kind==="financial"?[
@@ -608,7 +613,7 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
             }}/></details>}
           {canManage&&<details><summary>{t("Grant contract participation","منح صلاحية المشاركة")}</summary><Form t={t} name="Participant"
             label={t("Add participant","إضافة مشارك")} fields={[
-              f("user","Authorized user ID","معرّف المستخدم المخوّل"),options("role","Participation role","دور المشارك",["reader","reviewer","finance"],"reviewer")]}
+              f("user","Authorized user","المستخدم المخوّل","member"),options("role","Participation role","دور المشارك",["reader","reviewer","finance"],"reviewer")]}
               submit={v=>action("/participants",{...v,revision:d.revision})}/></details>}
         </>}
         {tab==="documents"&&<>

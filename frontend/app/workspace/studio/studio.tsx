@@ -8,6 +8,7 @@ import { BookOpen, Check, ChevronsUpDown, Download, FileText, Focus, History, La
 import { BlockEditor } from "./editor";
 import { BlockPreview, characters, Office, ResearchHits, VersionComparison } from "./sections";
 import { api, emptyBlock, studio } from "./data";
+import { useMembers } from "@/lib/use-members";
 import type { Activity, Anchor, Block, Candidate, Catalog, Comparison, Details, Draft, DraftRecord, Intake,
   Language, Locale, OCR, Research, Style, Version, WorkItem } from "./data";
 import "./studio.css";
@@ -200,6 +201,7 @@ export function Studio({entry}: {entry?: StudioEntry}) {
   const pending=useRef(false);
   const generation=useRef<AbortController|null>(null);
   const current=details?.current;
+  const reviewers=useMembers();
   const block=draft?.blocks.find(item=>item.id===selected);
   const dirty=!!draft&&!!current&&JSON.stringify(draft)!==JSON.stringify(current.payload);
   const historical=!!details?.history.length&&details.history[0].id!==current?.id;
@@ -766,7 +768,10 @@ export function Studio({entry}: {entry?: StudioEntry}) {
           </details>
           <details className="studio-export"><summary><Download size={15}/>{t("Human approval and export","الاعتماد البشري والتصدير")}</summary>
             <p>{ready?t("This exact version was approved by an authorized reviewer.","اعتمد مراجع مخوّل هذا الإصدار تحديداً."):t("Human approval required","يلزم اعتماد بشري")}</p>
-            <label>{t("Authorized reviewer ID","معرّف المراجع المخوّل")}<input value={reviewer} onChange={e=>setReviewer(e.target.value)}/></label>
+            <label>{t("Authorized reviewer","المراجع المخوّل")}{reviewers?<select value={reviewer} onChange={e=>setReviewer(e.target.value)}>
+              <option value="">{t("Choose a person","اختر شخصاً")}</option>
+              {reviewers.filter(item=>item.user_id!==user?.user_id).map(item=><option key={item.user_id} value={item.user_id}>{item.display_name||item.user_id}</option>)}</select>:
+              <input value={reviewer} onChange={e=>setReviewer(e.target.value)}/>}</label>
             <button disabled={dirty||!current?.hard_ready||historical} onClick={()=>void requestApproval()}>{t("Request human review","طلب مراجعة بشرية")}</button>
             {details.approvals.filter(item=>item.status==="pending"&&item.requester!==user?.user_id&&!historical).map(item=><div key={item.id}>
               <button onClick={()=>void decide(item.id,"approved")}>{t("Approve exact version","اعتماد الإصدار المحدد")}</button>
