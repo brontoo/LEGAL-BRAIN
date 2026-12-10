@@ -96,8 +96,9 @@ def search(q: str = Query("", max_length=400), category: str = Query("", max_len
             1-(c.embedding <=> %(vector)s::vector) end""" if vector else "null::double precision"
     DOC = "regexp_replace(regexp_replace(translate(lower(coalesce(search_text,chunk_content)),'أإآٱ','اااا'),'[\\u064b-\\u065f\\u0670\\u0640]','','g'),'(^|[^[:alnum:]])(وال|بال|كال|فال|لل|ال)(?=[[:alpha:]])','\\\\1','g')"
     with access.transaction() as conn:
-        rows = conn.execute(RESEARCH + f"""
-            , eligible as materialized (
+        rows = conn.execute(f"""
+            with candidates as materialized (select * from legal_brain.knowledge_search_chunks()),
+            eligible as materialized (
               select c.*, ({similarity_sql}) as similarity,
                 ((%(article)s::text is not null or %(case)s::text is not null or %(instrument)s::text is not null)
                   and (%(article)s::text is null or passage->>'article'=%(article)s)

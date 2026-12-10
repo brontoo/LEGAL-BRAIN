@@ -64,6 +64,7 @@ export function KnowledgeHub({ back }: { back: () => void }) {
   const [page, setPage] = useState<number>();
   const [text, setText] = useState("");
   const [error, setError] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
   const [verification, setVerification] = useState<string | null>(null);
   const [reviewResult, setReviewResult] = useState(false);
   const [saved, setSaved] = useState<string[]>([]);
@@ -77,7 +78,9 @@ export function KnowledgeHub({ back }: { back: () => void }) {
   }, [focus,administration]);
 
   async function loadResearch(params: URLSearchParams, signal: AbortSignal) {
-    const response = await fetch(`${endpoint}/search?${params}`, { cache: "no-store", signal });
+    const response = await fetch(`${endpoint}/search?${params}`, {
+      cache: "no-store", signal: AbortSignal.any([signal, AbortSignal.timeout(75_000)]),
+    });
     if (!response.ok) throw new Error();
     return await response.json() as { rows: Hit[]; window_at_limit: boolean; retrieval_mode: string; fallback: string | null };
   }
@@ -86,8 +89,12 @@ export function KnowledgeHub({ back }: { back: () => void }) {
     const controller = new AbortController();
     researchRequest.current = controller;
     void loadResearch(new URLSearchParams(), controller.signal)
-      .then((data) => { setRows(data.rows); setAtLimit(data.window_at_limit); })
-      .catch(() => { if (!controller.signal.aborted) setError(true); });
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setRows(data.rows);
+        setAtLimit(data.window_at_limit);
+      })
+      .catch(() => { if (!controller.signal.aborted) setSearchFailed(true); });
     void fetch(`${endpoint}/connectors`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => { if (response.ok) setConnectors(await response.json()); })
       .catch(() => undefined);
@@ -110,15 +117,20 @@ export function KnowledgeHub({ back }: { back: () => void }) {
     const controller = new AbortController();
     researchRequest.current = controller;
     setError(false);
+    setSearchFailed(false);
     setRows(null);
+    setAtLimit(false);
+    setFallback(false);
+    setMode("lexical");
     try {
       const data = await loadResearch(params, controller.signal);
+      if (controller.signal.aborted) return;
       setRows(data.rows);
       setAtLimit(data.window_at_limit);
       setMode(data.retrieval_mode);
       setFallback(Boolean(data.fallback));
     } catch {
-      if (!controller.signal.aborted) setError(true);
+      if (!controller.signal.aborted) setSearchFailed(true);
     }
   }
 
@@ -209,7 +221,7 @@ export function KnowledgeHub({ back }: { back: () => void }) {
         </div>
       </header>
       {showOriginals && ownedFamilies.length>0 ? <OwnedArchive families={ownedFamilies} english={english}/> : administration && adminConnectors.length>0 ? <KnowledgeAdmin connectors={adminConnectors} english={english} places={places}/> : <>
-      {error && <p role="alert">{t("تعذّر جلب البيانات أو تغيّر حق الوصول. أعد البحث.", "The request failed or access changed. Try searching again.")}</p>}
+      {(searchFailed || error) && <p role="alert">{t("تعذّر جلب البيانات أو تغيّر حق الوصول. أعد البحث.", "The request failed or access changed. Try searching again.")}</p>}
       {connectors && connectors.length > 0 && <section className="kh-connectors">
         <h2>{t("الموصلات المتاحة", "Available connectors")}</h2>
         {connectors.map((entry) => <p key={entry.connector}>
@@ -260,7 +272,7 @@ export function KnowledgeHub({ back }: { back: () => void }) {
       {saved.length > 0 && <div className="kh-actions">{saved.map((value) =>
         <Button variant="outline" key={value} onClick={() => { setQuery(value); void search(new URLSearchParams({ q: value })); }}>{value}</Button>
       )}</div>}
-      <p role="status" className="kh-count">{rows === null ? t("جار التحميل…", "Loading…")
+      <p role="status" className="kh-count">{searchFailed ? null : rows === null ? t("جار التحميل…", "Loading…")
         : rows.length ? t(`${rows.length} مقطع مصرح به`, `${rows.length} authorized passages`)
           : t("لا توجد أدلة كافية ضمن النطاق المحدد.", "No evidence within the selected scope.")}{atLimit ? t(" · حد العرض", " · Result limit") : ""}</p>
       <div className="kh-table">
