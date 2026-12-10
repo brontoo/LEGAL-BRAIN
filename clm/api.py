@@ -194,6 +194,58 @@ def register(q:str=Query("",max_length=120),state:str=Query("",max_length=30),ca
         return {"rows":rows[:20],"page":page,"next":len(rows)>20}
 
 
+class QuickContract(Model):
+    """عقد جديد بلا استمارة: عنوان وموضوع فقط، والباقي افتراضي."""
+
+    title: Label
+    objective: Label
+    category: Label = "service"
+    counterparty: str = ""
+
+
+@router.post("/contracts/quick",status_code=201)
+def quick_contract(body:QuickContract):
+    """يجمع الطلب والقبول والتحويل في معاملة واحدة لمن يملك `clm.manage`.
+
+    السجلّ يبقى كاملاً: أحداث request.submitted وrequest.accept وrequest.convert
+    وcontract.created تُكتب كلها. ومن لا يملك الصلاحية يُرفض ويبقى له مسار الطلب العادي.
+    """
+    access=access_with_entity()
+    name=re.sub(r"\s+"," ",body.counterparty).strip()[:180]
+    request=Request(title=body.title.strip()[:180] or body.objective[:180],category=body.category,department="legal",
+                    request_kind="draft",objective=body.objective.strip()[:4000],proposed_party=name)
+    with access.transaction() as conn:
+        if access.store.authorize(conn,access.scope,"clm.manage")!=access.subject:
+            raise ResourceDenied()
+        party=None
+        if name:
+            key=f"corporate::name:{name.casefold()}"
+            party=conn.execute("select id,name from legal_brain.clm_counterparties where identity_key=%s and merged_into is null",
+                               (key,)).fetchone()
+            if not party:
+                data=Counterparty(name=name,kind="corporate")
+                party=conn.execute("""insert into legal_brain.clm_counterparties
+                    (org_id,entity_id,name,identity_key,payload,created_by) values(%s,%s,%s,%s,%s,%s)
+                    returning id,name""",(*scoped(access),name,key,Jsonb(data.model_dump(mode="json")),access.subject)).fetchone()
+                access.audit(conn,"clm.counterparty.created",target=party["id"])
+        request_id=uuid4()
+        conn.execute("""insert into legal_brain.clm_requests(org_id,entity_id,id,matter_id,requester,advisor,status,revision,payload)
+             values (%s,%s,%s,%s,%s,%s,'converted',3,%s)""",
+             (*scoped(access),request_id,access.scope.matter,access.subject,access.subject,Jsonb(request.model_dump(mode="json"))))
+        event(conn,access,"request.submitted",request_id,request=True,after="submitted")
+        event(conn,access,"request.accept",request_id,request=True,before="submitted",after="intake")
+        uid=uuid4()
+        conn.execute("""insert into legal_brain.clm_contracts(org_id,entity_id,id,matter_id,request_id,
+            counterparty_id,owner_id,advisor,reference,title,category,department,terms)
+            values(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            (*scoped(access),uid,access.scope.matter,request_id,party["id"] if party else None,access.subject,
+             access.subject,"CL-"+uid.hex[:12].upper(),request.title,request.category,request.department,
+             Jsonb(_public_terms(ContractTerms()))))
+        event(conn,access,"request.convert",request_id,request=True,before="intake",after="converted",info={"contract":uid})
+        event(conn,access,"contract.created",uid,after="intake")
+        return {"id":uid,"reference":"CL-"+uid.hex[:12].upper(),"state":"intake"}
+
+
 @router.get("/contracts/{identity}")
 def detail(identity:UUID):
     access=access_with_entity()

@@ -397,7 +397,19 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
       {...f("objective","Business objective","الهدف التجاري","textarea"),required:true},
       f("commercial_terms","Commercial terms","الشروط التجارية","textarea"),f("instructions","Instructions","تعليمات","textarea"),
     ];
-    return <div className="clm-stack"><section className="clm-surface">
+    return <div className="clm-stack">{me?.can_manage&&<section className="clm-surface">
+      <h2>{t("New contract","عقد جديد")}</h2>
+      <p>{t("Creates the contract at once. No request or approval steps.","ينشئ العقد فوراً بلا خطوات طلب أو قبول.")}</p>
+      <Form t={t} name="Quick contract" label={t("Create contract","إنشاء العقد")} fields={[
+        {...f("title","Contract title","عنوان العقد"),required:true},
+        {...options("category","Contract type","نوع العقد",catOptions,"service"),required:true},
+        f("counterparty","Counterparty name","اسم الطرف الآخر"),
+        {...f("objective","What is it for?","ما الغرض منه؟","textarea"),required:true}]}
+        submit={async values=>{
+          const made=await api<{id:string}>(endpoint+"/contracts/quick",{title:values.title,category:values.category||"service",
+            counterparty:values.counterparty||"",objective:values.objective});
+          await open(made.id);
+        }}/></section>}<section className="clm-surface">
       <h2>{t("New contract request","طلب عقد جديد")}</h2>
       <Form fields={fields} label={t("Submit request","إرسال الطلب")} name={t("Contract intake","استلام العقد")} t={t} submit={async values=>{
         await api(endpoint+"/requests",{...values,desired_date:u(values,"desired_date")});

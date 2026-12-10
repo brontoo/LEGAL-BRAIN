@@ -107,6 +107,7 @@ PLATFORM_ROUTES = (
     ("GET", "/enterprise/clm/dashboard", "clm.read"),
     ("GET", "/enterprise/clm/export", "document.download"),
     ("GET", "/enterprise/clm/contracts", "clm.read"),
+    ("POST", "/enterprise/clm/contracts/quick", "clm.manage"),
     ("GET", f"/enterprise/clm/contracts/{ID}", "clm.read"),
     ("GET", f"/enterprise/clm/contracts/{ID}/compare", "clm.read"),
     ("POST", f"/enterprise/clm/contracts/{ID}/terms", "clm.manage"),

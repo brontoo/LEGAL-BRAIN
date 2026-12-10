@@ -62,6 +62,13 @@ class EditByInstructionTests(unittest.TestCase):
         ingress = (ROOT / "enterprise" / "ingress.py").read_text()
         self.assertRegex(ingress, r'\("POST", "/edit"\): "draft\.generate"')
 
+    def test_quick_contract_is_gated_by_clm_manage(self):
+        ingress = (ROOT / "enterprise" / "ingress.py").read_text()
+        self.assertRegex(ingress, r'"POST", "/enterprise/clm/contracts/quick", "clm\.manage"')
+        api = (ROOT / "clm" / "api.py").read_text()
+        for code in ("request.submitted", "request.accept", "request.convert", "contract.created"):
+            self.assertIn(f'"{code}"', api)
+
 
 if __name__ == "__main__":
     unittest.main()

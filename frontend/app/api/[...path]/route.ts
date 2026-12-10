@@ -32,7 +32,7 @@ const fixedRoutes = new Set([
   "POST enterprise/litigation/matters", "GET enterprise/litigation/export",
   "GET enterprise/clm/catalog", "GET enterprise/clm/identity", "GET enterprise/clm/dashboard",
   "GET enterprise/clm/export", "GET enterprise/clm/contracts", "GET enterprise/clm/requests",
-  "POST enterprise/clm/requests", "GET enterprise/clm/counterparties", "POST enterprise/clm/counterparties",
+  "POST enterprise/clm/requests", "POST enterprise/clm/contracts/quick", "GET enterprise/clm/counterparties", "POST enterprise/clm/counterparties",
   "GET enterprise/studio/catalog", "GET enterprise/studio/documents", "POST enterprise/studio/documents",
   "POST enterprise/studio/style/promote", "POST enterprise/studio/office", "GET enterprise/studio/style", "POST enterprise/studio/style",
   "GET enterprise/approvals", "GET enterprise/audit", "POST enterprise/selection",
