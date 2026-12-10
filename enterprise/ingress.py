@@ -16,6 +16,7 @@ LEGAL_ROUTES = {
     ("POST", "/generate"): "draft.generate",
     ("POST", "/analyze/clauses"): "clause.analyze",
     ("POST", "/chat"): "conversation.write",
+    ("POST", "/edit"): "draft.generate",
     ("POST", "/revisions"): "revision.write",
     ("GET", "/revisions/stats"): "revision.stats",
     ("GET", "/archive/overview"): "archive.search",

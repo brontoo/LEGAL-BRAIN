@@ -3939,7 +3939,15 @@ function DraftingEntry({
   const [sessionId, setSessionId] = useState("");
 
   // المستند بعد التنظيف — يُستخدم للعرض والنسخ معاً حتى لا يختلف ما تراه عمّا تنسخه
-  const cleanDocument = stripMarkdownArtifacts(finalDocument);
+  // نسخةٌ عدّلها النموذج بتعليمة المحامي؛ تحلّ محلّ المعروض، ويبقى `finalDocument` الأصلَ المولَّد.
+  const [editedDocument, setEditedDocument] = useState("");
+  const [editInstruction, setEditInstruction] = useState("");
+  const [editState, setEditState] = useState<"idle" | "working" | "failed">("idle");
+  const [editError, setEditError] = useState("");
+  const [editPrev, setEditPrev] = useState<string[]>([]);
+  const cleanDocument = editedDocument
+    ? stripMarkdownArtifacts(editedDocument)
+    : stripMarkdownArtifacts(finalDocument);
 
   // تصدير Word من المتصفّح مباشرةً (لا حمل على الخادم). الملف يُعلَّم «غير معتمد».
   const [docxState, setDocxState] = useState<"idle" | "building" | "failed">("idle");
@@ -3989,6 +3997,11 @@ function DraftingEntry({
     // جولةٌ جديدة: زرّ التسليم يعود إلى حاله الأولى فلا يقول «مفتوحة» عن نصٍّ آخر.
     setHandOffState("idle");
     setFinalDocument("");
+    setEditedDocument("");
+    setEditPrev([]);
+    setEditInstruction("");
+    setEditError("");
+    setEditState("idle");
     setErrorMessage("");
     setCitationReport(null);
     setLanguageReport(null);
@@ -4181,6 +4194,60 @@ function DraftingEntry({
       clearTimeout(timeoutId);
       if (abortRef.current === controller) abortRef.current = null;
     }
+  };
+
+  const applyEdit = async () => {
+    const instruction = editInstruction.trim();
+    if (DEMO_MODE || editState === "working" || !instruction || !cleanDocument.trim()) return;
+    setEditState("working");
+    setEditError("");
+    try {
+      const response = await previewFetch(`${API_URL}/edit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: cleanDocument, instruction, doc_type: docType }),
+      });
+      if (!response.ok) {
+        throw new Error(
+          response.status === 503
+            ? "تعذّر التعديل الآن، حاول مرة أخرى بعد قليل."
+            : `تعذّر التعديل (HTTP ${response.status}).`
+        );
+      }
+      const data = (await response.json()) as { text?: string };
+      if (!data.text || !data.text.trim()) throw new Error("لم يرجع النموذج نصّاً معدَّلاً.");
+      setEditPrev((prev) => [...prev, cleanDocument]);
+      setEditedDocument(data.text);
+      setEditInstruction("");
+      setHandOffState("idle");
+      // فحوص النسخة الأصلية لا تنطبق على نصٍّ عُدّل: تُسقَط ولا تُعرض فوقه.
+      setCitationReport(null);
+      setLanguageReport(null);
+      setReviewReport(null);
+      setCaseFrame(null);
+      setFactsFrame(null);
+      setBriefingFrame(null);
+      setRevisionFrame(null);
+      setClaimsFrame(null);
+      setAuthorityFrame(null);
+      setDeadlinesFrame(null);
+      setRulesFrame(null);
+      setEditState("idle");
+    } catch (e) {
+      setEditError(e instanceof Error ? e.message : "تعذّر التعديل.");
+      setEditState("failed");
+    }
+  };
+
+  const undoEdit = () => {
+    setEditPrev((prev) => {
+      if (!prev.length) return prev;
+      const last = prev[prev.length - 1];
+      setEditedDocument(prev.length === 1 ? "" : last);
+      return prev.slice(0, -1);
+    });
+    setEditError("");
+    setEditState("idle");
   };
 
   const handleStop = () => {
@@ -4500,6 +4567,43 @@ function DraftingEntry({
                 ) : null}
                 <div className="p-8 max-w-none whitespace-pre-wrap text-lg leading-loose text-slate-900">
                   {cleanDocument}
+                </div>
+                <div className="border-t border-slate-200 bg-white px-4 py-3 space-y-2">
+                  <label htmlFor="edit-instruction" className="text-sm font-medium text-slate-800">
+                    عدّل بتعليمة
+                  </label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Input
+                      id="edit-instruction"
+                      value={editInstruction}
+                      onChange={(e) => setEditInstruction(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") void applyEdit(); }}
+                      placeholder="مثال: اجعل البند الثالث أشدّ، أو اختصر التمهيد"
+                      disabled={DEMO_MODE || editState === "working"}
+                      className="min-w-[16rem] flex-1 text-slate-900"
+                      dir="auto"
+                    />
+                    <Button
+                      size="sm"
+                      onClick={() => void applyEdit()}
+                      disabled={DEMO_MODE || editState === "working" || !editInstruction.trim()}
+                    >
+                      {editState === "working" ? "جاري التعديل..." : "طبّق التعديل"}
+                    </Button>
+                    {editPrev.length > 0 ? (
+                      <Button variant="outline" size="sm" onClick={undoEdit} disabled={editState === "working"}>
+                        تراجع عن آخر تعديل
+                      </Button>
+                    ) : null}
+                  </div>
+                  {editPrev.length > 0 ? (
+                    <p className="text-xs text-amber-800">
+                      النصّ أعلاه عُدّل بتعليماتك. فحوص الأسانيد واللغة والمراجعة كانت على النسخة المولَّدة الأولى ولا تنطبق عليه، فراجعه بنفسك.
+                    </p>
+                  ) : null}
+                  {editState === "failed" && editError ? (
+                    <p role="alert" className="text-xs text-red-700">{editError}</p>
+                  ) : null}
                 </div>
                 {/* من عمل فعلاً على هذا المستند — ومن لم يُستدعَ يغيب عن الشريط */}
                 <TeamStrip

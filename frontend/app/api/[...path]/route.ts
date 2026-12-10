@@ -15,7 +15,7 @@ export const maxDuration = 300;
 
 const fixedRoutes = new Set([
   "GET health", "GET skills", "POST skills/resolve", "POST generate", "POST chat",
-  "POST analyze/clauses", "POST revisions", "GET revisions/stats",
+  "POST analyze/clauses", "POST revisions", "POST edit", "GET revisions/stats",
   "GET archive/overview", "GET archive/documents", "GET archive/chunks",
   "GET enterprise/session", "POST enterprise/login", "POST enterprise/logout",
   "GET enterprise/members", "POST enterprise/members", "GET enterprise/matters",

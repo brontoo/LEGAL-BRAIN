@@ -3,7 +3,7 @@ export const LEGAL_UPSTREAM_TIMEOUT_MS = 270_000;
 export const LEGAL_CLIENT_TIMEOUT_MS = 310_000;
 
 export function upstreamTimeout(method: string, route: string): number {
-  return method === "POST" && (route === "chat" || route === "generate" ||
+  return method === "POST" && (route === "chat" || route === "generate" || route === "edit" ||
     /\/(office|draft|analysis|analyze|extract|intelligence)$/.test(route))
     ? LEGAL_UPSTREAM_TIMEOUT_MS : 60_000;
 }
