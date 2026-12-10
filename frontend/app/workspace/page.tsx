@@ -3938,6 +3938,20 @@ function DraftingEntry({
   // المستند بعد التنظيف — يُستخدم للعرض والنسخ معاً حتى لا يختلف ما تراه عمّا تنسخه
   const cleanDocument = stripMarkdownArtifacts(finalDocument);
 
+  // تصدير Word من المتصفّح مباشرةً (لا حمل على الخادم). الملف يُعلَّم «غير معتمد».
+  const [docxState, setDocxState] = useState<"idle" | "building" | "failed">("idle");
+  const exportDocx = async () => {
+    if (DEMO_MODE || docxState === "building" || !cleanDocument.trim()) return;
+    setDocxState("building");
+    try {
+      const { downloadDraftDocx } = await import("@/lib/draft-docx");
+      await downloadDraftDocx(cleanDocument, docType);
+      setDocxState("idle");
+    } catch {
+      setDocxState("failed");
+    }
+  };
+
   // تسليم النصّ المولّد إلى محرّر الاستوديو — حالةُ زرٍّ واحدة لا أكثر.
   // و«done» تعني: أُنشئت المسودّة وفُتحت فعلاً، فالزرّ لا يُكرّر الإنشاء.
   const [handOffState, setHandOffState] = useState<
@@ -4437,6 +4451,19 @@ function DraftingEntry({
                     <Button variant="outline" size="sm" disabled={DEMO_MODE} onClick={() => { if (!DEMO_MODE) void navigator.clipboard.writeText(cleanDocument); }}>
                       نسخ المستند
                     </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={DEMO_MODE || docxState === "building"}
+                      onClick={() => void exportDocx()}
+                    >
+                      {docxState === "building" ? "جاري التجهيز..." : "تصدير Word"}
+                    </Button>
+                    {docxState === "failed" ? (
+                      <span role="alert" className="text-xs text-red-700">
+                        تعذّر إنشاء ملف Word، حاول مرة أخرى.
+                      </span>
+                    ) : null}
                   </div>
                 </div>
                 {handOffState === "failed" ? (
