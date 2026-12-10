@@ -4547,6 +4547,18 @@ function DraftingEntry({
                     {DEMO_MODE ? "مثال خيالي ثابت — غير معتمد قانونياً" : "المسودّة جاهزة للمراجعة البشرية"}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      size="sm"
+                      disabled={DEMO_MODE || docxState === "building"}
+                      onClick={() => void exportDocx()}
+                    >
+                      {docxState === "building" ? "جاري التجهيز..." : "تصدير Word"}
+                    </Button>
+                    {docxState === "failed" ? (
+                      <span role="alert" className="text-xs text-red-700">
+                        تعذّر إنشاء ملف Word، حاول مرة أخرى.
+                      </span>
+                    ) : null}
                     {/* تسليم النصّ إلى محرّر الاستوديو — بلا نداء خادم جديد. */}
                     {onHandOff ? (
                       <>
@@ -4572,9 +4584,9 @@ function DraftingEntry({
                               جاري الفتح...
                             </>
                           ) : handOffState === "done" ? (
-                            "مفتوحة في المحرّر"
+                            "محفوظة في الاستوديو"
                           ) : (
-                            "تابع في المحرّر"
+                            "حفظ وتحرير متقدم"
                           )}
                         </Button>
                         {!studioReady ? (
@@ -4587,19 +4599,6 @@ function DraftingEntry({
                     <Button variant="outline" size="sm" disabled={DEMO_MODE} onClick={() => { if (!DEMO_MODE) void navigator.clipboard.writeText(cleanDocument); }}>
                       نسخ المستند
                     </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={DEMO_MODE || docxState === "building"}
-                      onClick={() => void exportDocx()}
-                    >
-                      {docxState === "building" ? "جاري التجهيز..." : "تصدير Word"}
-                    </Button>
-                    {docxState === "failed" ? (
-                      <span role="alert" className="text-xs text-red-700">
-                        تعذّر إنشاء ملف Word، حاول مرة أخرى.
-                      </span>
-                    ) : null}
                   </div>
                 </div>
                 {handOffState === "failed" ? (
