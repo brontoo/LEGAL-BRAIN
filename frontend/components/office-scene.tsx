@@ -289,10 +289,10 @@ function RoomArt({ geo }: { geo: Geo }) {
  */
 function Partitions({ geo, activeKey }: { geo: Geo; activeKey: string }) {
   const { seats, desk } = geo;
-  const H = 54;      // ارتفاع الفاصل
-  const W = 9;       // سماكة الوجه الأمامي
-  const DX = 9;      // العمق في الإسقاط
-  const DY = 5;      // ميل السطح (نصف العمق، ٢:١)
+  const H = 86;      // ارتفاع الفاصل — يعلو سطح المكتب فيُرى من أمام الغرفة
+  const W = 13;      // سماكة الوجه الأمامي
+  const DX = 11;     // العمق في الإسقاط
+  const DY = 6;      // ميل السطح (نصف العمق، ٢:١)
   return (
     <svg
       className="lb-room2__partitions"
@@ -301,8 +301,8 @@ function Partitions({ geo, activeKey }: { geo: Geo; activeKey: string }) {
       focusable="false"
     >
       {ORDER.map((key) => {
-        const x = seats[key] - desk / 2 - W - 4;
-        const y = 300;                       // خطّ الأرض عند مقدّمة المكتب
+        const x = seats[key] - desk / 2 - W - 5;
+        const y = 298;                       // خطّ الأرض عند مقدّمة المكتب
         const active = key === activeKey;
         return (
           <g key={`part-${key}`}>
@@ -524,7 +524,7 @@ const SCENE_CSS = `
 .lb-room2__stage{position:absolute;inset-block-start:0;inset-inline-start:0;transform-origin:top left;direction:ltr}
 .lb-room2__art{position:absolute;inset:0;width:100%;height:100%;display:block}
 
-.lb-room2__partitions{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none}
+.lb-room2__partitions{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3;pointer-events:none}
 .lb-person{position:absolute;width:48px;z-index:2;pointer-events:none}
 .lb-person__sprite{position:relative;display:block;width:48px;height:76px}
 .lb-person__head{position:absolute;inset-block-start:0;inset-inline-start:4px;width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid var(--lb-os-white);box-shadow:0 0 0 1px var(--lb-os-line);background:var(--lb-os-floor);z-index:2}
@@ -538,7 +538,7 @@ const SCENE_CSS = `
 .lb-person__dots b:nth-child(3){animation-delay:.3s}
 @keyframes lbdot{0%,100%{opacity:.25}50%{opacity:1}}
 
-.lb-desk2{position:absolute;inset-block-start:238px;width:144px;height:66px;z-index:3;pointer-events:none}
+.lb-desk2{position:absolute;inset-block-start:238px;width:144px;height:66px;z-index:4;pointer-events:none}
 .lb-desk2__top{position:absolute;inset-inline:0;inset-block-start:0;height:30px;border-radius:6px;background:var(--lb-os-white);border:1px solid var(--lb-os-line);box-shadow:0 1px 0 #D6D8DA}
 .lb-desk2__front{position:absolute;inset-inline:6px;inset-block-start:30px;height:36px;background:#EEEFEF;border:1px solid var(--lb-os-line);border-block-start:0;border-radius:0 0 6px 6px}
 .lb-desk2__screen{position:absolute;inset-block-start:-26px;inset-inline-end:14px;width:40px;height:30px;border-radius:3px;background:#F4F4F3;border:2px solid #D6D8DA;display:flex;align-items:center;justify-content:center;color:var(--lb-os-accent)}
@@ -551,7 +551,7 @@ const SCENE_CSS = `
 .lb-desk2__shadow{position:absolute;inset-inline:-8px;inset-block-start:58px;height:14px;border-radius:50%;background:rgba(17,17,17,.07);filter:blur(3px)}
 .lb-desk2__cup{position:absolute;inset-block-start:10px;inset-inline-start:62px;width:10px;height:9px;border-radius:0 0 5px 5px;background:var(--lb-os-white);border:1px solid #C9CCD0}
 
-.lb-plate{position:absolute;inset-block-start:312px;width:156px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:inherit;background:var(--lb-os-white);border:1px solid var(--lb-os-line);border-radius:10px;padding:7px 8px 8px;box-shadow:0 1px 2px rgba(17,17,17,.05);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;direction:rtl}
+.lb-plate{position:absolute;inset-block-start:312px;width:156px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:inherit;background:var(--lb-os-white);border:1px solid var(--lb-os-line);border-radius:10px;padding:7px 8px 8px;box-shadow:0 1px 2px rgba(17,17,17,.05);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;direction:rtl}
 .lb-plate:hover,.lb-plate:focus-visible{transform:translateY(-2px);border-color:#D6D8DA;box-shadow:0 6px 14px rgba(17,17,17,.1)}
 .lb-plate:focus-visible{outline:2px solid var(--lb-os-ink);outline-offset:3px}
 .lb-plate__name{font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap}
@@ -568,7 +568,7 @@ const SCENE_CSS = `
 .lb-plate__bar{display:block;width:100%;height:3px;border-radius:3px;background:var(--lb-os-line);overflow:hidden;margin-block-start:2px}
 .lb-plate__bar i{display:block;height:100%;background:var(--lb-os-amber);transition:width .5s ease;margin-inline-start:auto}
 
-.lb-handoff{position:absolute;inset-block-start:0;inset-inline-start:0;width:22px;height:22px;z-index:5;color:var(--lb-os-accent);background:var(--lb-os-white);border:1px solid #EFD59A;border-radius:5px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.lb-handoff{position:absolute;inset-block-start:0;inset-inline-start:0;width:22px;height:22px;z-index:7;color:var(--lb-os-accent);background:var(--lb-os-white);border:1px solid #EFD59A;border-radius:5px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .lb-handoff svg{width:13px;height:13px}
 
 .lb-office-bubble{position:relative;z-index:2;display:flex;align-items:flex-start;gap:10px;margin-block-start:10px;border:1px solid var(--lb-os-line);border-radius:12px;background:var(--lb-os-white);padding:11px 13px}
