@@ -276,61 +276,115 @@ function RoomArt({ geo }: { geo: Geo }) {
 }
 
 /**
- * الفواصل — جدران خفيفة بين المحطّات، مرسومة إسقاطاً ٢:١ مثل أرضية الغرفة.
+ * الأثاث — مكاتب وفواصل مرسومة إسقاطاً مائلًا (cabinet ٢:١)، لا مستطيلات مسطّحة.
  *
- * ⚠️ ولماذا الفواصل؟
- * لأن الغرفة كانت **صفّاً مفتوحاً**: خمسة مكاتب على خطٍّ واحد بلا ما يفصل بينها،
- * فتُقرأ كشريط أيقونات لا كمكتب. والفواصل هي ما يجعل المكان «مكاتب» لا «صفّاً»:
- * لكل محطة حدّها، وبينها ممرّ يعبر منه زميل إلى زميل.
+ * ⚠️ ولماذا أُعيد رسمها هنا؟
+ * كانت المكاتب `<span>` مستطيلاً بحدّ ووجه أمامي: تُقرأ **ملصقات على الأرض**،
+ * لا أجساماً واقفة عليها. والفرق بين «رسم مسطّح» و«مشهد ٢.٥D» كلّه في ثلاثة
+ * أوجه: سطحٌ علوي، ووجهٌ أمامي، ووجهٌ جانبي — وظلٌّ يربط الجسم بالأرض.
  *
- * ⚠️ ولها **وجهان وسماكة** لا مستطيل واحد: الوجه الأمامي والجانبي والسطح العلوي.
- * والمستطيل المسطّح كان سيبدو ملصقاً على الأرض لا واقفاً عليها — وهو الفرق كلّه
- * بين رسمٍ مسطّح ومشهدٍ ٢.٥D.
+ * ⚠️ والفواصل هي ما جعل الغرفة **مكاتب** لا صفّاً: لكل محطة حدّها، وبينها ممرّ
+ * يعبر منه زميل إلى زميل. وهي أعلى من سطح المكتب فتُرى من أمام الغرفة.
  */
-function Partitions({ geo, activeKey }: { geo: Geo; activeKey: string }) {
+function Furniture({ geo, phases }: { geo: Geo; phases: Record<string, Phase> }) {
   const { seats, desk } = geo;
-  const H = 86;      // ارتفاع الفاصل — يعلو سطح المكتب فيُرى من أمام الغرفة
-  const W = 13;      // سماكة الوجه الأمامي
-  const DX = 11;     // العمق في الإسقاط
-  const DY = 6;      // ميل السطح (نصف العمق، ٢:١)
+  const DEPTH = Math.round(desk * 0.13);
+  const HALF = DEPTH / 2;
+  const BASE = 302;
+  const DESK_H = Math.round(desk * 0.2);
+  const PART_H = Math.round(desk * 0.52);
+  const PART_W = Math.max(9, Math.round(desk * 0.09));
+
   return (
     <svg
-      className="lb-room2__partitions"
+      className="lb-room2__furniture"
       viewBox={`0 0 ${geo.w} ${STAGE_H}`}
       aria-hidden="true"
       focusable="false"
     >
+      <defs>
+        <linearGradient id="lb-desk-top" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="#F2F3F3" />
+        </linearGradient>
+        <filter id="lb-screen-glow" x="-60%" y="-60%" width="220%" height="220%">
+          <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#F5A524" floodOpacity="0.55" />
+        </filter>
+      </defs>
+
       {ORDER.map((key) => {
-        const x = seats[key] - desk / 2 - W - 5;
-        const y = 298;                       // خطّ الأرض عند مقدّمة المكتب
-        const active = key === activeKey;
+        const cx = seats[key];
+        const phase = phases[key];
+        const active = phase === "working";
+        const x = cx - desk / 2;
+        const y = BASE;
+        const top = y - DESK_H;
         return (
-          <g key={`part-${key}`}>
-            {/* ظلّ الفاصل على الأرض */}
-            <ellipse cx={x + W / 2 + DX / 2} cy={y + 3} rx={16} ry={4} fill="#111111" opacity="0.05" />
-            {/* الوجه الأمامي */}
+          <g key={`desk-${key}`}>
+            <ellipse cx={cx + HALF / 2} cy={y + 4} rx={desk * 0.56} ry={7} fill="#111111" opacity="0.06" />
+
+            {/* الفاصل — جسم له ثلاثة أوجه */}
+            <g>
+              <polygon
+                points={`${x - PART_W - 4},${y - PART_H} ${x - 4},${y - PART_H} ${x - 4 + DEPTH},${y - PART_H - HALF} ${x - PART_W - 4 + DEPTH},${y - PART_H - HALF}`}
+                fill={active ? "#FBEBC8" : "#F7F7F6"}
+                stroke="#E1E3E5"
+                strokeWidth="1"
+              />
+              <polygon
+                points={`${x - PART_W - 4},${y - PART_H} ${x - 4},${y - PART_H} ${x - 4},${y} ${x - PART_W - 4},${y}`}
+                fill={active ? "#FFFBF1" : "#FFFFFF"}
+                stroke="#E1E3E5"
+                strokeWidth="1"
+              />
+              <polygon
+                points={`${x - 4},${y - PART_H} ${x - 4 + DEPTH},${y - PART_H - HALF} ${x - 4 + DEPTH},${y - HALF} ${x - 4},${y}`}
+                fill={active ? "#F2E0B6" : "#E8E9EA"}
+                stroke="#DCDFE1"
+                strokeWidth="1"
+              />
+            </g>
+
+            {/* سطح المكتب — وجه علوي مائل */}
             <polygon
-              points={`${x},${y - H} ${x + W},${y - H + DY} ${x + W},${y} ${x},${y - DY}`}
-              fill={active ? "#FFFBF1" : "#FFFFFF"}
+              points={`${x},${top} ${x + desk},${top} ${x + desk + DEPTH},${top - HALF} ${x + DEPTH},${top - HALF}`}
+              fill="url(#lb-desk-top)"
               stroke="#E1E3E5"
-              strokeWidth="1"
+              strokeWidth="1.2"
             />
-            {/* السطح العلوي */}
             <polygon
-              points={`${x},${y - H} ${x + W},${y - H + DY} ${x + W + DX},${y - H + DY - 4} ${x + DX},${y - H - 4}`}
-              fill={active ? "#FBEBC8" : "#F6F6F5"}
+              points={`${x},${top} ${x + desk},${top} ${x + desk},${y} ${x},${y}`}
+              fill="#EDEFEF"
               stroke="#E1E3E5"
-              strokeWidth="1"
+              strokeWidth="1.2"
             />
-            {/* الوجه الجانبي */}
             <polygon
-              points={`${x + W},${y - H + DY} ${x + W + DX},${y - H + DY - 4} ${x + W + DX},${y - 4} ${x + W},${y}`}
-              fill={active ? "#F4E3BC" : "#E9EAEB"}
-              stroke="#DDDFE1"
+              points={`${x + desk},${top} ${x + desk + DEPTH},${top - HALF} ${x + desk + DEPTH},${y - HALF} ${x + desk},${y}`}
+              fill="#E1E3E4"
+              stroke="#DCDFE1"
               strokeWidth="1"
             />
-            {/* شريط تثبيت عند القاعدة */}
-            <line x1={x} y1={y - DY} x2={x + W} y2={y} stroke="#D6D8DA" strokeWidth="1.2" />
+
+            {/* الشاشة على السطح */}
+            <g transform={`translate(${x + desk * 0.62},${top - HALF - 2})`}>
+              <polygon points="0,0 30,0 36,-4 6,-4" fill={active ? "#FBEBC8" : "#F1F2F2"} stroke="#D6D8DA" strokeWidth="1" />
+              <rect x="0" y="0" width="30" height="19" rx="2" fill={active ? "#FDEBC8" : "#F4F4F3"} stroke={active ? "#F5A524" : "#D6D8DA"} strokeWidth="1.6" filter={active ? "url(#lb-screen-glow)" : undefined} />
+              {active && (
+                <g>
+                  <rect x="5" y="5" width="18" height="2" rx="1" fill="#8A5A00" opacity="0.55">
+                    <animate attributeName="width" values="6;20;12;20" dur="1.6s" repeatCount="indefinite" />
+                  </rect>
+                  <rect x="5" y="10" width="14" height="2" rx="1" fill="#8A5A00" opacity="0.4" />
+                  <rect x="5" y="14" width="20" height="2" rx="1" fill="#8A5A00" opacity="0.3" />
+                </g>
+              )}
+              {phase === "done" && (
+                <path d="M8 9 l4 5 l9 -10" fill="none" stroke="#8A5A00" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              )}
+            </g>
+
+            <polygon points={`${x + desk * 0.12},${top - 3} ${x + desk * 0.12 + 26},${top - 3} ${x + desk * 0.12 + 32},${top - 9} ${x + desk * 0.12 + 6},${top - 9}`} fill="#FCFCFB" stroke="#E5E7EB" strokeWidth="1" />
+            <ellipse cx={x + desk * 0.42} cy={top - 4} rx="5" ry="2.6" fill="#FFFFFF" stroke="#C9CCD0" strokeWidth="1" />
           </g>
         );
       })}
@@ -421,27 +475,6 @@ function Person({
   );
 }
 
-/** مكتب وشاشة وأوراق — يُرسم فوق الشخص فيبدو جالساً خلفه. */
-function DeskPiece({ worker, phase, geo }: { worker: Worker; phase: Phase; geo: Geo }) {
-  const seatX = geo.seats[worker.key];
-  const working = phase === "working";
-  const done = phase === "done";
-  return (
-    <span className={`lb-desk2 lb-desk2--${phase}`} style={{ left: seatX - geo.desk / 2, width: geo.desk }} aria-hidden="true">
-      <span className="lb-desk2__shadow" />
-      <span className="lb-desk2__top" />
-      <span className="lb-desk2__front" />
-      <span className="lb-desk2__side" />
-      <span className="lb-desk2__screen">
-        {working && <i className="lb-desk2__lines" />}
-        {done && <Check />}
-      </span>
-      <span className="lb-desk2__paper" />
-      <span className="lb-desk2__cup" />
-    </span>
-  );
-}
-
 /** لوحة الاسم: رابط إلى ملف الشخصية — ثابتة تحت المكتب فتسهل النقر عليها. */
 function Plate({
   worker,
@@ -524,7 +557,7 @@ const SCENE_CSS = `
 .lb-room2__stage{position:absolute;inset-block-start:0;inset-inline-start:0;transform-origin:top left;direction:ltr}
 .lb-room2__art{position:absolute;inset:0;width:100%;height:100%;display:block}
 
-.lb-room2__partitions{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3;pointer-events:none}
+.lb-room2__furniture{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3;pointer-events:none}
 .lb-person{position:absolute;width:48px;z-index:2;pointer-events:none}
 .lb-person__sprite{position:relative;display:block;width:48px;height:76px}
 .lb-person__head{position:absolute;inset-block-start:0;inset-inline-start:4px;width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid var(--lb-os-white);box-shadow:0 0 0 1px var(--lb-os-line);background:var(--lb-os-floor);z-index:2}
@@ -538,18 +571,18 @@ const SCENE_CSS = `
 .lb-person__dots b:nth-child(3){animation-delay:.3s}
 @keyframes lbdot{0%,100%{opacity:.25}50%{opacity:1}}
 
-.lb-desk2{position:absolute;inset-block-start:238px;width:144px;height:66px;z-index:4;pointer-events:none}
-.lb-desk2__top{position:absolute;inset-inline:0;inset-block-start:0;height:30px;border-radius:6px;background:var(--lb-os-white);border:1px solid var(--lb-os-line);box-shadow:0 1px 0 #D6D8DA}
-.lb-desk2__front{position:absolute;inset-inline:6px;inset-block-start:30px;height:36px;background:#EEEFEF;border:1px solid var(--lb-os-line);border-block-start:0;border-radius:0 0 6px 6px}
-.lb-desk2__screen{position:absolute;inset-block-start:-26px;inset-inline-end:14px;width:40px;height:30px;border-radius:3px;background:#F4F4F3;border:2px solid #D6D8DA;display:flex;align-items:center;justify-content:center;color:var(--lb-os-accent)}
-.lb-desk2__screen svg{width:15px;height:15px}
-.lb-desk2--working .lb-desk2__screen{background:#FDEBC8;border-color:var(--lb-os-amber);box-shadow:0 0 18px rgba(245,165,36,.45)}
-.lb-desk2__lines{display:block;width:22px;height:2px;background:var(--lb-os-accent);opacity:.55;box-shadow:0 5px 0 var(--lb-os-accent),0 10px 0 rgba(138,90,0,.35);animation:lbtype 1.2s infinite steps(4)}
-@keyframes lbtype{0%{width:6px}100%{width:24px}}
-.lb-desk2__paper{position:absolute;inset-block-start:7px;inset-inline-start:18px;width:30px;height:16px;background:#FAFAFA;border:1px solid var(--lb-os-line);transform:skewX(-20deg)}
-.lb-desk2__side{position:absolute;inset-inline-end:-10px;inset-block-start:4px;width:12px;height:62px;background:#E3E5E6;border:1px solid var(--lb-os-line);border-inline-start:0;clip-path:polygon(0 0,100% 12%,100% 100%,0 88%)}
-.lb-desk2__shadow{position:absolute;inset-inline:-8px;inset-block-start:58px;height:14px;border-radius:50%;background:rgba(17,17,17,.07);filter:blur(3px)}
-.lb-desk2__cup{position:absolute;inset-block-start:10px;inset-inline-start:62px;width:10px;height:9px;border-radius:0 0 5px 5px;background:var(--lb-os-white);border:1px solid #C9CCD0}
+
+
+
+
+
+
+
+
+
+
+
+
 
 .lb-plate{position:absolute;inset-block-start:312px;width:156px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:inherit;background:var(--lb-os-white);border:1px solid var(--lb-os-line);border-radius:10px;padding:7px 8px 8px;box-shadow:0 1px 2px rgba(17,17,17,.05);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;direction:rtl}
 .lb-plate:hover,.lb-plate:focus-visible{transform:translateY(-2px);border-color:#D6D8DA;box-shadow:0 6px 14px rgba(17,17,17,.1)}
@@ -647,6 +680,11 @@ export function OfficeScene({
     return () => observer.disconnect();
   }, []);
 
+  // حالة كل محطة — تُحسب مرة واحدة وتُمرَّر للمشهد والأثاث معاً.
+  const PHASES: Record<string, Phase> = Object.fromEntries(
+    TEAM.map((worker) => [worker.key, phaseOf(worker, activeStage, completed)]),
+  );
+
   // انتقال المرحلة من شخص إلى آخر → ورقة تعبر الغرفة.
   const activeCharacter = STAGE_CHARACTER[activeStage] ?? "";
   const previous = useRef("");
@@ -701,7 +739,7 @@ export function OfficeScene({
             style={{ width: geo.w, height: STAGE_H, transform: `scale(${scale})` }}
           >
             <RoomArt geo={geo} />
-            <Partitions geo={geo} activeKey={STAGE_CHARACTER[activeStage] ?? ""} />
+            <Furniture geo={geo} phases={PHASES} />
             {TEAM.map((worker) => (
               <Person
                 key={`p-${worker.key}`}
@@ -709,14 +747,6 @@ export function OfficeScene({
                 phase={phaseOf(worker, activeStage, completed)}
                 idle={idle}
                 reduceMotion={reduceMotion}
-                geo={geo}
-              />
-            ))}
-            {TEAM.map((worker) => (
-              <DeskPiece
-                key={`d-${worker.key}`}
-                worker={worker}
-                phase={phaseOf(worker, activeStage, completed)}
                 geo={geo}
               />
             ))}
