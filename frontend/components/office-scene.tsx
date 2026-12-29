@@ -163,22 +163,37 @@ function ElapsedClock({ startedAt }: { startedAt: number }) {
    العربية. أما النصوص فتبقى RTL داخل لوحات الأسماء.
    ========================================================================= */
 
-const STAGE_H = 420;
+const STAGE_H = 540;
+const DESIGN_W = 1000;
 
 /**
  * هندستان للغرفة نفسها: واسعة وضيّقة. الضيقة تُقرّب المكاتب بدل أن تُصغّر النصّ
  * حتى لا يصير اسم الموظف غير مقروء على الحاوية الضيّقة.
  */
-type Geo = { w: number; seats: Record<string, number>; desk: number; plate: number; k: number };
+type Seat = { x: number; y: number };
+type Geo = { w: number; seats: Record<string, Seat>; desk: number; k: number };
 const ORDER = ["library", "drafter", "inspector", "polisher", "sealer"];
-function makeGeo(compact: boolean): Geo {
-  const w = compact ? 650 : 1000;
-  const gap = compact ? 124 : 182;
-  const first = w - (compact ? 74 : 142);
-  const seats = Object.fromEntries(ORDER.map((key, i) => [key, first - i * gap]));
-  return { w, seats, desk: compact ? 112 : 144, plate: compact ? 118 : 156, k: w / 1000 };
+
+/**
+ * تخطيط الغرفة: خمس محطات على قوس واسع، لا صفّاً ملتصقاً.
+ *
+ * ⚠️ القوس مقصود: الطرفان أقرب إلى العين والوسط أبعد، فتقرأ الغرفة **عمقاً**
+ * لا شريطاً. والمسافة بين محطة وأخرى ٦٠ وحدة كاملة، أي ممرّ يمشي فيه زميل.
+ * والمكاتب نفسها أوسع (١٩٠) والشخصيات أكبر (١٢٠) — لأن الشكوى كانت أن
+ * المكتب مضيّق وأن الشخصيات صغيرة.
+ */
+const DESK_W = 170;
+const PERSON_W = 66;
+const PERSON_H = 120;
+const SEAT_Y_ARC = [452, 432, 420, 432, 452];
+const SEAT_X_ARC = [100, 300, 500, 700, 900];
+
+function makeGeo(): Geo {
+  const seats = Object.fromEntries(
+    ORDER.map((key, i) => [key, { x: SEAT_X_ARC[i], y: SEAT_Y_ARC[i] }]),
+  ) as Record<string, Seat>;
+  return { w: DESIGN_W, seats, desk: DESK_W, k: DESIGN_W / 1000 };
 }
-const SEAT_Y = 202; // أعلى الرسم الكامل للشخص — قاعدته على خطّ قاعدة المكاتب
 
 
 /**
@@ -189,11 +204,11 @@ const WANDER: Record<
   string,
   { dx: number; dy: number; seconds: number; delay: number }
 > = {
-  library: { dx: 78, dy: -44, seconds: 21, delay: 0 },
-  drafter: { dx: -120, dy: -8, seconds: 25, delay: 4 },
-  inspector: { dx: -24, dy: -46, seconds: 19, delay: 8 },
-  polisher: { dx: -96, dy: -22, seconds: 23, delay: 2 },
-  sealer: { dx: 84, dy: -40, seconds: 27, delay: 6 },
+  library: { dx: 96, dy: -54, seconds: 21, delay: 0 },
+  drafter: { dx: -78, dy: -16, seconds: 25, delay: 4 },
+  inspector: { dx: -30, dy: -58, seconds: 19, delay: 8 },
+  polisher: { dx: -96, dy: -30, seconds: 23, delay: 2 },
+  sealer: { dx: 92, dy: -50, seconds: 27, delay: 6 },
 };
 
 /** ما يظهر فوق الشخص وهو يعمل — يطابق دوره الفعلي. */
@@ -212,11 +227,15 @@ function progressOf(worker: Worker, completed: Set<string>, activeStage: string)
   return { done, total: stages.length, active: STAGE_CHARACTER[activeStage] === worker.key };
 }
 
-/** الأثاث الثابت للغرفة: جدار بنافذة ولوح ورفوف، وأرضية، وركن قهوة. */
+/**
+ * الغرفة الواسعة: جدار بنافذة وساعة ولوح ورفوف، وأرضية مفتوحة فيها ركن قهوة
+ * وطاولة اجتماعات ونبتتان — لا صفّ مكاتب ملتصق بجدار.
+ */
 function RoomArt({ geo }: { geo: Geo }) {
   const { w, k } = geo;
-  const shelfW = 214 * k;
-  const books = Math.max(5, Math.round(10 * k));
+  const shelfX = w - 300 * k;
+  const shelfW = 268 * k;
+  const books = Math.max(6, Math.round(12 * k));
   return (
     <svg
       className="lb-room2__art"
@@ -224,54 +243,83 @@ function RoomArt({ geo }: { geo: Geo }) {
       aria-hidden="true"
       focusable="false"
     >
-      <rect x="0" y="0" width={w} height="132" fill="#FAFAFA" />
-      <rect x="0" y="130" width={w} height="3" fill="#E5E7EB" />
-      <rect x="0" y="133" width={w} height="14" fill="#000" opacity="0.025" />
+      {/* الجدار */}
+      <rect x="0" y="0" width={w} height="130" fill="#FAFAFA" />
+      <rect x="0" y="128" width={w} height="3" fill="#E5E7EB" />
+      <rect x="0" y="131" width={w} height="12" fill="#000" opacity="0.025" />
 
       {/* نافذة */}
-      <rect x={40 * k + 12} y="22" width={150 * k + 40} height="82" rx="3" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
-      <line x1={40 * k + 12 + (150 * k + 40) / 3} y1="22" x2={40 * k + 12 + (150 * k + 40) / 3} y2="104" stroke="#E5E7EB" strokeWidth="2" />
-      <line x1={40 * k + 12 + ((150 * k + 40) * 2) / 3} y1="22" x2={40 * k + 12 + ((150 * k + 40) * 2) / 3} y2="104" stroke="#E5E7EB" strokeWidth="2" />
-      <rect x={40 * k + 16} y="26" width={(150 * k + 40) / 3 - 6} height="74" fill="#FFF7E2" opacity="0.55" />
+      <rect x={54 * k} y="22" width={250 * k} height="84" rx="3" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
+      <line x1={54 * k + (250 * k) / 3} y1="22" x2={54 * k + (250 * k) / 3} y2="106" stroke="#E5E7EB" strokeWidth="2" />
+      <line x1={54 * k + (500 * k) / 3} y1="22" x2={54 * k + (500 * k) / 3} y2="106" stroke="#E5E7EB" strokeWidth="2" />
+      <rect x={58 * k} y="26" width={(250 * k) / 3 - 6} height="76" fill="#FFF7E2" opacity="0.5" />
 
       {/* ساعة */}
-      <circle cx={318 * k} cy="52" r="20" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="2.5" />
-      <path d={`M${318 * k} 52 L${318 * k} 40 M${318 * k} 52 L${318 * k + 9} 57`} stroke="#111111" strokeWidth="2" strokeLinecap="round" />
+      <circle cx={352 * k} cy="64" r="21" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="2.5" />
+      <path d={`M${352 * k} 64 L${352 * k} 51 M${352 * k} 64 L${352 * k + 10} 69`} stroke="#111111" strokeWidth="2" strokeLinecap="round" />
 
       {/* لوح الأدلة */}
-      <rect x={420 * k} y="20" width={170 * k} height="86" rx="3" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
-      <path d={`M${420 * k + 16} 44 H${420 * k + 16 + 82 * k} M${420 * k + 16} 60 H${420 * k + 150 * k} M${420 * k + 16} 76 H${420 * k + 120 * k}`} stroke="#E5E7EB" strokeWidth="3" strokeLinecap="round" />
-      <rect x={420 * k + 126 * k} y="36" width="24" height="18" fill="#FDEBC8" stroke="#F5A524" strokeWidth="1" />
+      <rect x={412 * k} y="20" width={180 * k} height="88" rx="3" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
+      <path d={`M${412 * k + 16} 44 H${412 * k + 106} M${412 * k + 16} 60 H${412 * k + 160} M${412 * k + 16} 76 H${412 * k + 128}`} stroke="#E5E7EB" strokeWidth="3" strokeLinecap="round" />
+      <rect x={412 * k + 132} y="34" width="26" height="18" fill="#FDEBC8" stroke="#F5A524" strokeWidth="1" />
 
-      {/* رفوف الكتب — ركن أمين المكتبة */}
-      <rect x={w - shelfW - 26} y="14" width={shelfW} height="104" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
-      <line x1={w - shelfW - 26} y1="66" x2={w - 26} y2="66" stroke="#D6D8DA" strokeWidth="3" />
+      {/* رفوف الكتب */}
+      <rect x={shelfX} y="12" width={shelfW} height="106" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
+      <line x1={shelfX} y1="65" x2={shelfX + shelfW} y2="65" stroke="#D6D8DA" strokeWidth="3" />
       {Array.from({ length: books }, (_, n) => (
-        <rect key={`a${n}`} x={w - shelfW - 14 + n * ((shelfW - 24) / books)} y={28 + (n % 3) * 3} width={Math.max(8, (shelfW - 24) / books - 6)} height={34 - (n % 3) * 3} fill={n % 4 === 0 ? "#F5A524" : "#E5E7EB"} stroke="#C9CCD0" strokeWidth="0.8" />
+        <rect key={`a${n}`} x={shelfX + 12 + n * ((shelfW - 24) / books)} y={26 + (n % 3) * 3} width={Math.max(9, (shelfW - 24) / books - 7)} height={34 - (n % 3) * 3} fill={n % 4 === 0 ? "#F5A524" : "#E5E7EB"} stroke="#C9CCD0" strokeWidth="0.8" />
       ))}
       {Array.from({ length: books - 1 }, (_, n) => (
-        <rect key={`b${n}`} x={w - shelfW - 10 + n * ((shelfW - 24) / (books - 1))} y={78 + (n % 2) * 4} width={Math.max(8, (shelfW - 24) / (books - 1) - 6)} height={34 - (n % 2) * 4} fill={n % 3 === 1 ? "#FDEBC8" : "#F4F4F3"} stroke="#C9CCD0" strokeWidth="0.8" />
+        <rect key={`b${n}`} x={shelfX + 16 + n * ((shelfW - 24) / (books - 1))} y={76 + (n % 2) * 4} width={Math.max(9, (shelfW - 24) / (books - 1) - 7)} height={34 - (n % 2) * 4} fill={n % 3 === 1 ? "#FDEBC8" : "#F4F4F3"} stroke="#C9CCD0" strokeWidth="0.8" />
       ))}
 
-      {/* أرضية */}
+      {/* الأرضية */}
       <defs>
         <pattern id="lb-floor-grid" width="96" height="55.4" patternUnits="userSpaceOnUse">
-          <path d="M0 27.7 L48 0 L96 27.7 L48 55.4 Z" fill="none" stroke="#111111" strokeOpacity="0.055" strokeWidth="1" />
+          <path d="M0 27.7 L48 0 L96 27.7 L48 55.4 Z" fill="none" stroke="#111111" strokeOpacity="0.05" strokeWidth="1" />
         </pattern>
       </defs>
-      <rect x="0" y="147" width={w} height={STAGE_H - 147} fill="#F4F4F3" />
-      <rect x="0" y="147" width={w} height={STAGE_H - 147} fill="url(#lb-floor-grid)" />
-      <ellipse cx={w / 2} cy="318" rx={w * 0.43} ry="60" fill="#FFFFFF" opacity="0.55" />
+      <rect x="0" y="142" width={w} height={STAGE_H - 142} fill="#F4F4F3" />
+      <rect x="0" y="142" width={w} height={STAGE_H - 142} fill="url(#lb-floor-grid)" />
+      <ellipse cx={w / 2} cy="352" rx={w * 0.47} ry="92" fill="#FFFFFF" opacity="0.5" />
 
-      {/* ركن القهوة */}
-      <rect x={w * 0.56} y="164" width="64" height="30" rx="3" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1.5" />
-      <rect x={w * 0.56 + 12} y="152" width="14" height="14" rx="2" fill="#E5E7EB" />
-      <ellipse cx={w * 0.56 + 44} cy="166" rx="6" ry="2.4" fill="#B9BCC0" />
+      {/* ركن القهوة — يسار */}
+      <g>
+        <ellipse cx="118" cy="252" rx="46" ry="13" fill="#111111" opacity="0.05" />
+        <ellipse cx="118" cy="242" rx="46" ry="14" fill="#FFFFFF" stroke="#E1E3E5" strokeWidth="1.5" />
+        <rect x="112" y="200" width="12" height="30" rx="3" fill="#EDEFEF" stroke="#E1E3E5" strokeWidth="1" />
+        <ellipse cx="118" cy="198" rx="15" ry="5" fill="#FFFFFF" stroke="#E1E3E5" strokeWidth="1.2" />
+        <ellipse cx="118" cy="197" rx="9" ry="3" fill="#8A5A00" opacity="0.25" />
+        <ellipse cx="74" cy="262" rx="15" ry="6" fill="#F7F7F6" stroke="#E1E3E5" strokeWidth="1.2" />
+        <ellipse cx="164" cy="262" rx="15" ry="6" fill="#F7F7F6" stroke="#E1E3E5" strokeWidth="1.2" />
+        <ellipse cx="88" cy="236" rx="6" ry="2.4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1" />
+        <ellipse cx="146" cy="238" rx="6" ry="2.4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1" />
+      </g>
 
-      {/* نبتة */}
-      <rect x="14" y="170" width="26" height="30" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1.5" />
-      <path d="M27 170 C14 150 18 134 27 126 C36 134 40 150 27 170 Z" fill="#C9CCD0" />
-      <path d="M27 170 C42 156 52 150 56 140 C44 142 32 152 27 170 Z" fill="#E5E7EB" />
+      {/* طاولة الاجتماعات — يمين */}
+      <g>
+        <ellipse cx="842" cy="268" rx="72" ry="20" fill="#111111" opacity="0.05" />
+        <ellipse cx="842" cy="256" rx="72" ry="22" fill="#FFFFFF" stroke="#E1E3E5" strokeWidth="1.5" />
+        <ellipse cx="842" cy="256" rx="52" ry="15" fill="#F7F7F6" stroke="#EDEFEF" strokeWidth="1" />
+        <rect x="806" y="240" width="26" height="16" rx="2" fill="#FCFCFB" stroke="#E1E3E5" strokeWidth="1" />
+        <rect x="852" y="246" width="24" height="15" rx="2" fill="#FCFCFB" stroke="#E1E3E5" strokeWidth="1" />
+        <ellipse cx="784" cy="232" rx="16" ry="7" fill="#F1F2F2" stroke="#E1E3E5" strokeWidth="1.2" />
+        <ellipse cx="900" cy="232" rx="16" ry="7" fill="#F1F2F2" stroke="#E1E3E5" strokeWidth="1.2" />
+        <ellipse cx="786" cy="284" rx="16" ry="7" fill="#F1F2F2" stroke="#E1E3E5" strokeWidth="1.2" />
+        <ellipse cx="898" cy="284" rx="16" ry="7" fill="#F1F2F2" stroke="#E1E3E5" strokeWidth="1.2" />
+      </g>
+
+      {/* نبتتان على الطرفين */}
+      <g>
+        <rect x="12" y="300" width="30" height="34" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1.5" />
+        <path d="M27 300 C12 278 16 258 27 248 C38 258 42 278 27 300 Z" fill="#C9CCD0" />
+        <path d="M27 300 C44 284 54 276 58 264 C44 266 32 278 27 300 Z" fill="#E5E7EB" />
+      </g>
+      <g>
+        <rect x="958" y="304" width="30" height="34" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1.5" />
+        <path d="M973 304 C958 282 962 262 973 252 C984 262 988 282 973 304 Z" fill="#C9CCD0" />
+        <path d="M973 304 C990 288 1000 280 1004 268 C990 270 978 282 973 304 Z" fill="#E5E7EB" />
+      </g>
     </svg>
   );
 }
@@ -291,10 +339,9 @@ function Furniture({ geo, phases }: { geo: Geo; phases: Record<string, Phase> })
   const { seats, desk } = geo;
   const DEPTH = Math.round(desk * 0.13);
   const HALF = DEPTH / 2;
-  const BASE = 302;
-  const DESK_H = Math.round(desk * 0.2);
-  const PART_H = Math.round(desk * 0.52);
-  const PART_W = Math.max(9, Math.round(desk * 0.09));
+  const DESK_H = 40;
+  const PART_H = 72;
+  const PART_W = 14;
 
   return (
     <svg
@@ -314,11 +361,12 @@ function Furniture({ geo, phases }: { geo: Geo; phases: Record<string, Phase> })
       </defs>
 
       {ORDER.map((key) => {
-        const cx = seats[key];
+        const seat = seats[key];
+        const cx = seat.x;
         const phase = phases[key];
         const active = phase === "working";
         const x = cx - desk / 2;
-        const y = BASE;
+        const y = seat.y;
         const top = y - DESK_H;
         return (
           <g key={`desk-${key}`}>
@@ -407,7 +455,7 @@ function Person({
   idle: boolean;
   reduceMotion: boolean;
 }) {
-  const seatX = geo.seats[worker.key];
+  const seat = geo.seats[worker.key];
   const wander = WANDER[worker.key];
   const working = phase === "working";
   const roaming = idle && !reduceMotion;
@@ -422,7 +470,7 @@ function Person({
   return (
     <motion.div
       className={`lb-person lb-person--${phase}`}
-      style={{ left: seatX - 28, top: SEAT_Y }}
+      style={{ left: seat.x - PERSON_W / 2, top: seat.y - PERSON_H }}
       animate={path}
       transition={
         roaming
@@ -478,21 +526,17 @@ function Plate({
   worker,
   phase,
   progress,
-  geo,
 }: {
-  geo: Geo;
   worker: Worker;
   phase: Phase;
   progress: { done: number; total: number };
 }) {
-  const seatX = geo.seats[worker.key];
   const done = phase === "done";
   const percent = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
   return (
     <Link
       href={`/office/${worker.key}`}
       className={`lb-plate lb-plate--${phase}`}
-      style={{ left: seatX - geo.plate / 2, width: geo.plate }}
       aria-label={`${worker.name} — ${worker.role} — ${STATE_LABEL[phase]}`}
     >
       <span className="lb-plate__name">{worker.name}</span>
@@ -510,15 +554,17 @@ function Plate({
 
 /** ورقة تنتقل من يد إلى يد حين تنتقل المرحلة — لا تظهر إلا عند انتقال حقيقي. */
 function Handoff({ from, to, geo }: { from: string; to: string; geo: Geo }) {
-  const SEAT_X = geo.seats;
+  const a = geo.seats[from];
+  const b = geo.seats[to];
+  const lift = Math.min(a.y, b.y) - 150;
   return (
     <motion.span
       key={`${from}-${to}`}
       className="lb-handoff"
-      initial={{ x: SEAT_X[from] - 10, y: SEAT_Y + 52, opacity: 0, rotate: -8 }}
+      initial={{ x: a.x - 11, y: a.y - PERSON_H + 24, opacity: 0, rotate: -8 }}
       animate={{
-        x: [SEAT_X[from] - 10, (SEAT_X[from] + SEAT_X[to]) / 2 - 10, SEAT_X[to] - 10],
-        y: [SEAT_Y + 52, SEAT_Y + 16, SEAT_Y + 52],
+        x: [a.x - 11, (a.x + b.x) / 2 - 11, b.x - 11],
+        y: [a.y - PERSON_H + 24, lift, b.y - PERSON_H + 24],
         opacity: [0, 1, 0],
         rotate: [-8, 6, -4],
       }}
@@ -556,9 +602,9 @@ const SCENE_CSS = `
 .lb-room2__art{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 .lb-room2__furniture{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3;pointer-events:none}
-.lb-person{position:absolute;width:56px;z-index:2;pointer-events:none}
-.lb-person__sprite{position:relative;display:block;width:56px;height:100px}
-.lb-person__figure{display:block;width:56px;height:100px;filter:drop-shadow(0 2px 2px rgba(17,17,17,.08))}
+.lb-person{position:absolute;width:66px;z-index:2;pointer-events:none}
+.lb-person__sprite{position:relative;display:block;width:66px;height:120px}
+.lb-person__figure{display:block;width:66px;height:120px;filter:drop-shadow(0 3px 3px rgba(17,17,17,.1))}
 .lb-person--waiting .lb-person__figure{opacity:.9}
 .lb-person--done .lb-person__figure{opacity:.94}
 .lb-person__note{position:absolute;inset-block-end:100%;inset-inline-start:50%;transform:translateX(-50%);margin-block-end:4px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:#FFF7E2;border:1px solid #EFD59A;color:var(--lb-os-accent);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;z-index:4}
@@ -581,13 +627,16 @@ const SCENE_CSS = `
 
 
 
-.lb-plate{position:absolute;inset-block-start:312px;width:156px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:inherit;background:var(--lb-os-white);border:1px solid var(--lb-os-line);border-radius:10px;padding:7px 8px 8px;box-shadow:0 1px 2px rgba(17,17,17,.05);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;direction:rtl}
+.lb-office-plates{position:relative;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-block-start:10px}
+@media(max-width:860px){.lb-office-plates{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:460px){.lb-office-plates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lb-plate{position:relative;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:inherit;background:var(--lb-os-white);border:1px solid var(--lb-os-line);border-radius:10px;padding:7px 8px 8px;box-shadow:0 1px 2px rgba(17,17,17,.05);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;direction:rtl}
 .lb-plate:hover,.lb-plate:focus-visible{transform:translateY(-2px);border-color:#D6D8DA;box-shadow:0 6px 14px rgba(17,17,17,.1)}
 .lb-plate:focus-visible{outline:2px solid var(--lb-os-ink);outline-offset:3px}
-.lb-plate__name{font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap}
+.lb-plate__name{font-size:12.5px;font-weight:700;line-height:1.35;text-align:center;overflow-wrap:anywhere}
 .lb-room2__frame--compact .lb-plate__role{display:none}
 .lb-room2__frame--compact .lb-plate__name{font-size:12px}
-.lb-plate__role{font-size:10.5px;line-height:1.3;color:var(--lb-os-muted);white-space:nowrap}
+.lb-plate__role{font-size:10.5px;line-height:1.35;color:var(--lb-os-muted);text-align:center;overflow-wrap:anywhere}
 .lb-plate__chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;line-height:1;border:1px solid var(--lb-os-line);border-radius:999px;padding:4px 8px;background:var(--lb-os-white);color:var(--lb-os-muted);white-space:nowrap}
 .lb-plate__chip svg{width:11px;height:11px}
 .lb-plate__dot{width:5px;height:5px;border-radius:50%;background:var(--lb-os-muted)}
@@ -659,17 +708,14 @@ export function OfficeScene({
   // مقياس الغرفة: تتّسع مع الحاوية، ولا تصغر عن حدّ يبقى فيه النصّ مقروءاً.
   const frameRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
-  const [compact, setCompact] = useState(false);
-  const geo = makeGeo(compact);
+  const geo = makeGeo();
   useEffect(() => {
     const node = frameRef.current?.parentElement;
     if (!node) return;
     const measure = () => {
       const width = node.clientWidth;
-      const narrow = width < 900;
-      setCompact(narrow);
-      const design = narrow ? 650 : 1000;
-      setScale(Math.min(1.25, Math.max(0.62, width / design)));
+      // الغرفة تتّسع بعرض الحاوية كاملاً بلا شريط تمرير أفقي — هذا ما يجعلها مفتوحة.
+      setScale(Math.min(1.2, Math.max(0.3, width / DESIGN_W)));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -728,7 +774,7 @@ export function OfficeScene({
       <div className="lb-room2">
         <div
           ref={frameRef}
-          className={`lb-room2__frame${compact ? " lb-room2__frame--compact" : ""}`}
+          className="lb-room2__frame"
           style={{ width: geo.w * scale, height: STAGE_H * scale }}
         >
           <div
@@ -747,18 +793,21 @@ export function OfficeScene({
                 geo={geo}
               />
             ))}
-            {TEAM.map((worker) => (
-              <Plate
-                key={`l-${worker.key}`}
-                worker={worker}
-                phase={phaseOf(worker, activeStage, completed)}
-                progress={progressOf(worker, completed, activeStage)}
-                geo={geo}
-              />
-            ))}
             {handoff && <Handoff key={handoff.id} from={handoff.from} to={handoff.to} geo={geo} />}
           </div>
         </div>
+      </div>
+
+      {/* لوحات الأسماء خارج الرسم — لا تصغر مع الغرفة، فتبقى مقروءة */}
+      <div className="lb-office-plates">
+        {TEAM.map((worker) => (
+          <Plate
+            key={`l-${worker.key}`}
+            worker={worker}
+            phase={phaseOf(worker, activeStage, completed)}
+            progress={progressOf(worker, completed, activeStage)}
+          />
+        ))}
       </div>
 
       {/* فقاعة الكلام: ما يفعله المكتب الآن */}
