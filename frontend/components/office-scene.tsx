@@ -246,9 +246,9 @@ function RoomArt({ geo }: { geo: Geo }) {
         </pattern>
         <pattern id="lb-wood" width="128" height="36" patternUnits="userSpaceOnUse">
           <rect width="128" height="36" fill="#E9D9BF" />
-          <line x1="0" y1="0.8" x2="128" y2="0.8" stroke="#DCC7A4" strokeWidth="1.6" />
-          <line x1="64" y1="0" x2="64" y2="36" stroke="#DCC7A4" strokeWidth="1.4" />
-          <line x1="0" y1="18.5" x2="64" y2="18.5" stroke="#DCC7A4" strokeWidth="1" />
+          <line x1="0" y1="0.9" x2="128" y2="0.9" stroke="#CFB68D" strokeWidth="2" />
+          <line x1="64" y1="0" x2="64" y2="36" stroke="#CFB68D" strokeWidth="1.6" />
+          <line x1="0" y1="18.5" x2="64" y2="18.5" stroke="#CFB68D" strokeWidth="1.2" />
         </pattern>
       </defs>
 
@@ -431,19 +431,19 @@ function Furniture({ geo, phases }: { geo: Geo; phases: Record<string, Phase> })
             <polygon
               points={`${x},${top} ${x + desk},${top} ${x + desk + DEPTH},${top - HALF} ${x + DEPTH},${top - HALF}`}
               fill="url(#lb-desk-top)"
-              stroke="#E1E3E5"
+              stroke="#CBB08A"
               strokeWidth="1.2"
             />
             <polygon
               points={`${x},${top} ${x + desk},${top} ${x + desk},${y} ${x},${y}`}
-              fill="#F1E5D2"
-              stroke="#DFCDB0"
+              fill="#F0E1CA"
+              stroke="#CBB08A"
               strokeWidth="1.2"
             />
             <polygon
               points={`${x + desk},${top} ${x + desk + DEPTH},${top - HALF} ${x + desk + DEPTH},${y - HALF} ${x + desk},${y}`}
-              fill="#E4D3B8"
-              stroke="#D3BE9C"
+              fill="#E2CFB0"
+              stroke="#C4A87E"
               strokeWidth="1"
             />
 
