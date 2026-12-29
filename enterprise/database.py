@@ -254,17 +254,48 @@ current_access: ContextVar[Access | None] = ContextVar("enterprise_access", defa
 
 
 class Database:
+    """Trusted runtime access, over a small pool of warm connections.
+
+    ⚠️ **لماذا حوض اتصالات**: كل طلب كان يفتح اتصالاً جديداً إلى قاعدة البيانات
+    المستضافة (`psycopg.connect` داخل `transaction`)، وثمن المصافحة الكاملة
+    (TLS + SCRAM) نحو ثلاث ثوانٍ من منطقة التطبيق. فصار الاتصال يُفتح مرةً
+    ويُعاد استعماله، والحوض لا يتجاوز ستّة اتصالات (Fly يعمل بنسخة واحدة،
+    والـworker نسخة ثانية).
+    ولا يتسرّب حالٌ بين الطلبات: كل ما يخصّ الطلب (`set local role`، والمطالبات،
+    والمهل) يُضبط داخل المعاملة نفسها، وينتهي بانتهائها.
+    """
+
     def __init__(self, dsn: str, *, worker=False):
         self._dsn = dsn
         self._worker = worker
+        self._pool = None
+        self._pool_lock = Lock()
+
+    def connections(self):
+        if self._pool is not None:
+            return self._pool
+        with self._pool_lock:
+            if self._pool is None:
+                from psycopg.rows import dict_row
+                from psycopg_pool import ConnectionPool
+                pool = ConnectionPool(
+                    self._dsn, min_size=1, max_size=6, timeout=15,
+                    check=ConnectionPool.check_connection,
+                    kwargs={"row_factory": dict_row, "connect_timeout": 10},
+                    name="legal-brain-worker" if self._worker else "legal-brain-app",
+                    open=False,
+                )
+                pool.open(wait=False)
+                self._pool = pool
+        return self._pool
 
     @contextmanager
     def transaction(self, digest="", scope=Scope()):
         import psycopg
-        from psycopg.rows import dict_row
+        from psycopg_pool import PoolTimeout
 
         try:
-            with psycopg.connect(self._dsn, row_factory=dict_row, connect_timeout=3) as conn:
+            with self.connections().connection() as conn:
                 # Archive retrieval scans the approved original corpus; 5s cut the
                 # legislation family off mid-query (observed as rpc_unavailable).
                 conn.execute("set local statement_timeout = '90s'")
@@ -293,6 +324,8 @@ class Database:
         except psycopg.IntegrityError as exc:
             raise Conflict() from exc
         except psycopg.Error as exc:
+            raise StoreUnavailable() from exc
+        except PoolTimeout as exc:
             raise StoreUnavailable() from exc
 
     @staticmethod
