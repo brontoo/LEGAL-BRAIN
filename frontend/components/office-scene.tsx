@@ -177,7 +177,7 @@ function makeGeo(compact: boolean): Geo {
   const seats = Object.fromEntries(ORDER.map((key, i) => [key, first - i * gap]));
   return { w, seats, desk: compact ? 112 : 144, plate: compact ? 118 : 156, k: w / 1000 };
 }
-const SEAT_Y = 186; // أعلى رأس الشخص وهو جالس
+const SEAT_Y = 200; // أعلى رأس الشخص وهو جالس
 
 
 /**
