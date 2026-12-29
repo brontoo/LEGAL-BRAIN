@@ -282,13 +282,13 @@ function RoomArt({ geo }: { geo: Geo }) {
       {/* نبتتان على الطرفين */}
       <g>
         <rect x="14" y="240" width="30" height="32" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1.5" />
-        <path d="M29 240 C14 220 18 200 29 190 C40 200 44 220 29 240 Z" fill="#C9CCD0" />
-        <path d="M29 240 C46 226 56 218 60 206 C46 208 34 220 29 240 Z" fill="#E5E7EB" />
+        <path d="M29 240 C14 220 18 200 29 190 C40 200 44 220 29 240 Z" fill="#C7D3C0" />
+        <path d="M29 240 C46 226 56 218 60 206 C46 208 34 220 29 240 Z" fill="#DCE5D6" />
       </g>
       <g>
         <rect x="656" y="240" width="30" height="32" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1.5" />
-        <path d="M671 240 C656 220 660 200 671 190 C682 200 686 220 671 240 Z" fill="#C9CCD0" />
-        <path d="M671 240 C688 226 698 218 702 206 C688 208 676 220 671 240 Z" fill="#E5E7EB" />
+        <path d="M671 240 C656 220 660 200 671 190 C682 200 686 220 671 240 Z" fill="#C7D3C0" />
+        <path d="M671 240 C688 226 698 218 702 206 C688 208 676 220 671 240 Z" fill="#DCE5D6" />
       </g>
 
       {/* ركن صغير أمام اليسار */}
@@ -341,7 +341,7 @@ function Furniture({ geo, phases }: { geo: Geo; phases: Record<string, Phase> })
       <defs>
         <linearGradient id="lb-desk-top" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor="#F2F3F3" />
+          <stop offset="100%" stopColor="#F7F8F8" />
         </linearGradient>
         <filter id="lb-screen-glow" x="-60%" y="-60%" width="220%" height="220%">
           <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#F5A524" floodOpacity="0.55" />
@@ -358,7 +358,7 @@ function Furniture({ geo, phases }: { geo: Geo; phases: Record<string, Phase> })
         const top = y - DESK_H;
         return (
           <g key={`desk-${key}`}>
-            <ellipse cx={cx + HALF / 2} cy={y + 4} rx={desk * 0.56} ry={7} fill="#111111" opacity="0.06" />
+            <ellipse cx={cx + HALF / 2} cy={y + 5} rx={desk * 0.58} ry={8} fill="#111111" opacity="0.1" />
 
             {/* الفاصل — جسم له ثلاثة أوجه */}
             <g>
@@ -391,14 +391,14 @@ function Furniture({ geo, phases }: { geo: Geo; phases: Record<string, Phase> })
             />
             <polygon
               points={`${x},${top} ${x + desk},${top} ${x + desk},${y} ${x},${y}`}
-              fill="#EDEFEF"
-              stroke="#E1E3E5"
+              fill="#E4E7E8"
+              stroke="#D8DBDD"
               strokeWidth="1.2"
             />
             <polygon
               points={`${x + desk},${top} ${x + desk + DEPTH},${top - HALF} ${x + desk + DEPTH},${y - HALF} ${x + desk},${y}`}
-              fill="#E1E3E4"
-              stroke="#DCDFE1"
+              fill="#D6D9DA"
+              stroke="#CFD2D4"
               strokeWidth="1"
             />
 
