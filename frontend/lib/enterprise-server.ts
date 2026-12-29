@@ -19,12 +19,23 @@ export function trustedOrigin(request: NextRequest) {
   return !!expected && request.headers.get("origin") === expected;
 }
 
+/**
+ * حدّ انتظار فحص الجلسة داخل الوسيط (`proxy.ts`).
+ * ============================================================================
+ * ⚠️ **خمس ثوانٍ كانت أقلّ من زمن الخادم الفعلي**: `/enterprise/session` صار
+ *    يجيب في ~9 ثوانٍ، فكان الفحص يُقطع دائماً ويُحسب «بلا جلسة» — فيُحوَّل كل
+ *    مسار وحدة إلى صفحة المعاينة، ويرى المستخدم المسجَّل «مساحة العمل غير
+ *    متاحة» في كل صفحة. الرقم هنا **حاجزُ أمان لا إصلاح**: السبب هو بطء
+ *    الخادم نفسه، ويُعالَج في مكانه؛ وهذا يمنع البطء من أن يُقرأ كخروج.
+ */
+export const SESSION_CHECK_TIMEOUT_MS = 15_000;
+
 export async function upstreamSession(token: string) {
   return fetch(`${backend}/enterprise/session`, {
     headers: { authorization: `Bearer ${token}` },
     cache: "no-store",
     redirect: "error",
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(SESSION_CHECK_TIMEOUT_MS),
   });
 }
 
