@@ -4,7 +4,7 @@ import { useWorkspaceLocale } from "@/components/workspace-locale";
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { BriefcaseBusiness, FileText, GitBranch, Landmark, UsersRound } from "lucide-react";
+import { BriefcaseBusiness, FileText, GitBranch, Landmark } from "lucide-react";
 import { LawyerAvatar } from "@/components/lawyer-figure";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -358,7 +358,6 @@ export function LitigationWorkspace({initialSelected="",initialProceedings=false
       <Button variant="outline" className={buttonClass} onClick={()=>setLanguage(language==="ar"?"en":"ar")}>{t("العربية","English")}</Button></div></header>
     <nav className="lit-nav" aria-label={t("Litigation navigation","التنقل في التقاضي")}>{[
       ["dashboard","Dashboard","لوحة المتابعة",Landmark],["register","Register","السجل",FileText],["intake","New matter","مسألة جديدة",BriefcaseBusiness],
-      ["office","Intelligent Law Office","مكتب المحاماة الذكي",UsersRound],
     ].map(([key,en,ar,Icon])=>{const IconView=Icon as typeof Landmark;return <Button key={text(key)} className={buttonClass} variant="outline"
       aria-current={view===key?"page":undefined} onClick={()=>changeView(text(key))}><IconView size={16}/>{t(text(en),text(ar))}</Button>;})}</nav>
     {error&&<p className="lit-alert" role="alert">{t("Could not complete the request.","تعذر إكمال الطلب.")} <span dir="ltr">{error.replaceAll("_"," ")}</span></p>}

@@ -1,10 +1,9 @@
-import { notFound } from "next/navigation";
-import { ModulePreview } from "@/components/module-preview";
+import { notFound, redirect } from "next/navigation";
 import { isModule } from "@/lib/workspace-modules";
 
-export default async function Explore({ params, searchParams }: { params: Promise<{ module: string }>; searchParams: Promise<{ workspace?: string }> }) {
+/** صفحة المعاينة القديمة — بقيت نسخة مكررة من صفحات الأقسام، فتُحوَّل إليها. */
+export default async function Explore({ params }: { params: Promise<{ module: string }> }) {
   const { module } = await params;
   if (!isModule(module) || module === "office") notFound();
-  const { workspace } = await searchParams;
-  return <ModulePreview module={module} unavailable={workspace === "unavailable"} />;
+  redirect("/" + module);
 }

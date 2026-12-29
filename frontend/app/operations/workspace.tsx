@@ -37,8 +37,12 @@ type FormState={type:"task"|"request"|"deadline"|"rules"|"sla";origin?:Origin;pa
 const headings: Record<Tab,[string,string]> = {
   overview:["Overview","نظرة عامة"],calendar:["Calendar","التقويم"],my:["My tasks","مهامي"],team:["Team tasks","مهام الفريق"],
   requests:["Legal requests","الطلبات القانونية"],review:["Deadline review","مراجعة المواعيد"],obligations:["Upcoming obligations","الالتزامات المقبلة"],
-  notifications:["Notifications","الإشعارات"],briefing:["Daily briefing","الإحاطة اليومية"],office:["Intelligent Law Office","مكتب المحاماة الذكي"],
+  notifications:["Notifications","الإشعارات"],briefing:["Daily briefing","الإحاطة اليومية"],
+  office:["Intelligent Law Office","مكتب المحاماة الذكي"],
 };
+
+/** ثلاث تبويبات ظاهرة فقط؛ وما بقيها تحت «المزيد». */
+const PRIMARY_TABS: readonly Tab[] = ["overview","calendar","my"];
 const categories: Record<string,[string,string]> = {
   contract_review:["Contract review","مراجعة عقد"],drafting:["Legal drafting","صياغة قانونية"],research:["Legal research","بحث قانوني"],
   litigation:["Litigation assistance","دعم التقاضي"],corporate_amendment:["Corporate amendment","تعديل مؤسسي"],employment:["Employment","علاقات العمل"],
@@ -332,9 +336,19 @@ export function Operations({office,item,view}:{office:boolean;item?:string;view?
     <header className="ops-header"><div><h1>{t("Legal Operations","مركز العمليات القانونية")}</h1>
       <p>{t("Calendar, tasks and source-backed deadlines","التقويم والمهام والمواعيد المرتبطة بالمصادر")}</p></div>
       <Button variant="outline" onClick={()=>setEnglish(!english)}>{t("العربية","English")}</Button></header>
-    <nav className="ops-tabs" aria-label={t("Operations sections","أقسام العمليات")}>{Object.entries(headings).map(([key,value])=>
-      <button type="button" key={key} aria-current={tab===key?"page":undefined} onClick={()=>{setTab(key as Tab);setError("");setDetail(null);setForm(null);setOfficeBriefing(null);}}>
-        {t(...value)}</button>)}</nav>
+    <nav className="ops-tabs" aria-label={t("Operations sections","أقسام العمليات")}>
+      {Object.entries(headings).filter(([key])=>key!=="office"&&PRIMARY_TABS.includes(key as Tab)).map(([key,value])=>
+        <button type="button" key={key} aria-current={tab===key?"page":undefined} onClick={()=>{setTab(key as Tab);setError("");setDetail(null);setForm(null);setOfficeBriefing(null);}}>
+          {t(...value)}</button>)}
+      <details className="lb-more-tabs">
+        <summary>{t("More sections","المزيد")}</summary>
+        <div className="lb-more-tabs__list">
+          {Object.entries(headings).filter(([key])=>key!=="office"&&!PRIMARY_TABS.includes(key as Tab)).map(([key,value])=>
+            <button type="button" key={key} aria-current={tab===key?"page":undefined} onClick={()=>{setTab(key as Tab);setError("");setDetail(null);setForm(null);setOfficeBriefing(null);}}>
+              {t(...value)}</button>)}
+        </div>
+      </details>
+    </nav>
     <div className="ops-toolbar">
       <label>{t("Focus date","التاريخ")}<Input type="date" value={focus} onChange={event=>event.target.value&&setFocus(event.target.value)}/></label>
       <label>{t("Time zone","المنطقة الزمنية")}<select value={zone} onChange={event=>setZone(event.target.value)}>{zoneList.map(value=><option key={value}>{value}</option>)}</select></label>

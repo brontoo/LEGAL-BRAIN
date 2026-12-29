@@ -142,6 +142,11 @@ export function WorkspaceShell({ children, signedIn, scopeName, name, permission
           aria-label={words(["Workspace settings","إعدادات مساحة العمل"])}>
           <Settings2 size={18}/><span>{words(["Workspace settings","إعدادات مساحة العمل"])}</span>
         </Link>}
+        <Link href="/office" prefetch={false} onClick={()=>setMobile(false)}
+          className="lb-nav-link" title={words(["The team","الفريق"])}
+          aria-label={words(["The team","الفريق"])}>
+          <UsersRound size={18}/><span>{words(["The team","الفريق"])}</span>
+        </Link>
         <Link className="lb-credits" href="/credits" onClick={()=>setMobile(false)}
           aria-label={words(["Credits and licences","الإسناد والرخص"])}>{words(["Credits and licences","الإسناد والرخص"])}</Link>
       </div>

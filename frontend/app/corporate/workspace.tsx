@@ -47,6 +47,8 @@ const controls:Record<string,string>={
   earlier_version:"الإصدار السابق",instrument_number:"رقم الوثيقة",authentication_code:"رمز التوثيق",authenticated:"تاريخ التوثيق",kind:"النوع",
   earlier_instrument:"الوثيقة السابقة",basis:"الأساس",owner:"المسؤول",relationship:"العلاقة",details:"التفاصيل"
 };
+/** ثلاث تبويبات ظاهرة فقط؛ وما بقيها تحت «المزيد». */
+const CORPORATE_PRIMARY=["overview","structure","obligation"];
 const panels=["overview","structure","shareholder","license","appointment","signatory","moa","aoa","poa","authentication","obligation",
   "transactions","authority","drafting","extract","review","office"];
 
@@ -292,7 +294,10 @@ export function Corporate({contract,matter,initialTransaction,initialOffice=fals
     </div>
     <div className="wp-layout">
       <aside className="wp-side"><h2>{t("Corporate registers","سجلات الشركات")}</h2>
-        {panels.map(item=><button key={item} aria-current={item===tab?"page":undefined} onClick={()=>go(item)}>{label(item)}</button>)}
+        {panels.filter(item=>item!=="office"&&CORPORATE_PRIMARY.includes(item)).map(item=><button key={item} aria-current={item===tab?"page":undefined} onClick={()=>go(item)}>{label(item)}</button>)}
+        <details className="lb-more-tabs"><summary>{t("More sections","المزيد")}</summary><div className="lb-more-tabs__list">
+          {panels.filter(item=>item!=="office"&&!CORPORATE_PRIMARY.includes(item)).map(item=><button key={item} aria-current={item===tab?"page":undefined} onClick={()=>go(item)}>{label(item)}</button>)}
+        </div></details>
       </aside>
       <div className="wp-main"><section className="wp-surface">
         {tab==="overview"&&<><h2><Landmark size={18}/>{t("Corporate dashboard","لوحة الشركات")}</h2>

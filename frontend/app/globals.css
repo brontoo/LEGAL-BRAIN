@@ -262,3 +262,11 @@
     --color-slate-100:#143650;--color-slate-50:#122e44;--color-amber-500:#416482
   }
 }
+
+/* «المزيد» — تبويبات الصفحة الزائدة تُخفى خلف كشف واحد بدل صفّ طويل */
+.lb-more-tabs{position:relative;display:inline-block}
+.lb-more-tabs>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--lb-line,#E5E7EB);border-radius:999px;padding:6px 12px;font-size:.8rem;color:var(--lb-muted,#5B616B);background:#fff}
+.lb-more-tabs>summary::-webkit-details-marker{display:none}
+.lb-more-tabs>summary:hover{color:#111;border-color:#D6D8DA}
+.lb-more-tabs[open]>summary{color:#111;border-color:#D6D8DA}
+.lb-more-tabs__list{position:absolute;z-index:30;inset-block-start:calc(100% + 6px);inset-inline-start:0;display:flex;flex-wrap:wrap;gap:6px;max-width:min(540px,82vw);padding:10px;background:#fff;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 12px 28px rgba(17,17,17,.14)}

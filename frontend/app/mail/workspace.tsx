@@ -353,9 +353,12 @@ export function MailWorkspace({initialTarget,initialMessage,initialMailbox,initi
       <div className="mail-actions"><Link href="/" className="mail-home">{t("Home","الرئيسية")}</Link>
         <Button className="mail-button" variant="outline" onClick={()=>setLanguage(language==="en"?"ar":"en")}>{t("العربية","English")}</Button></div></header>
     <nav className="mail-nav" aria-label={t("Mail navigation","التنقل في البريد")}>
-      {[["register","Correspondence register","سجل المراسلات"],["briefing","Daily briefing","الإحاطة اليومية"],
-        ["mailboxes","Mailboxes","صناديق البريد"],["office","Intelligent Law Office","مكتب المحاماة الذكي"]].map(([key,en,ar])=>
+      {[["register","Correspondence register","سجل المراسلات"],["briefing","Daily briefing","الإحاطة اليومية"]].map(([key,en,ar])=>
         <Button className="mail-button" key={key} variant="outline" aria-current={view===key?"page":undefined} onClick={()=>navigate(key)}>{t(en,ar)}</Button>)}
+      <details className="lb-more-tabs"><summary>{t("More sections","المزيد")}</summary><div className="lb-more-tabs__list">
+        {[["mailboxes","Mailboxes","صناديق البريد"]].map(([key,en,ar])=>
+          <Button className="mail-button" key={key} variant="outline" aria-current={view===key?"page":undefined} onClick={()=>navigate(key)}>{t(en,ar)}</Button>)}
+      </div></details>
     </nav>
     {error&&<p className="mail-alert" role="alert">{t("Request unavailable.","تعذر إتمام الطلب.")} <span dir="ltr">{error.replaceAll("_"," ")}</span>
       {error==="select_entity_scope_for_mail"&&<Link className="mail-link" href="/foundation">{t("Select an entity scope","اختيار نطاق الكيان")}</Link>}</p>}

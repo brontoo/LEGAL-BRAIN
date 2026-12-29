@@ -170,6 +170,8 @@ function Badge({value,lang}:{value:string;lang:Lang}) {
   return <span data-value={value} className="clm-badge">{lang==="ar"?arLabel(value):clean(value)}</span>;
 }
 
+/** ثلاث تبويبات ظاهرة فقط؛ وما بقيها تحت «المزيد». */
+const CONTRACT_PRIMARY=["overview","documents","obligation"];
 const tabList=[
   ["overview","Overview","نظرة عامة"],["documents","Documents and versions","المستندات والإصدارات"],
   ["negotiation","Negotiation","التفاوض"],["review","Legal review","المراجعة القانونية"],
@@ -570,8 +572,14 @@ export function ContractWorkspace({initialSelected="",initialOffice=false}:{init
           <Link className="clm-button" href={corporateAuthority}>{t("Recorded signing authority","صلاحية التوقيع المسجلة")}</Link><Link className="clm-button" href={relatedMail}>{t("Correspondence","المراسلات")}</Link>{studioLink&&<Link className="clm-button" href={studioLink}>{t("Open Drafting Studio","فتح استوديو الصياغة")}</Link>}
           <button aria-expanded={office} onClick={()=>setOffice(!office)}><Users size={15}/>{t("Office panel","لوحة المكتب")}</button>
           <Badge value={d.state} lang={lang}/></div></div>
-        <nav className="clm-tabs" aria-label={t("Contract sections","أقسام العقد")}>{tabList.map(([key,en,ar])=>
-          <button key={key} aria-pressed={tab===key} onClick={()=>setTab(key)}>{t(en,ar)}</button>)}</nav>
+        <nav className="clm-tabs" aria-label={t("Contract sections","أقسام العقد")}>
+          {tabList.filter(([key])=>CONTRACT_PRIMARY.includes(key)).map(([key,en,ar])=>
+            <button key={key} aria-pressed={tab===key} onClick={()=>setTab(key)}>{t(en,ar)}</button>)}
+          <details className="lb-more-tabs"><summary>{t("More sections","المزيد")}</summary><div className="lb-more-tabs__list">
+            {tabList.filter(([key])=>!CONTRACT_PRIMARY.includes(key)).map(([key,en,ar])=>
+              <button key={key} aria-pressed={tab===key} onClick={()=>setTab(key)}>{t(en,ar)}</button>)}
+          </div></details>
+        </nav>
       </header>
       {office&&officePanel}
       <section className="clm-surface" key={d.id+tab}>
