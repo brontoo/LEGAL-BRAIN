@@ -5,6 +5,45 @@ import { cookieOptions, SCOPE_COOKIE, SESSION_COOKIE, sessionToken, upstreamSess
 import { resolveScope } from "@/lib/workspace-access";
 import { isModule } from "@/lib/workspace-modules";
 
+
+/**
+ * ذاكرة فحص الجلسة داخل الوسيط — دقيقة واحدة لكل رمز.
+ * ============================================================================
+ * كل انتقال بين صفحة وأخرى كان ينتظر `/enterprise/session` عند الخادم الخلفي
+ * (~6 ثوانٍ اليوم)، والانتقال نفسه لا يغيّر شيئاً في الهوية. فصار الفحص الناجح
+ * يُحفظ دقيقةً واحدة، والمفتاح رمز الجلسة نفسه، فلا تُشارك نتيجة مستخدم مع
+ * غيره، ولا يُحفظ إلا فحص ناجح. والخروج يُلغي المدخل فوراً.
+ *
+ * والثمن معروف ومقبول بقرار المالك: سحب صلاحية لا يظهر في الصفحات قبل انقضاء
+ * الدقيقة (نداءات `/api` لا تمرّ من هنا، فهي تُفحص عند الخادم كما هي).
+ */
+const SESSION_CACHE_MS = 60_000;
+const SESSION_CACHE_MAX = 500;
+const sessionCache = new Map<string, { profile: Profile; expires: number }>();
+
+function readSession(token: string): Profile | null {
+  const entry = sessionCache.get(token);
+  if (!entry) return null;
+  if (entry.expires <= Date.now()) {
+    sessionCache.delete(token);
+    return null;
+  }
+  return entry.profile;
+}
+
+function rememberSession(token: string, profile: Profile) {
+  if (sessionCache.size >= SESSION_CACHE_MAX) {
+    const now = Date.now();
+    for (const [key, entry] of sessionCache) if (entry.expires <= now) sessionCache.delete(key);
+    while (sessionCache.size >= SESSION_CACHE_MAX) {
+      const oldest = sessionCache.keys().next().value;
+      if (oldest === undefined) break;
+      sessionCache.delete(oldest);
+    }
+  }
+  sessionCache.set(token, { profile, expires: Date.now() + SESSION_CACHE_MS });
+}
+
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const moduleId = path.split("/")[1];
@@ -51,13 +90,23 @@ export async function proxy(request: NextRequest) {
     return passed;
   };
 
+  // Signing out drops the cached verification for this token at once.
+  if (path === "/api/enterprise/logout" && request.method === "POST" && sessionToken.test(token)) {
+    sessionCache.delete(token);
+  }
+
   // These public pages and the independently guarded API never use the page-session redirect.
   if (["", "api", "office", "explore", "files"].includes(moduleId)) {
     return pass();
   }
-  const response = sessionToken.test(token) ? await upstreamSession(token).catch(() => null) : null;
-  if (response?.ok) {
-    const profile: Profile = await response.json();
+  const cached = sessionToken.test(token) ? readSession(token) : null;
+  const response = !cached && sessionToken.test(token) ? await upstreamSession(token).catch(() => null) : null;
+  let profile: Profile | null = cached;
+  if (!profile && response?.ok) {
+    profile = (await response.json()) as Profile;
+    rememberSession(token, profile);
+  }
+  if (profile) {
     const saved = request.cookies.get(SCOPE_COOKIE)?.value ?? "";
     const scope = resolveScope(profile, saved);
     if (path === "/foundation" || scope?.entity) {
@@ -74,7 +123,7 @@ export async function proxy(request: NextRequest) {
     const target = request.nextUrl.clone();
     target.pathname = "/explore/" + moduleId;
     target.search = "";
-    if (sessionToken.test(token) && (!response || response.status >= 500)) {
+    if (sessionToken.test(token) && !cached && (!response || response.status >= 500)) {
       target.searchParams.set("workspace", "unavailable");
     }
     return NextResponse.rewrite(target, { headers: { "cache-control": "private, no-store" } });
