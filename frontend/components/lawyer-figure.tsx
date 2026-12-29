@@ -10,7 +10,7 @@
  * الحقيقية من الخادم). هذا الملف شكلٌ فقط، ويُعاد استخدامه في أي سطح آخر.
  */
 
-type Kind = "m_old" | "m_short" | "m_beard" | "f_long";
+type Kind = "m_old" | "m_short" | "m_beard" | "f_long" | "f_short";
 
 export type LawyerLook = {
   skin: string;
@@ -45,9 +45,37 @@ const LOOKS: Record<string, LawyerLook> = {
     skin: "#E3B78F", hair: "#DAD6CD", kind: "m_old",
     suit: "#22303F", suitDark: "#182430", tie: "#8A5A00", beard: true,
   },
+  contract_counsel: {
+    skin: "#E6BA92", hair: "#2A2622", kind: "m_short",
+    suit: "#1E2A2E", suitDark: "#151F22", tie: "#7A1F2B", glasses: true,
+  },
+  litigation_strategist: {
+    skin: "#D7A276", hair: "#6E655C", kind: "m_beard",
+    suit: "#2B2F38", suitDark: "#1F232A", tie: "#2F4A3E", beard: true,
+  },
+  mail_courier: {
+    skin: "#F0C69E", hair: "#1A1A1A", kind: "m_short",
+    suit: "#233A55", suitDark: "#182A3E", tie: "#B03A2E",
+  },
+  corporate_records_officer: {
+    skin: "#EFC9A6", hair: "#3B2A1F", kind: "f_short",
+    suit: "#33363B", suitDark: "#25282C", tie: "#6E5A3A",
+  },
+  deadline_controller: {
+    skin: "#DCA87C", hair: "#241C17", kind: "m_beard",
+    suit: "#2A2C33", suitDark: "#1D1F24", tie: "#C2661F", beard: true,
+  },
 };
 
 function HairBack({ look }: { look: LawyerLook }) {
+  if (look.kind === "f_short") {
+    return (
+      <path
+        d="M14.8 22 q0 -15 13.2 -15 q13.2 0 13.2 15 q0 6 -1.6 10 q-1 -6 -1.6 -10 q-10 3 -20 0 q-0.6 4 -1.6 10 q-1.6 -4 -1.6 -10 z"
+        fill={look.hair}
+      />
+    );
+  }
   if (look.kind !== "f_long") return null;
   return (
     <path
@@ -58,6 +86,14 @@ function HairBack({ look }: { look: LawyerLook }) {
 }
 
 function HairFront({ look }: { look: LawyerLook }) {
+  if (look.kind === "f_short") {
+    return (
+      <path
+        d="M15.2 19.6 q0.6 -13 12.8 -13 q12.2 0 12.8 13 q-3 -7 -7.6 -9 q-1 3 -5.2 3 q-4.2 0 -5.2 -3 q-4.6 2 -7.6 9 z"
+        fill={look.hair}
+      />
+    );
+  }
   if (look.kind === "f_long") {
     return (
       <path
@@ -91,21 +127,9 @@ function HairFront({ look }: { look: LawyerLook }) {
   );
 }
 
-export function LawyerFigure({
-  id,
-  className,
-}: {
-  id: string;
-  className?: string;
-}) {
-  const look = LOOKS[id] ?? LOOKS.library;
+function FigureArt({ look }: { look: LawyerLook }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 56 100"
-      aria-hidden="true"
-      focusable="false"
-    >
+    <>
       <ellipse cx="28" cy="97" rx="14" ry="3" fill="#111111" opacity="0.1" />
 
       {/* الساقان والحذاء */}
@@ -168,6 +192,66 @@ export function LawyerFigure({
           <path d="M36 19.4 q1.8 0.4 2.8 1.4" />
         </g>
       )}
+    </>
+  );
+}
+
+/** الرسم الكامل — يُستخدم في مشهد المكتب. */
+export function LawyerFigure({
+  id,
+  className,
+}: {
+  id: string;
+  className?: string;
+}) {
+  const look = LOOKS[id] ?? LOOKS.library;
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 56 100"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <FigureArt look={look} />
+    </svg>
+  );
+}
+
+/**
+ * صورة رأس وكتفين دائرية — للأماكن التي تعرض صورة صغيرة: دليل المكتب،
+ * وشريط الفريق، والاستوديو، والعمليات. نفس الرسم، لا ملف صورة.
+ */
+export function LawyerAvatar({
+  id,
+  size = 40,
+  className,
+}: {
+  id: string;
+  size?: number;
+  className?: string;
+}) {
+  const look = LOOKS[id] ?? LOOKS.library;
+  const clip = `lb-av-${id}-${size}`;
+  return (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox="4 2 48 48"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <clipPath id={clip}>
+          <circle cx="28" cy="26" r="24" />
+        </clipPath>
+      </defs>
+      <circle cx="28" cy="26" r="24" fill="#F1F2F3" />
+      <g clipPath={`url(#${clip})`}>
+        <FigureArt look={look} />
+      </g>
+      <circle cx="28" cy="26" r="24" fill="none" stroke="#E5E7EB" strokeWidth="1" />
     </svg>
   );
 }

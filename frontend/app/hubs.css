@@ -188,7 +188,8 @@ html[lang=ar] .lb-desk-samples p { line-height:1.95; }
 .lb-home-footer { border-block-start:1px solid var(--lb-line); padding-block-start:12px; }
 .lb-office-strip { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; padding-block:2px 4px; }
 .lb-office-strip .lb-home-portraits { margin:0; gap:6px; flex-wrap:nowrap; }
-.lb-office-strip .lb-home-portraits img {
+.lb-office-strip .lb-home-portraits img,
+.lb-office-strip .lb-home-portraits svg {
   width:32px; height:32px; border-radius:50%; object-fit:cover;
   border:1px solid var(--lb-line); display:block;
 }

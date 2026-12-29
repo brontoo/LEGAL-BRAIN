@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import characterRegistry from "@/lib/intelligent-office.json";
+import { LawyerAvatar } from "@/components/lawyer-figure";
 import type { Activity, Block, Comparison, Locale, Research } from "./data";
 
 export type Translator = (en:string, ar:string)=>string;
@@ -31,9 +32,7 @@ export function Office({locale,active,onChoose,items,working,t}:{
     <h2>{t("The Legal Office","المكتب القانوني الذكي")}</h2>
     <div className="studio-team">
       {characters.map(char=><button type="button" key={char.id} aria-pressed={active===char.id} onClick={()=>onChoose(char.id)}>
-        {/* Local portraits need no optimizer or remote transformation. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={char.portrait??undefined} width={92} height={104} alt=""/>
+        <LawyerAvatar id={char.id} size={92} />
         <span lang="ar" dir="rtl">{char.name.ar}</span>
         <small>{working===char.id?t("Request active","الطلب قيد المعالجة"):items.some(i=>i.character===char.id&&i.status==="FINDINGS_AVAILABLE")?
           t("Findings available","نتائج متاحة"):t("No assignment","لا مهمة حالية")}</small>

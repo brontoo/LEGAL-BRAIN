@@ -141,12 +141,12 @@ html[lang=ar] .lb-brand-name {font-family:var(--font-jakarta),var(--lb-heading)}
 .lb-preview-access h2 {margin-block-start:8px}
 .lb-employee-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .lb-employee {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:13px;border:1px solid var(--lb-line);border-radius:var(--lb-radius);background:white}
-.lb-employee img,.lb-employee .lb-staff-initial {width:75px;height:75px;aspect-ratio:1;object-fit:cover;border-radius:var(--lb-radius-sm)}
+.lb-employee img,.lb-employee svg,.lb-employee .lb-staff-initial {width:75px;height:75px;aspect-ratio:1;object-fit:cover;border-radius:var(--lb-radius-sm)}
 .lb-employee h2 {font-size:1rem;font-weight:700;line-height:1.45}
 .lb-employee p {font-size:.77rem;color:var(--lb-muted);line-height:1.6;margin-block-start:4px}
 .lb-staff-initial {display:grid;place-items:center;background:var(--lb-surface-muted);color:var(--lb-ink);font:400 2.1rem/1 var(--lb-heading);border-radius:var(--lb-radius-sm);aspect-ratio:1;width:100%}
 .lb-office-profile {display:grid;grid-template-columns:minmax(190px, .65fr) minmax(0,1.35fr);gap:14px;margin-block-start:13px}
-.lb-profile-person img {width:min(100%,260px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:var(--lb-radius-sm);margin-block-end:12px}
+.lb-profile-person img,.lb-profile-person svg {width:min(100%,260px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:var(--lb-radius-sm);margin-block-end:12px}
 .lb-profile-person h1 {font-size:2rem}
 .lb-profile-person small {font-size:.7rem;color:var(--lb-muted)}
 .lb-office-notes .lb-button {margin-block-start:13px}
@@ -218,7 +218,7 @@ html[lang=ar] .lb-brand-name {font-family:var(--font-jakarta),var(--lb-heading)}
   .lb-quick-link strong {padding-inline-end:0}
   .lb-quick-link p {font-size:.72rem}
   .lb-assistant-side {position:static}
-  .lb-employee img,.lb-employee .lb-staff-initial {width:63px;height:63px}
+  .lb-employee img,.lb-employee svg,.lb-employee .lb-staff-initial {width:63px;height:63px}
 }
 @media (prefers-reduced-motion:reduce) {
   .lb-frame *, .lb-frame ::before, .lb-frame ::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}

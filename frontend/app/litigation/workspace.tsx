@@ -4,7 +4,8 @@ import { useWorkspaceLocale } from "@/components/workspace-locale";
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { BriefcaseBusiness, FileText, GitBranch, Landmark, Scale, UsersRound } from "lucide-react";
+import { BriefcaseBusiness, FileText, GitBranch, Landmark, UsersRound } from "lucide-react";
+import { LawyerAvatar } from "@/components/lawyer-figure";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -283,8 +284,7 @@ export function LitigationWorkspace({initialSelected="",initialProceedings=false
     const results=detail?.entries.filter(row=>["opponent_analysis","judgment_analysis"].includes(row.kind))??[];
     return <><div className="lit-team">{Object.values(portraits).filter(member=>!["mail_courier","corporate_records_officer","deadline_controller"].includes(member.id)).map(member=><button key={member.id} type="button"
       aria-pressed={member.id===profile} onClick={()=>setProfile(member.id as keyof typeof portraits)}>
-      {member.portrait?<div aria-hidden="true" className="lit-portrait" style={{backgroundImage:"url("+member.portrait+")"}}/>:
-        <div className="lit-portrait lit-placeholder"><Scale aria-hidden="true" size={22}/><small>{t("Temporary portrait","صورة مؤقتة")}</small></div>}
+      <LawyerAvatar id={member.id} size={58} className="lit-portrait"/>
       <strong>{member.name.ar}</strong></button>)}</div>
       <article className="lit-record"><h3>{person.name.ar}</h3><p>{t(person.name.en,person.role.ar)}</p>
         <p>{t(person.personality.en,person.personality.ar)}</p><p>{t(person.review_responsibilities.en,person.review_responsibilities.ar)}</p>

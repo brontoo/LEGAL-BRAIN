@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { LawyerAvatar } from "@/components/lawyer-figure";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, ChevronRight, CircleHelp, FileText, ShieldCheck } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -209,7 +210,7 @@ export function WorkspaceHome({ signedIn, scoped, name }: { signedIn: boolean; s
         <div className="lb-home-portraits">
           {staff.slice(0,5).map(person=><Link href={"/office/"+person.id} key={person.id}
             aria-label={person.name[locale]} title={person.name[locale]}>
-            {person.portrait && <Image src={person.portrait} width={34} height={34} alt="" />}
+            <LawyerAvatar id={person.id} size={34} />
           </Link>)}
         </div>
         <p>{t(["Ten specialists for research, drafting, review and legal operations.","عشرة اختصاصيين للبحث والصياغة والمراجعة والعمليات القانونية."])}</p>

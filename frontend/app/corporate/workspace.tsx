@@ -4,7 +4,8 @@ import { useWorkspaceLocale } from "@/components/workspace-locale";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { BookOpenCheck, GitBranch, Landmark } from "lucide-react";
+import { GitBranch, Landmark } from "lucide-react";
+import { LawyerAvatar } from "@/components/lawyer-figure";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -341,8 +342,7 @@ export function Corporate({contract,matter,initialTransaction,initialOffice=fals
         {tab==="office"&&<><h2>{t("Intelligent Law Office","مكتب المحاماة الذكي")}</h2>
           <div className="wp-team">{Object.values(registry).filter(member=>member.id!=="deadline_controller").map(member=><button key={member.id} aria-pressed={profile===member.id}
             onClick={()=>setProfile(member.id as keyof typeof registry)}>
-            {member.portrait?<span className="wp-portrait" style={{backgroundImage:"url("+member.portrait+")"}} aria-hidden="true"/>:
-              <span className="wp-portrait placeholder"><BookOpenCheck size={20}/>{t("Temporary portrait","صورة مؤقتة")}</span>}
+            <LawyerAvatar id={member.id} size={57} className="wp-portrait"/>
             <strong>{member.name.ar}</strong></button>)}</div>
           <article className="wp-record"><h3>{registry[profile].name.ar}</h3><p>{registry[profile].name.en}</p>
             <p>{t(registry[profile].personality.en,registry[profile].personality.ar)}</p>

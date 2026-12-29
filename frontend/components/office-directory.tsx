@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight, FileCheck2 } from "lucide-react";
 import { DEMO_MODE } from "@/lib/preview";
 import registry from "@/lib/intelligent-office.json";
 import { useWords, useWorkspaceLocale } from "./workspace-locale";
+import { LawyerAvatar } from "./lawyer-figure";
 
 const assignments: Record<keyof typeof registry, string> = {
   library: "/library",
@@ -37,9 +37,7 @@ const capabilityNames: Record<string, readonly [string,string]> = {
 export type Employee = keyof typeof registry;
 
 function Portrait({ employee, size }: { employee: Employee; size: number }) {
-  const member = registry[employee];
-  return member.portrait ? <Image src={member.portrait} width={size} height={size} alt={member.name.ar} /> :
-    <span className="lb-staff-initial" style={{maxWidth:size}} aria-hidden>{member.name.ar.split(" ").map(part=>part[0]).join("")}</span>;
+  return <LawyerAvatar id={employee} size={size} className="lb-staff-portrait" />;
 }
 
 export function OfficeDirectory({ employee, scoped }: { employee?: Employee; scoped: boolean }) {
@@ -55,7 +53,6 @@ export function OfficeDirectory({ employee, scoped }: { employee?: Employee; sco
           <Portrait employee={employee} size={260} />
           <h1>{member.name[locale]}</h1>
           <p>{member.role[locale]}</p>
-          {"portrait_status" in member && member.portrait_status === "temporary" && <small>{t(["Temporary portrait","صورة مؤقتة"])}</small>}
         </section>
         <div className="lb-office-notes">
           <section className="lb-panel"><h2>{t(["Responsibilities","المسؤوليات"])}</h2><p>{member.review_responsibilities[locale]}</p>

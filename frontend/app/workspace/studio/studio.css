@@ -75,7 +75,7 @@
 .studio-office {padding:14px;background:var(--lb-surface-muted);border:1px solid var(--studio-border);border-radius:var(--lb-radius)}
 .studio-team {margin-block:11px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
 .studio-team button {flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;overflow-wrap:anywhere;min-width:0}
-.studio-team img {object-fit:cover;object-position:center 23%;background:var(--lb-surface-muted);height:90px;width:100%;max-width:92px;border-radius:var(--lb-radius-sm)}
+.studio-team img,.studio-team svg {object-fit:cover;object-position:center 23%;background:var(--lb-surface-muted);height:90px;width:100%;max-width:92px;border-radius:var(--lb-radius-sm)}
 .studio-team span {font:700 16px/1.15 var(--lb-heading)}
 .studio-team small {font:11px/1.4 inherit}
 .studio-profile {border-block-start:1px solid var(--studio-border);padding-top:10px;display:grid;gap:7px}
