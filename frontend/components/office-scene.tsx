@@ -42,6 +42,7 @@ import {
   Stamp,
 } from "lucide-react";
 import characterRegistry from "@/lib/intelligent-office.json";
+import { LawyerFigure } from "./lawyer-figure";
 
 /** موظّف واحد في المكتب. */
 type Worker = {
@@ -177,7 +178,7 @@ function makeGeo(compact: boolean): Geo {
   const seats = Object.fromEntries(ORDER.map((key, i) => [key, first - i * gap]));
   return { w, seats, desk: compact ? 112 : 144, plate: compact ? 118 : 156, k: w / 1000 };
 }
-const SEAT_Y = 200; // أعلى رأس الشخص وهو جالس
+const SEAT_Y = 202; // أعلى الرسم الكامل للشخص — قاعدته على خطّ قاعدة المكاتب
 
 
 /**
@@ -421,7 +422,7 @@ function Person({
   return (
     <motion.div
       className={`lb-person lb-person--${phase}`}
-      style={{ left: seatX - 24, top: SEAT_Y }}
+      style={{ left: seatX - 28, top: SEAT_Y }}
       animate={path}
       transition={
         roaming
@@ -466,10 +467,7 @@ function Person({
               : { duration: 0 }
         }
       >
-        <span className="lb-person__head">
-          <img src={`/agents/${worker.key}.jpg`} alt="" loading="lazy" />
-        </span>
-        <span className="lb-person__body" />
+        <LawyerFigure id={worker.key} className="lb-person__figure" />
       </motion.span>
     </motion.div>
   );
@@ -558,12 +556,11 @@ const SCENE_CSS = `
 .lb-room2__art{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 .lb-room2__furniture{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3;pointer-events:none}
-.lb-person{position:absolute;width:48px;z-index:2;pointer-events:none}
-.lb-person__sprite{position:relative;display:block;width:48px;height:76px}
-.lb-person__head{position:absolute;inset-block-start:0;inset-inline-start:4px;width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid var(--lb-os-white);box-shadow:0 0 0 1px var(--lb-os-line);background:var(--lb-os-floor);z-index:2}
-.lb-person__head img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
-.lb-person__body{position:absolute;inset-block-start:36px;inset-inline-start:0;width:48px;height:40px;border-radius:20px 20px 4px 4px;background:var(--lb-os-ink);opacity:.94}
-.lb-person--done .lb-person__body{background:#3A3A3A}
+.lb-person{position:absolute;width:56px;z-index:2;pointer-events:none}
+.lb-person__sprite{position:relative;display:block;width:56px;height:100px}
+.lb-person__figure{display:block;width:56px;height:100px;filter:drop-shadow(0 2px 2px rgba(17,17,17,.08))}
+.lb-person--waiting .lb-person__figure{opacity:.9}
+.lb-person--done .lb-person__figure{opacity:.94}
 .lb-person__note{position:absolute;inset-block-end:100%;inset-inline-start:50%;transform:translateX(-50%);margin-block-end:4px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:#FFF7E2;border:1px solid #EFD59A;color:var(--lb-os-accent);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;z-index:4}
 .lb-person__dots{display:inline-flex;gap:2px}
 .lb-person__dots b{width:3px;height:3px;border-radius:50%;background:var(--lb-os-amber);animation:lbdot 1s infinite ease-in-out}
