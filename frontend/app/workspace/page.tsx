@@ -4312,6 +4312,18 @@ function DraftingEntry({
                 </select>
               </div>
 
+              {/* ⚠️ سطر يشرح من أين تأتي المسودة، لأن أول سؤال يُسأل عند قراءة
+                  مسودّة عامّة هو «لماذا هذا النص عامّ؟». والجواب ليس عيباً في
+                  النموذج بل مدخلات ناقصة — فيُقال قبل الكتابة لا بعدها. */}
+              <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-xs leading-6 text-slate-400">
+                <p className="font-medium text-slate-300">كيف تُصاغ المسودة؟</p>
+                <ul className="mt-1 list-disc space-y-1 ps-5">
+                  <li>تُبنى على ما تكتبه هنا، وعلى أسلوبك المخزَّن، وعلى النصوص التي يعثر عليها الموقع في مكتبتك.</li>
+                  <li>المعلومة الجوهرية الناقصة (الإمارة، الجهة، صفة الموكّل، المبلغ، التاريخ) تُترك بين قوسين [ ] ولا تُخترع. والحقول المتقدمة أدناه تغيّر النتيجة القانونية نفسها، لا الشكل وحده.</li>
+                  <li>المخرج مسودة للمراجعة، وليست مستنداً معتمداً.</li>
+                </ul>
+              </div>
+
               {isContractDocType(docType) ? (
                 <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
                   <span>{quickMode ? "وضع العقد السريع" : "كتابة حرّة"}</span>
