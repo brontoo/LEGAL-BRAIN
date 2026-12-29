@@ -177,16 +177,16 @@ const ORDER = ["library", "drafter", "inspector", "polisher", "sealer"];
  * عمق، ويبقى بين كل محطة وأخرى ممرّ يمشي فيه زميل. والمكاتب أوسع (١٥٠) على
  * غرفة أضيق (٧٠٠) حتى تكبر الشخصيات (١٢٠) ولا تصغر مع عرض الحاوية.
  */
-const DESK_W = 150;
-const PERSON_W = 66;
-const PERSON_H = 120;
+const DESK_W = 160;
+const PERSON_W = 74;
+const PERSON_H = 136;
 
 const ROWS: { key: string; x: number; y: number }[] = [
-  { key: "library", x: 130, y: 330 },
-  { key: "drafter", x: 350, y: 330 },
-  { key: "inspector", x: 570, y: 330 },
-  { key: "polisher", x: 240, y: 482 },
-  { key: "sealer", x: 460, y: 482 },
+  { key: "library", x: 130, y: 336 },
+  { key: "drafter", x: 350, y: 336 },
+  { key: "inspector", x: 570, y: 336 },
+  { key: "polisher", x: 240, y: 500 },
+  { key: "sealer", x: 460, y: 500 },
 ];
 
 function makeGeo(): Geo {
@@ -227,12 +227,12 @@ function progressOf(worker: Worker, completed: Set<string>, activeStage: string)
 }
 
 /**
- * الغرفة: جدار بنافذة وساعة ولوح ورفوف، وأرضية مفتوحة بصفّين وممرّ، ونبتتان
- * وركن صغير على كل طرف — لا صفّ مكاتب ملتصق بجدار.
+ * الغرفة: أرضية خشب دافئة وقواطع تفصلها إلى أقسام — أرشيف، قاعة الصياغة،
+ * اجتماعات — ولكل قسم لافتته على الجدار. والأثاث كلّه دافئ لا أبيض بارد.
  */
 function RoomArt({ geo }: { geo: Geo }) {
   const { w } = geo;
-  const books = 11;
+  const books = 9;
   return (
     <svg
       className="lb-room2__art"
@@ -240,73 +240,118 @@ function RoomArt({ geo }: { geo: Geo }) {
       aria-hidden="true"
       focusable="false"
     >
-      <rect x="0" y="0" width={w} height="128" fill="#FAFAFA" />
-      <rect x="0" y="126" width={w} height="3" fill="#E5E7EB" />
-      <rect x="0" y="129" width={w} height="12" fill="#000" opacity="0.03" />
-
-      {/* نافذة */}
-      <rect x="22" y="20" width="192" height="86" rx="3" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
-      <line x1="86" y1="20" x2="86" y2="106" stroke="#E5E7EB" strokeWidth="2" />
-      <line x1="150" y1="20" x2="150" y2="106" stroke="#E5E7EB" strokeWidth="2" />
-      <rect x="26" y="24" width="58" height="78" fill="#FFF7E2" opacity="0.5" />
-
-      {/* ساعة */}
-      <circle cx="258" cy="62" r="19" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="2.5" />
-      <path d="M258 62 L258 50 M258 62 L267 67" stroke="#111111" strokeWidth="2" strokeLinecap="round" />
-
-      {/* لوح الأدلة */}
-      <rect x="302" y="20" width="148" height="86" rx="3" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
-      <path d="M318 44 H392 M318 60 H432 M318 76 H408" stroke="#E5E7EB" strokeWidth="3" strokeLinecap="round" />
-      <rect x="398" y="34" width="24" height="17" fill="#FDEBC8" stroke="#F5A524" strokeWidth="1" />
-
-      {/* رفوف الكتب */}
-      <rect x="478" y="12" width="200" height="106" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
-      <line x1="478" y1="65" x2="678" y2="65" stroke="#D6D8DA" strokeWidth="3" />
-      {Array.from({ length: books }, (_, n) => (
-        <rect key={`a${n}`} x={490 + n * 16.4} y={26 + (n % 3) * 3} width={10} height={34 - (n % 3) * 3} fill={n % 4 === 0 ? "#F5A524" : "#E5E7EB"} stroke="#C9CCD0" strokeWidth="0.8" />
-      ))}
-      {Array.from({ length: books - 1 }, (_, n) => (
-        <rect key={`b${n}`} x={494 + n * 16.4} y={76 + (n % 2) * 4} width={10} height={34 - (n % 2) * 4} fill={n % 3 === 1 ? "#FDEBC8" : "#F4F4F3"} stroke="#C9CCD0" strokeWidth="0.8" />
-      ))}
-
-      {/* الأرضية */}
       <defs>
         <pattern id="lb-floor-grid" width="96" height="55.4" patternUnits="userSpaceOnUse">
-          <path d="M0 27.7 L48 0 L96 27.7 L48 55.4 Z" fill="none" stroke="#111111" strokeOpacity="0.05" strokeWidth="1" />
+          <path d="M0 27.7 L48 0 L96 27.7 L48 55.4 Z" fill="none" stroke="#8A6A3A" strokeOpacity="0.12" strokeWidth="1" />
+        </pattern>
+        <pattern id="lb-wood" width="128" height="36" patternUnits="userSpaceOnUse">
+          <rect width="128" height="36" fill="#E9D9BF" />
+          <line x1="0" y1="0.8" x2="128" y2="0.8" stroke="#DCC7A4" strokeWidth="1.6" />
+          <line x1="64" y1="0" x2="64" y2="36" stroke="#DCC7A4" strokeWidth="1.4" />
+          <line x1="0" y1="18.5" x2="64" y2="18.5" stroke="#DCC7A4" strokeWidth="1" />
         </pattern>
       </defs>
-      <rect x="0" y="140" width={w} height={STAGE_H - 140} fill="#F4F4F3" />
+
+      {/* الجدار الدافئ */}
+      <rect x="0" y="0" width={w} height="128" fill="#F7EFE1" />
+      <rect x="0" y="96" width={w} height="32" fill="#EFE1CB" />
+      <rect x="0" y="94" width={w} height="2" fill="#DCC9AB" />
+      <rect x="0" y="126" width={w} height="3" fill="#CBB28E" />
+      <rect x="0" y="129" width={w} height="14" fill="#8A6A3A" opacity="0.08" />
+
+      {/* نافذة — قسم الأرشيف */}
+      <rect x="18" y="18" width="188" height="88" rx="3" fill="#FFFDF6" stroke="#DCC9AB" strokeWidth="3" />
+      <line x1="81" y1="18" x2="81" y2="106" stroke="#E7D6B9" strokeWidth="2" />
+      <line x1="144" y1="18" x2="144" y2="106" stroke="#E7D6B9" strokeWidth="2" />
+      <rect x="22" y="22" width="56" height="80" fill="#FFF3D6" opacity="0.7" />
+
+      {/* ساعة ولوح الأدلة — قسم الصياغة */}
+      <circle cx="262" cy="60" r="19" fill="#FFFDF6" stroke="#DCC9AB" strokeWidth="2.5" />
+      <path d="M262 60 L262 48 M262 60 L271 65" stroke="#3A2C1B" strokeWidth="2" strokeLinecap="round" />
+      <rect x="300" y="18" width="150" height="88" rx="3" fill="#FFFDF6" stroke="#DCC9AB" strokeWidth="3" />
+      <path d="M316 42 H390 M316 58 H432 M316 74 H406" stroke="#E7D6B9" strokeWidth="3" strokeLinecap="round" />
+      <rect x="398" y="32" width="24" height="17" fill="#FDEBC8" stroke="#E0A93C" strokeWidth="1" />
+
+      {/* رفوف الكتب — قسم الاجتماعات */}
+      <rect x="484" y="12" width="196" height="104" rx="4" fill="#FFFDF6" stroke="#DCC9AB" strokeWidth="3" />
+      <line x1="484" y1="64" x2="680" y2="64" stroke="#DCC9AB" strokeWidth="3" />
+      {Array.from({ length: books }, (_, n) => (
+        <rect key={`a${n}`} x={496 + n * 20} y={26 + (n % 3) * 3} width={12} height={32 - (n % 3) * 3} fill={n % 4 === 0 ? "#E0A93C" : "#E7D6B9"} stroke="#CDB695" strokeWidth="0.8" />
+      ))}
+      {Array.from({ length: books - 1 }, (_, n) => (
+        <rect key={`b${n}`} x={500 + n * 20} y={74 + (n % 2) * 4} width={12} height={32 - (n % 2) * 4} fill={n % 3 === 1 ? "#FDEBC8" : "#F4EADA"} stroke="#CDB695" strokeWidth="0.8" />
+      ))}
+
+      {/* الأرضية الخشبية */}
+      <rect x="0" y="140" width={w} height={STAGE_H - 140} fill="url(#lb-wood)" />
       <rect x="0" y="140" width={w} height={STAGE_H - 140} fill="url(#lb-floor-grid)" />
-      <ellipse cx="350" cy="372" rx="318" ry="112" fill="#FFFFFF" opacity="0.5" />
+      <ellipse cx="350" cy="392" rx="316" ry="120" fill="#FFFDF6" opacity="0.28" />
 
-      {/* نبتتان على الطرفين */}
+      {/* قاطعان يفصلان الأقسام — جسم له وجهان */}
+      {[228, 468].map((dx) => (
+        <g key={`div-${dx}`}>
+          <polygon points={`${dx},140 ${dx + 10},134 ${dx + 10},244 ${dx},250`} fill="#F3E7D3" stroke="#DCC9AB" strokeWidth="1" />
+          <polygon points={`${dx},140 ${dx + 10},134 ${dx + 10},244 ${dx},250`} fill="#8A6A3A" opacity="0.06" />
+          <polygon points={`${dx},140 ${dx + 10},134 ${dx + 10},244 ${dx},250`} fill="none" stroke="#D9C4A3" strokeWidth="1.5" />
+          <rect x={dx} y="140" width="10" height="110" fill="#EBDAC0" opacity="0.85" />
+          <rect x={dx} y="140" width="10" height="110" fill="none" stroke="#D9C4A3" strokeWidth="1.4" />
+        </g>
+      ))}
+
+      {/* لافتات الأقسام */}
+      {[
+        { x: 114, label: "الأرشيف" },
+        { x: 348, label: "قاعة الصياغة" },
+        { x: 584, label: "الاجتماعات" },
+      ].map((zone) => (
+        <g key={zone.label}>
+          <rect x={zone.x - 44} y="146" width="88" height="21" rx="10" fill="#FFFDF6" stroke="#DCC9AB" strokeWidth="1.2" />
+          <text x={zone.x} y="161" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#7A5A2A" direction="rtl">{zone.label}</text>
+        </g>
+      ))}
+
+      {/* ركن القهوة — قسم الاجتماعات */}
       <g>
-        <rect x="14" y="240" width="30" height="32" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1.5" />
-        <path d="M29 240 C14 220 18 200 29 190 C40 200 44 220 29 240 Z" fill="#C7D3C0" />
-        <path d="M29 240 C46 226 56 218 60 206 C46 208 34 220 29 240 Z" fill="#DCE5D6" />
+        <ellipse cx="612" cy="238" rx="40" ry="12" fill="#8A6A3A" opacity="0.1" />
+        <ellipse cx="612" cy="230" rx="40" ry="13" fill="#FFFDF6" stroke="#E2D3BC" strokeWidth="1.5" />
+        <rect x="606" y="196" width="12" height="24" rx="3" fill="#F3E7D3" stroke="#E2D3BC" strokeWidth="1" />
+        <ellipse cx="612" cy="194" rx="14" ry="5" fill="#FFFDF6" stroke="#E2D3BC" strokeWidth="1.2" />
+        <ellipse cx="612" cy="193" rx="8" ry="3" fill="#8A6A3A" opacity="0.35" />
+        <ellipse cx="576" cy="248" rx="14" ry="6" fill="#F7EDDD" stroke="#E2D3BC" strokeWidth="1.2" />
+        <ellipse cx="648" cy="248" rx="14" ry="6" fill="#F7EDDD" stroke="#E2D3BC" strokeWidth="1.2" />
+      </g>
+
+      {/* طاولة الاجتماعات — أمام اليمين */}
+      <g>
+        <ellipse cx="616" cy="500" rx="66" ry="20" fill="#8A6A3A" opacity="0.12" />
+        <ellipse cx="616" cy="488" rx="66" ry="21" fill="#FFFDF6" stroke="#E2D3BC" strokeWidth="1.5" />
+        <ellipse cx="616" cy="488" rx="48" ry="14" fill="#F7EDDD" stroke="#EBDCC4" strokeWidth="1" />
+        <rect x="590" y="472" width="24" height="15" rx="2" fill="#FFFDF6" stroke="#E2D3BC" strokeWidth="1" />
+        <rect x="622" y="478" width="22" height="14" rx="2" fill="#FFFDF6" stroke="#E2D3BC" strokeWidth="1" />
+        <ellipse cx="564" cy="472" rx="15" ry="6" fill="#F1E5D2" stroke="#E2D3BC" strokeWidth="1.2" />
+        <ellipse cx="668" cy="472" rx="15" ry="6" fill="#F1E5D2" stroke="#E2D3BC" strokeWidth="1.2" />
+        <ellipse cx="566" cy="516" rx="15" ry="6" fill="#F1E5D2" stroke="#E2D3BC" strokeWidth="1.2" />
+        <ellipse cx="666" cy="516" rx="15" ry="6" fill="#F1E5D2" stroke="#E2D3BC" strokeWidth="1.2" />
+      </g>
+
+      {/* استقبال صغير — أمام اليسار */}
+      <g>
+        <ellipse cx="52" cy="500" rx="36" ry="12" fill="#8A6A3A" opacity="0.1" />
+        <ellipse cx="52" cy="492" rx="36" ry="13" fill="#FFFDF6" stroke="#E2D3BC" strokeWidth="1.5" />
+        <ellipse cx="52" cy="491" rx="12" ry="5" fill="#8A6A3A" opacity="0.25" />
+        <ellipse cx="52" cy="491" rx="7" ry="3" fill="#FFFDF6" stroke="#DCC9AB" strokeWidth="1" />
+      </g>
+
+      {/* نبتتان */}
+      <g>
+        <rect x="12" y="300" width="28" height="30" rx="4" fill="#FFFDF6" stroke="#DCC9AB" strokeWidth="1.5" />
+        <path d="M26 300 C12 282 16 264 26 254 C36 264 40 282 26 300 Z" fill="#C7D3C0" />
+        <path d="M26 300 C42 287 51 280 55 268 C42 270 31 282 26 300 Z" fill="#DCE5D6" />
       </g>
       <g>
-        <rect x="656" y="240" width="30" height="32" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1.5" />
-        <path d="M671 240 C656 220 660 200 671 190 C682 200 686 220 671 240 Z" fill="#C7D3C0" />
-        <path d="M671 240 C688 226 698 218 702 206 C688 208 676 220 671 240 Z" fill="#DCE5D6" />
-      </g>
-
-      {/* ركن صغير أمام اليسار */}
-      <g>
-        <ellipse cx="58" cy="470" rx="38" ry="12" fill="#111111" opacity="0.05" />
-        <ellipse cx="58" cy="462" rx="38" ry="13" fill="#FFFFFF" stroke="#E1E3E5" strokeWidth="1.5" />
-        <ellipse cx="58" cy="461" rx="13" ry="5" fill="#8A5A00" opacity="0.2" />
-        <ellipse cx="58" cy="461" rx="8" ry="3" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1" />
-      </g>
-
-      {/* ركن صغير أمام اليمين */}
-      <g>
-        <ellipse cx="624" cy="492" rx="46" ry="14" fill="#111111" opacity="0.05" />
-        <ellipse cx="624" cy="482" rx="46" ry="15" fill="#FFFFFF" stroke="#E1E3E5" strokeWidth="1.5" />
-        <rect x="600" y="462" width="26" height="15" rx="2" fill="#FCFCFB" stroke="#E1E3E5" strokeWidth="1" />
-        <rect x="632" y="468" width="24" height="14" rx="2" fill="#FCFCFB" stroke="#E1E3E5" strokeWidth="1" />
-        <ellipse cx="572" cy="472" rx="15" ry="6" fill="#F1F2F2" stroke="#E1E3E5" strokeWidth="1.2" />
-        <ellipse cx="676" cy="472" rx="15" ry="6" fill="#F1F2F2" stroke="#E1E3E5" strokeWidth="1.2" />
+        <rect x="660" y="330" width="28" height="30" rx="4" fill="#FFFDF6" stroke="#DCC9AB" strokeWidth="1.5" />
+        <path d="M674 330 C660 312 664 294 674 284 C684 294 688 312 674 330 Z" fill="#C7D3C0" />
+        <path d="M674 330 C690 317 699 310 703 298 C690 300 679 312 674 330 Z" fill="#DCE5D6" />
       </g>
     </svg>
   );
@@ -327,8 +372,8 @@ function Furniture({ geo, phases }: { geo: Geo; phases: Record<string, Phase> })
   const { seats, desk } = geo;
   const DEPTH = Math.round(desk * 0.13);
   const HALF = DEPTH / 2;
-  const DESK_H = 34;
-  const PART_H = 62;
+  const DESK_H = 36;
+  const PART_H = 66;
   const PART_W = 14;
 
   return (
@@ -340,8 +385,8 @@ function Furniture({ geo, phases }: { geo: Geo; phases: Record<string, Phase> })
     >
       <defs>
         <linearGradient id="lb-desk-top" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor="#F7F8F8" />
+          <stop offset="0%" stopColor="#FFFDF8" />
+          <stop offset="100%" stopColor="#FBF3E6" />
         </linearGradient>
         <filter id="lb-screen-glow" x="-60%" y="-60%" width="220%" height="220%">
           <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#F5A524" floodOpacity="0.55" />
@@ -364,20 +409,20 @@ function Furniture({ geo, phases }: { geo: Geo; phases: Record<string, Phase> })
             <g>
               <polygon
                 points={`${x - PART_W - 4},${y - PART_H} ${x - 4},${y - PART_H} ${x - 4 + DEPTH},${y - PART_H - HALF} ${x - PART_W - 4 + DEPTH},${y - PART_H - HALF}`}
-                fill={active ? "#FBEBC8" : "#F7F7F6"}
-                stroke="#E1E3E5"
+                fill={active ? "#FBEBC8" : "#F7EDDD"}
+                stroke="#E2D3BC"
                 strokeWidth="1"
               />
               <polygon
                 points={`${x - PART_W - 4},${y - PART_H} ${x - 4},${y - PART_H} ${x - 4},${y} ${x - PART_W - 4},${y}`}
-                fill={active ? "#FFFBF1" : "#FFFFFF"}
-                stroke="#E1E3E5"
+                fill={active ? "#FFFBF1" : "#FBF4E8"}
+                stroke="#E2D3BC"
                 strokeWidth="1"
               />
               <polygon
                 points={`${x - 4},${y - PART_H} ${x - 4 + DEPTH},${y - PART_H - HALF} ${x - 4 + DEPTH},${y - HALF} ${x - 4},${y}`}
-                fill={active ? "#F2E0B6" : "#E8E9EA"}
-                stroke="#DCDFE1"
+                fill={active ? "#F2E0B6" : "#EBDCC4"}
+                stroke="#DCCAB0"
                 strokeWidth="1"
               />
             </g>
@@ -391,14 +436,14 @@ function Furniture({ geo, phases }: { geo: Geo; phases: Record<string, Phase> })
             />
             <polygon
               points={`${x},${top} ${x + desk},${top} ${x + desk},${y} ${x},${y}`}
-              fill="#E4E7E8"
-              stroke="#D8DBDD"
+              fill="#F1E5D2"
+              stroke="#DFCDB0"
               strokeWidth="1.2"
             />
             <polygon
               points={`${x + desk},${top} ${x + desk + DEPTH},${top - HALF} ${x + desk + DEPTH},${y - HALF} ${x + desk},${y}`}
-              fill="#D6D9DA"
-              stroke="#CFD2D4"
+              fill="#E4D3B8"
+              stroke="#D3BE9C"
               strokeWidth="1"
             />
 
@@ -574,8 +619,8 @@ const SCENE_CSS = `
   --lb-os-line:#E5E7EB;--lb-os-ink:#111111;--lb-os-muted:#5B616B;
   --lb-os-accent:#8A5A00;--lb-os-amber:#F5A524;
   position:relative;overflow:hidden;
-  border:1px solid var(--lb-os-line);border-radius:18px;
-  background:var(--lb-os-wall);color:var(--lb-os-ink);
+  border:1px solid #EFE3D2;border-radius:18px;
+  background:#FCF9F3;color:var(--lb-os-ink);
   padding:16px 18px 18px;font-family:inherit;
 }
 .lb-office-scene__head{position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-block-end:12px;border-block-end:1px solid var(--lb-os-line)}
@@ -584,15 +629,15 @@ const SCENE_CSS = `
 .lb-office-scene__clock{display:inline-flex;align-items:center;gap:6px;flex:none;border:1px solid var(--lb-os-line);background:var(--lb-os-white);border-radius:999px;padding:6px 11px;font-size:.68rem;color:var(--lb-os-muted);font-variant-numeric:tabular-nums}
 .lb-office-scene__clock svg{width:13px;height:13px;color:var(--lb-os-accent)}
 
-.lb-room2{direction:ltr;position:relative;margin-block-start:12px;border:1px solid var(--lb-os-line);border-radius:14px;overflow-x:auto;overflow-y:hidden;background:var(--lb-os-floor)}
+.lb-room2{direction:ltr;position:relative;margin-block-start:12px;border:1px solid #E2D3BC;border-radius:14px;overflow-x:auto;overflow-y:hidden;background:#E9D9BF}
 .lb-room2__frame{position:relative;margin-inline:auto;direction:ltr;overflow:hidden;border-radius:12px}
 .lb-room2__stage{position:absolute;inset-block-start:0;inset-inline-start:0;transform-origin:top left;direction:ltr}
 .lb-room2__art{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 .lb-room2__furniture{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3;pointer-events:none}
-.lb-person{position:absolute;width:66px;z-index:2;pointer-events:none}
-.lb-person__sprite{position:relative;display:block;width:66px;height:120px}
-.lb-person__figure{display:block;width:66px;height:120px;filter:drop-shadow(0 3px 3px rgba(17,17,17,.1))}
+.lb-person{position:absolute;width:74px;z-index:2;pointer-events:none}
+.lb-person__sprite{position:relative;display:block;width:74px;height:136px}
+.lb-person__figure{display:block;width:74px;height:136px;filter:drop-shadow(0 3px 4px rgba(17,17,17,.14))}
 .lb-person--waiting .lb-person__figure{opacity:.9}
 .lb-person--done .lb-person__figure{opacity:.94}
 .lb-person__note{position:absolute;inset-block-end:100%;inset-inline-start:50%;transform:translateX(-50%);margin-block-end:4px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:#FFF7E2;border:1px solid #EFD59A;color:var(--lb-os-accent);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;z-index:4}
