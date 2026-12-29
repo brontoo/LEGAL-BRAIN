@@ -275,6 +275,69 @@ function RoomArt({ geo }: { geo: Geo }) {
   );
 }
 
+/**
+ * الفواصل — جدران خفيفة بين المحطّات، مرسومة إسقاطاً ٢:١ مثل أرضية الغرفة.
+ *
+ * ⚠️ ولماذا الفواصل؟
+ * لأن الغرفة كانت **صفّاً مفتوحاً**: خمسة مكاتب على خطٍّ واحد بلا ما يفصل بينها،
+ * فتُقرأ كشريط أيقونات لا كمكتب. والفواصل هي ما يجعل المكان «مكاتب» لا «صفّاً»:
+ * لكل محطة حدّها، وبينها ممرّ يعبر منه زميل إلى زميل.
+ *
+ * ⚠️ ولها **وجهان وسماكة** لا مستطيل واحد: الوجه الأمامي والجانبي والسطح العلوي.
+ * والمستطيل المسطّح كان سيبدو ملصقاً على الأرض لا واقفاً عليها — وهو الفرق كلّه
+ * بين رسمٍ مسطّح ومشهدٍ ٢.٥D.
+ */
+function Partitions({ geo, activeKey }: { geo: Geo; activeKey: string }) {
+  const { seats, desk } = geo;
+  const H = 54;      // ارتفاع الفاصل
+  const W = 9;       // سماكة الوجه الأمامي
+  const DX = 9;      // العمق في الإسقاط
+  const DY = 5;      // ميل السطح (نصف العمق، ٢:١)
+  return (
+    <svg
+      className="lb-room2__partitions"
+      viewBox={`0 0 ${geo.w} ${STAGE_H}`}
+      aria-hidden="true"
+      focusable="false"
+    >
+      {ORDER.map((key) => {
+        const x = seats[key] - desk / 2 - W - 4;
+        const y = 300;                       // خطّ الأرض عند مقدّمة المكتب
+        const active = key === activeKey;
+        return (
+          <g key={`part-${key}`}>
+            {/* ظلّ الفاصل على الأرض */}
+            <ellipse cx={x + W / 2 + DX / 2} cy={y + 3} rx={16} ry={4} fill="#111111" opacity="0.05" />
+            {/* الوجه الأمامي */}
+            <polygon
+              points={`${x},${y - H} ${x + W},${y - H + DY} ${x + W},${y} ${x},${y - DY}`}
+              fill={active ? "#FFFBF1" : "#FFFFFF"}
+              stroke="#E1E3E5"
+              strokeWidth="1"
+            />
+            {/* السطح العلوي */}
+            <polygon
+              points={`${x},${y - H} ${x + W},${y - H + DY} ${x + W + DX},${y - H + DY - 4} ${x + DX},${y - H - 4}`}
+              fill={active ? "#FBEBC8" : "#F6F6F5"}
+              stroke="#E1E3E5"
+              strokeWidth="1"
+            />
+            {/* الوجه الجانبي */}
+            <polygon
+              points={`${x + W},${y - H + DY} ${x + W + DX},${y - H + DY - 4} ${x + W + DX},${y - 4} ${x + W},${y}`}
+              fill={active ? "#F4E3BC" : "#E9EAEB"}
+              stroke="#DDDFE1"
+              strokeWidth="1"
+            />
+            {/* شريط تثبيت عند القاعدة */}
+            <line x1={x} y1={y - DY} x2={x + W} y2={y} stroke="#D6D8DA" strokeWidth="1.2" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 /** شخص واحد: وجهه الحقيقي ومنكباه. يتمشّى في الخمول، ويجلس ويكتب وهو يعمل. */
 function Person({
   worker,
@@ -365,8 +428,10 @@ function DeskPiece({ worker, phase, geo }: { worker: Worker; phase: Phase; geo: 
   const done = phase === "done";
   return (
     <span className={`lb-desk2 lb-desk2--${phase}`} style={{ left: seatX - geo.desk / 2, width: geo.desk }} aria-hidden="true">
+      <span className="lb-desk2__shadow" />
       <span className="lb-desk2__top" />
       <span className="lb-desk2__front" />
+      <span className="lb-desk2__side" />
       <span className="lb-desk2__screen">
         {working && <i className="lb-desk2__lines" />}
         {done && <Check />}
@@ -459,6 +524,7 @@ const SCENE_CSS = `
 .lb-room2__stage{position:absolute;inset-block-start:0;inset-inline-start:0;transform-origin:top left;direction:ltr}
 .lb-room2__art{position:absolute;inset:0;width:100%;height:100%;display:block}
 
+.lb-room2__partitions{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none}
 .lb-person{position:absolute;width:48px;z-index:2;pointer-events:none}
 .lb-person__sprite{position:relative;display:block;width:48px;height:76px}
 .lb-person__head{position:absolute;inset-block-start:0;inset-inline-start:4px;width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid var(--lb-os-white);box-shadow:0 0 0 1px var(--lb-os-line);background:var(--lb-os-floor);z-index:2}
@@ -481,6 +547,8 @@ const SCENE_CSS = `
 .lb-desk2__lines{display:block;width:22px;height:2px;background:var(--lb-os-accent);opacity:.55;box-shadow:0 5px 0 var(--lb-os-accent),0 10px 0 rgba(138,90,0,.35);animation:lbtype 1.2s infinite steps(4)}
 @keyframes lbtype{0%{width:6px}100%{width:24px}}
 .lb-desk2__paper{position:absolute;inset-block-start:7px;inset-inline-start:18px;width:30px;height:16px;background:#FAFAFA;border:1px solid var(--lb-os-line);transform:skewX(-20deg)}
+.lb-desk2__side{position:absolute;inset-inline-end:-10px;inset-block-start:4px;width:12px;height:62px;background:#E3E5E6;border:1px solid var(--lb-os-line);border-inline-start:0;clip-path:polygon(0 0,100% 12%,100% 100%,0 88%)}
+.lb-desk2__shadow{position:absolute;inset-inline:-8px;inset-block-start:58px;height:14px;border-radius:50%;background:rgba(17,17,17,.07);filter:blur(3px)}
 .lb-desk2__cup{position:absolute;inset-block-start:10px;inset-inline-start:62px;width:10px;height:9px;border-radius:0 0 5px 5px;background:var(--lb-os-white);border:1px solid #C9CCD0}
 
 .lb-plate{position:absolute;inset-block-start:312px;width:156px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:inherit;background:var(--lb-os-white);border:1px solid var(--lb-os-line);border-radius:10px;padding:7px 8px 8px;box-shadow:0 1px 2px rgba(17,17,17,.05);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;direction:rtl}
@@ -633,6 +701,7 @@ export function OfficeScene({
             style={{ width: geo.w, height: STAGE_H, transform: `scale(${scale})` }}
           >
             <RoomArt geo={geo} />
+            <Partitions geo={geo} activeKey={STAGE_CHARACTER[activeStage] ?? ""} />
             {TEAM.map((worker) => (
               <Person
                 key={`p-${worker.key}`}
