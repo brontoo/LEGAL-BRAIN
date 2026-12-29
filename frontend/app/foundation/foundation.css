@@ -35,3 +35,4 @@ body:has(.foundation) > main > header {
 body:has(.foundation) > main > div:last-child {
   padding: 0;
 }
+.foundation-hint { color: var(--lb-muted); font-size: 0.85rem; margin-block: 0.4rem; }

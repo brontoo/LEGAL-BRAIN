@@ -156,3 +156,16 @@ test('explicit sign-in never mints a shared session; public library still does',
     delete process.env.LEGAL_BRAIN_INGRESS_KEY;
   }
 });
+
+const { emailLooksValid, loginProblem, ACCOUNT_HINT } = load('lib/login-feedback.ts');
+test('sign-in form tells the visitor what actually went wrong', () => {
+  assert.equal(emailLooksValid('ahmed'), false);
+  assert.equal(emailLooksValid(' ahmed@example.com '), true);
+  assert.equal(emailLooksValid('a@b'), false);
+  assert.equal(loginProblem(401), 'credentials');
+  assert.equal(loginProblem(429), 'rate');
+  assert.equal(loginProblem(403), 'service');
+  assert.equal(loginProblem(503), 'service');
+  assert.equal(loginProblem(504), 'service');
+  assert.ok(ACCOUNT_HINT.includes('•'), 'hint hides the local part');
+});

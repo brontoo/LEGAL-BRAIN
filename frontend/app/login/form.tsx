@@ -6,25 +6,40 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useWorkspaceLocale } from "@/components/workspace-locale";
 import { isModule } from "@/lib/workspace-modules";
+import { ACCOUNT_HINT, emailLooksValid, loginProblem, type LoginProblem } from "@/lib/login-feedback";
 import "@/app/foundation/foundation.css";
 
 export default function LoginForm() {
   const [english, setEnglish] = useState(useWorkspaceLocale() === "en");
-  const [failed, setFailed] = useState(false);
+  const [problem, setProblem] = useState<LoginProblem | null>(null);
   const [busy, setBusy] = useState(false);
   const t = (ar: string, en: string) => english ? en : ar;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setFailed(false);
-    setBusy(true);
+    setProblem(null);
     const fields = new FormData(event.currentTarget);
+    const email = String(fields.get("email") ?? "").trim();
+    const password = String(fields.get("password") ?? "");
+    if (!email) {
+      setProblem("missing_email");
+      return;
+    }
+    if (!emailLooksValid(email)) {
+      setProblem("malformed_email");
+      return;
+    }
+    setBusy(true);
     try {
       const response = await fetch("/api/enterprise/login", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: fields.get("email"), password: fields.get("password") }),
+        body: JSON.stringify({ email, password }),
       });
-      if (!response.ok) throw new Error();
+      if (!response.ok) {
+        setProblem(loginProblem(response.status));
+        setBusy(false);
+        return;
+      }
       const {scope_ready} = await response.json();
       const requested = new URL(location.href).searchParams.get("next") ?? "/";
       const destination = new URL(requested, location.origin);
@@ -32,10 +47,21 @@ export default function LoginForm() {
         destination.pathname === "/foundation" || isModule(destination.pathname.slice(1)));
       window.location.replace(scope_ready && allowed ? destination.pathname + destination.search : "/foundation");
     } catch {
-      setFailed(true);
+      setProblem("service");
       setBusy(false);
     }
   }
+
+  const message = problem === "missing_email" ? t("اكتب البريد الإلكتروني الأول.", "Enter your email first.")
+    : problem === "malformed_email" ? t("اكتب البريد الإلكتروني كامل، مثال: name@gmail.com — مش اسم المستخدم.",
+      "Enter the full email address, e.g. name@gmail.com, not a username.")
+    : problem === "credentials" ? t("البريد الإلكتروني أو كلمة المرور غير صحيحة. جرّب تاني.",
+      "That email or password is not correct. Try again.")
+    : problem === "rate" ? t("محاولات دخول كثيرة. استنى دقيقة وجرّب تاني.",
+      "Too many attempts. Wait a minute and try again.")
+    : problem === "service" ? t("تعذّر الوصول للخدمة دلوقتي. جرّب بعد شوية.",
+      "The service is unavailable right now. Try again shortly.")
+    : "";
 
   return (
     <section className="foundation" lang={english ? "en" : "ar"} dir={english ? "ltr" : "rtl"}>
@@ -46,10 +72,13 @@ export default function LoginForm() {
           "Use your Legal Brain account. You can search public sources without signing in.")}</p>
         <form onSubmit={submit}>
           <label htmlFor="login-email">{t("البريد الإلكتروني", "Email")}</label>
-          <Input id="login-email" name="email" type="email" dir="ltr" autoComplete="username" maxLength={254} required />
+          <Input id="login-email" name="email" type="text" inputMode="email" dir="ltr" autoComplete="username"
+            autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={254} />
           <label htmlFor="login-password">{t("كلمة المرور", "Password")}</label>
-          <Input id="login-password" name="password" type="password" autoComplete="current-password" maxLength={1024} required />
-          {failed && <p role="alert">{t("تعذّر تسجيل الدخول. تحقّق من بياناتك أو حاول لاحقًا.", "Sign-in failed. Check your credentials or try again later.")}</p>}
+          <Input id="login-password" name="password" type="password" autoComplete="current-password" maxLength={1024} />
+          {message && <p role="alert">{message}</p>}
+          {(problem === "credentials" || problem === "malformed_email") &&
+            <p className="foundation-hint">{t(`الحساب المسجّل هنا: ${ACCOUNT_HINT}`, `The account registered here: ${ACCOUNT_HINT}`)}</p>}
           <Button type="submit" disabled={busy}>{t("دخول", "Sign in")}</Button>
         </form>
         <Link href="/library" prefetch={false}>{t("العودة إلى مكتبة التشريعات", "Back to the public library")}</Link>
