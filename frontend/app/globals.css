@@ -270,3 +270,8 @@
 .lb-more-tabs>summary:hover{color:#111;border-color:#D6D8DA}
 .lb-more-tabs[open]>summary{color:#111;border-color:#D6D8DA}
 .lb-more-tabs__list{position:absolute;z-index:30;inset-block-start:calc(100% + 6px);inset-inline-start:0;display:flex;flex-wrap:wrap;gap:6px;max-width:min(540px,82vw);padding:10px;background:#fff;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 12px 28px rgba(17,17,17,.14)}
+/* تبويبا «اعمل»: الصياغة والمساعد في صفحة واحدة */
+.lb-worktabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.lb-worktabs button{border:1px solid var(--lb-line,#E5E7EB);border-radius:999px;background:#fff;padding:6px 14px;font-size:.82rem;color:var(--lb-muted,#5B616B);cursor:pointer}
+.lb-worktabs button:hover{color:#111;border-color:#D6D8DA}
+.lb-worktabs button[aria-current="page"]{color:#111;border-color:#D6D8DA;background:var(--lb-sage,#F1F3EF);font-weight:650}

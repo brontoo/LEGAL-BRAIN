@@ -120,6 +120,10 @@ export function WorkspaceShell({ children, signedIn, scopeName, name, permission
                   className="lb-hub-sublink" aria-current={activeModule===id?"page":undefined}>
                   <ModuleIcon module={id} size={16}/><span>{words(modules[id].name)}</span>
                 </Link>)}
+                {hub.id==="work" && <Link href="/workspace?tab=assistant" prefetch={false} onClick={()=>setMobile(false)}
+                  className="lb-hub-sublink">
+                  <MessagesSquare size={16}/><span>{words(["Assistant","المساعد"])}</span>
+                </Link>}
                 {hub.id==="research" && permissions.includes("knowledge.review") &&
                   <Link href="/library?view=admin" prefetch={false} onClick={()=>setMobile(false)} className="lb-hub-sublink lb-hub-sublink-quiet">
                     <Settings2 size={15} aria-hidden/><span>{words(["Knowledge administration","إدارة المعرفة"])}</span>

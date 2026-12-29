@@ -52,7 +52,7 @@ export async function proxy(request: NextRequest) {
   };
 
   // These public pages and the independently guarded API never use the page-session redirect.
-  if (["", "api", "office", "explore"].includes(moduleId)) {
+  if (["", "api", "office", "explore", "files"].includes(moduleId)) {
     return pass();
   }
   const response = sessionToken.test(token) ? await upstreamSession(token).catch(() => null) : null;
@@ -85,5 +85,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/api/:path*", "/office/:path*", "/explore/:path*", "/login", "/chat/:path*", "/workspace/:path*", "/contracts/:path*", "/litigation/:path*", "/mail/:path*", "/workpapers/:path*", "/corporate/:path*", "/operations/:path*", "/library/:path*", "/foundation/:path*"],
+  matcher: ["/", "/api/:path*", "/office/:path*", "/explore/:path*", "/login", "/chat/:path*", "/workspace/:path*", "/files/:path*", "/contracts/:path*", "/litigation/:path*", "/mail/:path*", "/workpapers/:path*", "/corporate/:path*", "/operations/:path*", "/library/:path*", "/foundation/:path*"],
 };

@@ -1,0 +1,24 @@
+.files-page{display:grid;gap:18px;padding:4px 0 32px}
+.files-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
+.files-head h1{font-size:1.5rem;font-weight:700;color:var(--lb-ink);margin:0}
+.files-head p{margin:6px 0 0;color:var(--lb-muted);font-size:.85rem;line-height:1.8}
+.files-search{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--lb-line);border-radius:999px;background:#fff;color:var(--lb-muted);min-width:min(320px,100%)}
+.files-search input{border:0;outline:none;background:transparent;font:inherit;color:var(--lb-ink);width:100%}
+.files-filters{display:flex;flex-wrap:wrap;gap:8px}
+.files-filters button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--lb-line);border-radius:999px;background:#fff;padding:6px 13px;font-size:.8rem;color:var(--lb-muted);cursor:pointer}
+.files-filters button span{font-size:.7rem;color:var(--lb-muted);background:var(--lb-surface-muted);border-radius:999px;padding:1px 7px}
+.files-filters button[aria-pressed="true"]{color:var(--lb-ink);border-color:#D6D8DA;background:var(--lb-sage,#F1F3EF)}
+.files-table-wrap{border:1px solid var(--lb-line);border-radius:12px;background:#fff;overflow:auto}
+.files-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.files-table th{text-align:start;font-weight:650;color:var(--lb-muted);padding:11px 14px;border-block-end:1px solid var(--lb-line);white-space:nowrap}
+.files-table td{padding:11px 14px;border-block-end:1px solid var(--lb-line);color:var(--lb-ink);vertical-align:top}
+.files-table tbody tr:last-child td{border-block-end:0}
+.files-table tbody tr:hover{background:var(--lb-surface-muted)}
+.files-table a{color:var(--lb-ink);text-decoration:none;font-weight:600}
+.files-table a:hover{text-decoration:underline}
+.files-kind{font-size:.72rem;color:var(--lb-muted);border:1px solid var(--lb-line);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.files-note{display:flex;align-items:center;gap:8px;color:var(--lb-muted);font-size:.8rem}
+.files-spin{animation:files-spin 1s linear infinite}
+@keyframes files-spin{to{transform:rotate(360deg)}}
+.files-empty{display:grid;gap:8px;justify-items:start;border:1px dashed var(--lb-line);border-radius:12px;padding:22px;color:var(--lb-muted);font-size:.85rem;line-height:1.8}
+.files-empty a{color:var(--lb-ink);font-weight:600}

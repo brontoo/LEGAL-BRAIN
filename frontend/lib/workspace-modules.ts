@@ -1,4 +1,5 @@
 export const modules = {
+  files: { name: ["All files", "كل الملفات"], group: "management", icon: "Files", summary: ["One list of contracts, cases, corporate records, mail and workpapers, filtered by type.", "قائمة واحدة للعقود والقضايا وسجلات الشركات والبريد وأوراق العمل، مفلترة بالنوع."], views: [] },
   chat: { name: ["Legal Assistant", "المساعد القانوني"], group: "workspace", icon: "MessagesSquare", summary: ["Research a question, review citations and continue prior conversations.", "ابحث في مسألة قانونية وراجع الاستشهادات وتابع محادثاتك."], views: [["Conversations","المحادثات"],["Evidence and citations","الأدلة والاستشهادات"]] },
   office: { name: ["Intelligent Law Office", "مكتب المحاماة الذكي"], group: "workspace", icon: "UsersRound", summary: ["Find the specialist responsible for your next step.", "تعرّف على الاختصاصي المسؤول عن خطوتك التالية."], views: [] },
   library: { name: ["Knowledge Hub", "مركز المعرفة"], group: "research", icon: "LibraryBig", summary: ["Find legal authorities, inspect original passages and verify provenance.", "ابحث عن المراجع القانونية وافحص النصوص الأصلية وسلسلة مصادرها."], views: [["Legal research","البحث القانوني"],["Source provenance","سند المصدر"],["Knowledge administration","إدارة المعرفة"]] },
@@ -30,7 +31,7 @@ export const hubs = [
     name: ["Work", "اعمل"],
     description: ["Assistant, drafting and review.", "المساعد والصياغة والمراجعة."],
     icon: "MessagesSquare",
-    modules: ["workspace", "chat"],
+    modules: ["workspace"],
   },
   {
     id: "research",
@@ -44,7 +45,7 @@ export const hubs = [
     name: ["Files", "الملفات"],
     description: ["Contracts, cases, corporate and mail.", "العقود والقضايا والشركات والبريد."],
     icon: "Files",
-    modules: ["contracts", "litigation", "corporate", "mail", "workpapers"],
+    modules: ["files", "contracts", "litigation", "corporate", "mail", "workpapers"],
   },
   {
     id: "operations",
