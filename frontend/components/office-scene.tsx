@@ -163,35 +163,34 @@ function ElapsedClock({ startedAt }: { startedAt: number }) {
    العربية. أما النصوص فتبقى RTL داخل لوحات الأسماء.
    ========================================================================= */
 
-const STAGE_H = 540;
-const DESIGN_W = 1000;
+const STAGE_H = 560;
+const DESIGN_W = 700;
 
-/**
- * هندستان للغرفة نفسها: واسعة وضيّقة. الضيقة تُقرّب المكاتب بدل أن تُصغّر النصّ
- * حتى لا يصير اسم الموظف غير مقروء على الحاوية الضيّقة.
- */
 type Seat = { x: number; y: number };
 type Geo = { w: number; seats: Record<string, Seat>; desk: number; k: number };
 const ORDER = ["library", "drafter", "inspector", "polisher", "sealer"];
 
 /**
- * تخطيط الغرفة: خمس محطات على قوس واسع، لا صفّاً ملتصقاً.
+ * تخطيط الغرفة: صفّان وممرّ واسع بينهما، لا صفّاً واحداً ملتصقاً.
  *
- * ⚠️ القوس مقصود: الطرفان أقرب إلى العين والوسط أبعد، فتقرأ الغرفة **عمقاً**
- * لا شريطاً. والمسافة بين محطة وأخرى ٦٠ وحدة كاملة، أي ممرّ يمشي فيه زميل.
- * والمكاتب نفسها أوسع (١٩٠) والشخصيات أكبر (١٢٠) — لأن الشكوى كانت أن
- * المكتب مضيّق وأن الشخصيات صغيرة.
+ * ⚠️ الصفّ الخلفي ثلاثة مكاتب والأمامي مكتبان، فتُقرأ الغرفة **مساحةً** لها
+ * عمق، ويبقى بين كل محطة وأخرى ممرّ يمشي فيه زميل. والمكاتب أوسع (١٥٠) على
+ * غرفة أضيق (٧٠٠) حتى تكبر الشخصيات (١٢٠) ولا تصغر مع عرض الحاوية.
  */
-const DESK_W = 170;
+const DESK_W = 150;
 const PERSON_W = 66;
 const PERSON_H = 120;
-const SEAT_Y_ARC = [452, 432, 420, 432, 452];
-const SEAT_X_ARC = [100, 300, 500, 700, 900];
+
+const ROWS: { key: string; x: number; y: number }[] = [
+  { key: "library", x: 130, y: 330 },
+  { key: "drafter", x: 350, y: 330 },
+  { key: "inspector", x: 570, y: 330 },
+  { key: "polisher", x: 240, y: 482 },
+  { key: "sealer", x: 460, y: 482 },
+];
 
 function makeGeo(): Geo {
-  const seats = Object.fromEntries(
-    ORDER.map((key, i) => [key, { x: SEAT_X_ARC[i], y: SEAT_Y_ARC[i] }]),
-  ) as Record<string, Seat>;
+  const seats = Object.fromEntries(ROWS.map((row) => [row.key, { x: row.x, y: row.y }])) as Record<string, Seat>;
   return { w: DESIGN_W, seats, desk: DESK_W, k: DESIGN_W / 1000 };
 }
 
@@ -204,11 +203,11 @@ const WANDER: Record<
   string,
   { dx: number; dy: number; seconds: number; delay: number }
 > = {
-  library: { dx: 96, dy: -54, seconds: 21, delay: 0 },
-  drafter: { dx: -78, dy: -16, seconds: 25, delay: 4 },
-  inspector: { dx: -30, dy: -58, seconds: 19, delay: 8 },
-  polisher: { dx: -96, dy: -30, seconds: 23, delay: 2 },
-  sealer: { dx: 92, dy: -50, seconds: 27, delay: 6 },
+  library: { dx: 54, dy: -34, seconds: 21, delay: 0 },
+  drafter: { dx: -46, dy: -12, seconds: 25, delay: 4 },
+  inspector: { dx: 20, dy: -38, seconds: 19, delay: 8 },
+  polisher: { dx: -56, dy: -20, seconds: 23, delay: 2 },
+  sealer: { dx: 58, dy: -26, seconds: 27, delay: 6 },
 };
 
 /** ما يظهر فوق الشخص وهو يعمل — يطابق دوره الفعلي. */
@@ -228,14 +227,12 @@ function progressOf(worker: Worker, completed: Set<string>, activeStage: string)
 }
 
 /**
- * الغرفة الواسعة: جدار بنافذة وساعة ولوح ورفوف، وأرضية مفتوحة فيها ركن قهوة
- * وطاولة اجتماعات ونبتتان — لا صفّ مكاتب ملتصق بجدار.
+ * الغرفة: جدار بنافذة وساعة ولوح ورفوف، وأرضية مفتوحة بصفّين وممرّ، ونبتتان
+ * وركن صغير على كل طرف — لا صفّ مكاتب ملتصق بجدار.
  */
 function RoomArt({ geo }: { geo: Geo }) {
-  const { w, k } = geo;
-  const shelfX = w - 300 * k;
-  const shelfW = 268 * k;
-  const books = Math.max(6, Math.round(12 * k));
+  const { w } = geo;
+  const books = 11;
   return (
     <svg
       className="lb-room2__art"
@@ -243,34 +240,33 @@ function RoomArt({ geo }: { geo: Geo }) {
       aria-hidden="true"
       focusable="false"
     >
-      {/* الجدار */}
-      <rect x="0" y="0" width={w} height="130" fill="#FAFAFA" />
-      <rect x="0" y="128" width={w} height="3" fill="#E5E7EB" />
-      <rect x="0" y="131" width={w} height="12" fill="#000" opacity="0.025" />
+      <rect x="0" y="0" width={w} height="128" fill="#FAFAFA" />
+      <rect x="0" y="126" width={w} height="3" fill="#E5E7EB" />
+      <rect x="0" y="129" width={w} height="12" fill="#000" opacity="0.03" />
 
       {/* نافذة */}
-      <rect x={54 * k} y="22" width={250 * k} height="84" rx="3" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
-      <line x1={54 * k + (250 * k) / 3} y1="22" x2={54 * k + (250 * k) / 3} y2="106" stroke="#E5E7EB" strokeWidth="2" />
-      <line x1={54 * k + (500 * k) / 3} y1="22" x2={54 * k + (500 * k) / 3} y2="106" stroke="#E5E7EB" strokeWidth="2" />
-      <rect x={58 * k} y="26" width={(250 * k) / 3 - 6} height="76" fill="#FFF7E2" opacity="0.5" />
+      <rect x="22" y="20" width="192" height="86" rx="3" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
+      <line x1="86" y1="20" x2="86" y2="106" stroke="#E5E7EB" strokeWidth="2" />
+      <line x1="150" y1="20" x2="150" y2="106" stroke="#E5E7EB" strokeWidth="2" />
+      <rect x="26" y="24" width="58" height="78" fill="#FFF7E2" opacity="0.5" />
 
       {/* ساعة */}
-      <circle cx={352 * k} cy="64" r="21" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="2.5" />
-      <path d={`M${352 * k} 64 L${352 * k} 51 M${352 * k} 64 L${352 * k + 10} 69`} stroke="#111111" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="258" cy="62" r="19" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="2.5" />
+      <path d="M258 62 L258 50 M258 62 L267 67" stroke="#111111" strokeWidth="2" strokeLinecap="round" />
 
       {/* لوح الأدلة */}
-      <rect x={412 * k} y="20" width={180 * k} height="88" rx="3" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
-      <path d={`M${412 * k + 16} 44 H${412 * k + 106} M${412 * k + 16} 60 H${412 * k + 160} M${412 * k + 16} 76 H${412 * k + 128}`} stroke="#E5E7EB" strokeWidth="3" strokeLinecap="round" />
-      <rect x={412 * k + 132} y="34" width="26" height="18" fill="#FDEBC8" stroke="#F5A524" strokeWidth="1" />
+      <rect x="302" y="20" width="148" height="86" rx="3" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
+      <path d="M318 44 H392 M318 60 H432 M318 76 H408" stroke="#E5E7EB" strokeWidth="3" strokeLinecap="round" />
+      <rect x="398" y="34" width="24" height="17" fill="#FDEBC8" stroke="#F5A524" strokeWidth="1" />
 
       {/* رفوف الكتب */}
-      <rect x={shelfX} y="12" width={shelfW} height="106" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
-      <line x1={shelfX} y1="65" x2={shelfX + shelfW} y2="65" stroke="#D6D8DA" strokeWidth="3" />
+      <rect x="478" y="12" width="200" height="106" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="3" />
+      <line x1="478" y1="65" x2="678" y2="65" stroke="#D6D8DA" strokeWidth="3" />
       {Array.from({ length: books }, (_, n) => (
-        <rect key={`a${n}`} x={shelfX + 12 + n * ((shelfW - 24) / books)} y={26 + (n % 3) * 3} width={Math.max(9, (shelfW - 24) / books - 7)} height={34 - (n % 3) * 3} fill={n % 4 === 0 ? "#F5A524" : "#E5E7EB"} stroke="#C9CCD0" strokeWidth="0.8" />
+        <rect key={`a${n}`} x={490 + n * 16.4} y={26 + (n % 3) * 3} width={10} height={34 - (n % 3) * 3} fill={n % 4 === 0 ? "#F5A524" : "#E5E7EB"} stroke="#C9CCD0" strokeWidth="0.8" />
       ))}
       {Array.from({ length: books - 1 }, (_, n) => (
-        <rect key={`b${n}`} x={shelfX + 16 + n * ((shelfW - 24) / (books - 1))} y={76 + (n % 2) * 4} width={Math.max(9, (shelfW - 24) / (books - 1) - 7)} height={34 - (n % 2) * 4} fill={n % 3 === 1 ? "#FDEBC8" : "#F4F4F3"} stroke="#C9CCD0" strokeWidth="0.8" />
+        <rect key={`b${n}`} x={494 + n * 16.4} y={76 + (n % 2) * 4} width={10} height={34 - (n % 2) * 4} fill={n % 3 === 1 ? "#FDEBC8" : "#F4F4F3"} stroke="#C9CCD0" strokeWidth="0.8" />
       ))}
 
       {/* الأرضية */}
@@ -279,46 +275,38 @@ function RoomArt({ geo }: { geo: Geo }) {
           <path d="M0 27.7 L48 0 L96 27.7 L48 55.4 Z" fill="none" stroke="#111111" strokeOpacity="0.05" strokeWidth="1" />
         </pattern>
       </defs>
-      <rect x="0" y="142" width={w} height={STAGE_H - 142} fill="#F4F4F3" />
-      <rect x="0" y="142" width={w} height={STAGE_H - 142} fill="url(#lb-floor-grid)" />
-      <ellipse cx={w / 2} cy="352" rx={w * 0.47} ry="92" fill="#FFFFFF" opacity="0.5" />
-
-      {/* ركن القهوة — يسار */}
-      <g>
-        <ellipse cx="118" cy="252" rx="46" ry="13" fill="#111111" opacity="0.05" />
-        <ellipse cx="118" cy="242" rx="46" ry="14" fill="#FFFFFF" stroke="#E1E3E5" strokeWidth="1.5" />
-        <rect x="112" y="200" width="12" height="30" rx="3" fill="#EDEFEF" stroke="#E1E3E5" strokeWidth="1" />
-        <ellipse cx="118" cy="198" rx="15" ry="5" fill="#FFFFFF" stroke="#E1E3E5" strokeWidth="1.2" />
-        <ellipse cx="118" cy="197" rx="9" ry="3" fill="#8A5A00" opacity="0.25" />
-        <ellipse cx="74" cy="262" rx="15" ry="6" fill="#F7F7F6" stroke="#E1E3E5" strokeWidth="1.2" />
-        <ellipse cx="164" cy="262" rx="15" ry="6" fill="#F7F7F6" stroke="#E1E3E5" strokeWidth="1.2" />
-        <ellipse cx="88" cy="236" rx="6" ry="2.4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1" />
-        <ellipse cx="146" cy="238" rx="6" ry="2.4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1" />
-      </g>
-
-      {/* طاولة الاجتماعات — يمين */}
-      <g>
-        <ellipse cx="842" cy="268" rx="72" ry="20" fill="#111111" opacity="0.05" />
-        <ellipse cx="842" cy="256" rx="72" ry="22" fill="#FFFFFF" stroke="#E1E3E5" strokeWidth="1.5" />
-        <ellipse cx="842" cy="256" rx="52" ry="15" fill="#F7F7F6" stroke="#EDEFEF" strokeWidth="1" />
-        <rect x="806" y="240" width="26" height="16" rx="2" fill="#FCFCFB" stroke="#E1E3E5" strokeWidth="1" />
-        <rect x="852" y="246" width="24" height="15" rx="2" fill="#FCFCFB" stroke="#E1E3E5" strokeWidth="1" />
-        <ellipse cx="784" cy="232" rx="16" ry="7" fill="#F1F2F2" stroke="#E1E3E5" strokeWidth="1.2" />
-        <ellipse cx="900" cy="232" rx="16" ry="7" fill="#F1F2F2" stroke="#E1E3E5" strokeWidth="1.2" />
-        <ellipse cx="786" cy="284" rx="16" ry="7" fill="#F1F2F2" stroke="#E1E3E5" strokeWidth="1.2" />
-        <ellipse cx="898" cy="284" rx="16" ry="7" fill="#F1F2F2" stroke="#E1E3E5" strokeWidth="1.2" />
-      </g>
+      <rect x="0" y="140" width={w} height={STAGE_H - 140} fill="#F4F4F3" />
+      <rect x="0" y="140" width={w} height={STAGE_H - 140} fill="url(#lb-floor-grid)" />
+      <ellipse cx="350" cy="372" rx="318" ry="112" fill="#FFFFFF" opacity="0.5" />
 
       {/* نبتتان على الطرفين */}
       <g>
-        <rect x="12" y="300" width="30" height="34" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1.5" />
-        <path d="M27 300 C12 278 16 258 27 248 C38 258 42 278 27 300 Z" fill="#C9CCD0" />
-        <path d="M27 300 C44 284 54 276 58 264 C44 266 32 278 27 300 Z" fill="#E5E7EB" />
+        <rect x="14" y="240" width="30" height="32" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1.5" />
+        <path d="M29 240 C14 220 18 200 29 190 C40 200 44 220 29 240 Z" fill="#C9CCD0" />
+        <path d="M29 240 C46 226 56 218 60 206 C46 208 34 220 29 240 Z" fill="#E5E7EB" />
       </g>
       <g>
-        <rect x="958" y="304" width="30" height="34" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1.5" />
-        <path d="M973 304 C958 282 962 262 973 252 C984 262 988 282 973 304 Z" fill="#C9CCD0" />
-        <path d="M973 304 C990 288 1000 280 1004 268 C990 270 978 282 973 304 Z" fill="#E5E7EB" />
+        <rect x="656" y="240" width="30" height="32" rx="4" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1.5" />
+        <path d="M671 240 C656 220 660 200 671 190 C682 200 686 220 671 240 Z" fill="#C9CCD0" />
+        <path d="M671 240 C688 226 698 218 702 206 C688 208 676 220 671 240 Z" fill="#E5E7EB" />
+      </g>
+
+      {/* ركن صغير أمام اليسار */}
+      <g>
+        <ellipse cx="58" cy="470" rx="38" ry="12" fill="#111111" opacity="0.05" />
+        <ellipse cx="58" cy="462" rx="38" ry="13" fill="#FFFFFF" stroke="#E1E3E5" strokeWidth="1.5" />
+        <ellipse cx="58" cy="461" rx="13" ry="5" fill="#8A5A00" opacity="0.2" />
+        <ellipse cx="58" cy="461" rx="8" ry="3" fill="#FFFFFF" stroke="#D6D8DA" strokeWidth="1" />
+      </g>
+
+      {/* ركن صغير أمام اليمين */}
+      <g>
+        <ellipse cx="624" cy="492" rx="46" ry="14" fill="#111111" opacity="0.05" />
+        <ellipse cx="624" cy="482" rx="46" ry="15" fill="#FFFFFF" stroke="#E1E3E5" strokeWidth="1.5" />
+        <rect x="600" y="462" width="26" height="15" rx="2" fill="#FCFCFB" stroke="#E1E3E5" strokeWidth="1" />
+        <rect x="632" y="468" width="24" height="14" rx="2" fill="#FCFCFB" stroke="#E1E3E5" strokeWidth="1" />
+        <ellipse cx="572" cy="472" rx="15" ry="6" fill="#F1F2F2" stroke="#E1E3E5" strokeWidth="1.2" />
+        <ellipse cx="676" cy="472" rx="15" ry="6" fill="#F1F2F2" stroke="#E1E3E5" strokeWidth="1.2" />
       </g>
     </svg>
   );
@@ -339,8 +327,8 @@ function Furniture({ geo, phases }: { geo: Geo; phases: Record<string, Phase> })
   const { seats, desk } = geo;
   const DEPTH = Math.round(desk * 0.13);
   const HALF = DEPTH / 2;
-  const DESK_H = 40;
-  const PART_H = 72;
+  const DESK_H = 34;
+  const PART_H = 62;
   const PART_W = 14;
 
   return (
@@ -597,7 +585,7 @@ const SCENE_CSS = `
 .lb-office-scene__clock svg{width:13px;height:13px;color:var(--lb-os-accent)}
 
 .lb-room2{direction:ltr;position:relative;margin-block-start:12px;border:1px solid var(--lb-os-line);border-radius:14px;overflow-x:auto;overflow-y:hidden;background:var(--lb-os-floor)}
-.lb-room2__frame{position:relative;margin-inline:auto;direction:ltr}
+.lb-room2__frame{position:relative;margin-inline:auto;direction:ltr;overflow:hidden;border-radius:12px}
 .lb-room2__stage{position:absolute;inset-block-start:0;inset-inline-start:0;transform-origin:top left;direction:ltr}
 .lb-room2__art{position:absolute;inset:0;width:100%;height:100%;display:block}
 
@@ -627,9 +615,7 @@ const SCENE_CSS = `
 
 
 
-.lb-office-plates{position:relative;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-block-start:10px}
-@media(max-width:860px){.lb-office-plates{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:460px){.lb-office-plates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lb-office-plates{position:relative;z-index:6;display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin-block-start:10px}
 .lb-plate{position:relative;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:inherit;background:var(--lb-os-white);border:1px solid var(--lb-os-line);border-radius:10px;padding:7px 8px 8px;box-shadow:0 1px 2px rgba(17,17,17,.05);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;direction:rtl}
 .lb-plate:hover,.lb-plate:focus-visible{transform:translateY(-2px);border-color:#D6D8DA;box-shadow:0 6px 14px rgba(17,17,17,.1)}
 .lb-plate:focus-visible{outline:2px solid var(--lb-os-ink);outline-offset:3px}
