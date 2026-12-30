@@ -36,12 +36,12 @@ const assignment: Record<string, string> = {
 
 // مواضع الاختصاصيين على اللوحة المرسومة: نسبة من عرض اللوحة وارتفاعها.
 const SPOTS: Array<{ key: string; x: number; y: number }> = [
-  { key: "library", x: 10.5, y: 59 },
-  { key: "drafter", x: 27, y: 47 },
-  { key: "inspector", x: 38.5, y: 42 },
-  { key: "contract_counsel", x: 58.5, y: 47 },
-  { key: "litigation_strategist", x: 64.5, y: 41 },
-  { key: "mail_courier", x: 73, y: 57 },
+  { key: "library", x: 10.5, y: 64 },
+  { key: "drafter", x: 27, y: 52 },
+  { key: "inspector", x: 38.5, y: 47 },
+  { key: "contract_counsel", x: 58.5, y: 52 },
+  { key: "litigation_strategist", x: 64.5, y: 46 },
+  { key: "mail_courier", x: 73, y: 62 },
 ];
 
 export function OfficeIllustrated() {

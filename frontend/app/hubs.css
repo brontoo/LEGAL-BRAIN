@@ -302,7 +302,7 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
   background: radial-gradient(circle, rgba(255, 206, 130, .5), rgba(255, 190, 110, 0) 68%); }
 .lb-lamp[data-state="idle"], .lb-lamp[data-state="stale"] { opacity: .16; }
 .lb-hotspot { position: absolute; transform: translate(-50%, -50%); width: clamp(40px, 5.4%, 78px); aspect-ratio: 1;
-  border-radius: 50%; border: 1px solid rgba(255, 240, 214, .5); background: rgba(20, 18, 16, .16);
+  border-radius: 50%; border: 1px solid rgba(255, 240, 214, .22); background: rgba(255, 236, 200, .06);
   cursor: pointer; transition: background .18s, border-color .18s, box-shadow .18s; }
 .lb-hotspot:hover, .lb-hotspot:focus-visible { background: rgba(255, 236, 200, .26); border-color: #fff3dc;
   box-shadow: 0 0 0 6px rgba(255, 236, 200, .16); outline: none; }
