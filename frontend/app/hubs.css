@@ -224,4 +224,4 @@ html[lang=ar] .lb-desk-samples p { line-height:1.95; }
 .lb-office-load { color: var(--lb-muted); font-size: .82rem; margin: 0 0 10px; }
 .lb-employee-work { display: grid; gap: 2px; margin-block-start: 6px; }
 .lb-employee-work span { font-size: .72rem; font-weight: 650; color: var(--lb-ink); }
-.lb-employee-work small { font-size: .7rem; color: var(--lb-muted); line-height: 1.6; }
+.lb-employee-work small { display: block; font-size: .7rem; color: var(--lb-muted); line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }

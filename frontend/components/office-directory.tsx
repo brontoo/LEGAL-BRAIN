@@ -109,7 +109,9 @@ export function OfficeDirectory({ employee, scoped }: { employee?: Employee; sco
               {!!work[key].blocked && t([` · ${work[key].blocked} overdue`, ` · ${work[key].blocked} متأخر`])}
               {work[key].stale && t([" · stale", " · بيانات قديمة"])}
             </span>
-            {work[key].samples.slice(0, 2).map(title => <small key={title} dir="auto">{title}</small>)}
+            {work[key].samples.slice(0, 2).map(title => <small key={title} dir="auto" title={title}>
+              {title.length > 58 ? title.slice(0, 58) + "…" : title}
+            </small>)}
           </div>}
         </div><ChevronRight size={17} className="lb-arrow" aria-hidden/>
       </Link>)}
