@@ -297,8 +297,8 @@ export function OfficeRoom() {
       box(0.5, 0.06, 0.5, plain("#7d6a52", 0.9), 9.3, 1.06, 2.3);
       chair(8.4, 1.35);
       const secretary = person("#5c4a6b", 8.4, 1.3, true);
-      label("الاستقبال", 7.3, 2.3, 2.1, 3.4, 0, 68);
-      box(3.6, 0.1, 0.1, dark, 7.3, 2.55, 2.1);
+      // لافتة الاستقبال على وجه المكتب نفسه: اللافتة المعلّقة كانت تحجب حجرة المدير في العمق.
+      label("الاستقبال", 8.4, 0.62, 2.83, 2.4, 0, 60);
       plant(11.2, 4.6, 1.15);
       box(0.5, 1.3, 0.5, plain("#dfe3e6", 0.6), 11.2, 0.65, 0.4);
       box(0.34, 0.5, 0.34, plain("#8fa9bd", 0.4), 11.2, 1.4, 0.4);
@@ -386,13 +386,18 @@ export function OfficeRoom() {
       box(0.14, 3.2, 0.14, dark, 5.3, 1.6, -4.05);
       box(0.14, 3.2, 0.14, dark, 11.9, 1.6, -4.05);
       label("مكتب المدير / أحمد عيد", 8.6, 3.62, -3.98, 4.4, 0, 54);
-      box(3.6, 0.1, 1.6, wood, 9.4, 1.02, -6.5);
-      box(3.6, 0.95, 0.16, wood, 9.4, 0.5, -7.2);
-      box(0.7, 0.44, 0.06, plain("#2f3a44", 0.5), 8.1, 1.3, -6.7);
-      box(0.5, 0.06, 0.5, plain("#7d6a52", 0.9), 10.4, 1.1, -6.6);
+      const directorZone = new THREE.Group();
+      scene.add(directorZone);
+      const dbox = (w: number, h: number, d: number, material: import("three").Material, x: number, y: number, z: number) =>
+        directorZone.add(box(w, h, d, material, x, y, z));
+      dbox(3.6, 0.1, 1.6, wood, 9.4, 1.02, -6.5);
+      dbox(3.6, 0.95, 0.16, wood, 9.4, 0.5, -7.2);
+      dbox(0.7, 0.44, 0.06, plain("#2f3a44", 0.5), 8.1, 1.3, -6.7);
+      dbox(0.5, 0.06, 0.5, plain("#7d6a52", 0.9), 10.4, 1.1, -6.6);
       chair(9.9, -7.6);
       const director = person("#2f3a44", 9.9, -7.45, true);
       director.rotation.y = 0.18;
+      directorZone.add(director);
       const directorPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.37),
         new THREE.MeshBasicMaterial({ map: (() => {
           const map = new THREE.CanvasTexture(signTexture("أحمد عيد", 66));
@@ -408,6 +413,13 @@ export function OfficeRoom() {
       let pitch = 0.3;
       let radius = 15.5;
       const target = new THREE.Vector3(0.4, 1.15, -2.4);
+      // رابط مباشر لحجرة المدير: /office-3d?focus=director
+      if (new URLSearchParams(window.location.search).get("focus") === "director") {
+        target.set(9.4, 1.25, -6.2);
+        radius = 6.2;
+        pitch = 0.2;
+        yaw = 0.02;
+      }
       const place = () => {
         camera.position.set(
           target.x + Math.sin(yaw) * radius * Math.cos(pitch),
@@ -451,7 +463,16 @@ export function OfficeRoom() {
         pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
         raycaster.setFromCamera(pointer, camera);
         const hit = raycaster.intersectObjects(staff.map(item => item.group), true)[0];
-        if (!hit) return;
+        if (!hit) {
+          // الضغط على مكتب المدير يقرّب من الحجرة، بلا لوحة: هو ليس اختصاصياً.
+          const deskHit = raycaster.intersectObjects([directorZone], true)[0];
+          if (!deskHit) return;
+          target.set(9.4, 1.25, -6.2);
+          radius = 6.2;
+          pitch = Math.min(pitch, 0.22);
+          place();
+          return;
+        }
         const owner = staff.find(item => {
           let node: import("three").Object3D | null = hit.object;
           while (node) {
