@@ -146,8 +146,8 @@ export function OfficeDirectory({ employee, scoped }: { employee?: Employee; sco
         <div><h2>{registry[key].name[locale]}</h2><p>{registry[key].role[locale]}</p>
           {work[key] && <div className="lb-employee-work">
             <span className="lb-state" data-state={work[key].state}>
+              {!!work[key].active && <em>{`${work[key].active} · `}</em>}
               {t(stateWords[work[key].state ?? "idle"])}
-              {!!work[key].active && <em>{t([` · ${work[key].active}`, ` · ${work[key].active}`])}</em>}
             </span>
             {work[key].task && <small dir="auto" title={work[key].task}>{shorten(work[key].task)}</small>}
           </div>}

@@ -1,4 +1,7 @@
 import { OfficeDirectory } from "@/components/office-directory";
-export default function Office() {
-  return <OfficeDirectory scoped={false} />;
+import { workspaceProfile } from "@/lib/workspace-profile";
+
+export default async function Office() {
+  const { scope } = await workspaceProfile();
+  return <OfficeDirectory scoped={!!scope?.entity} />;
 }
