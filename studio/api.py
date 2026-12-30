@@ -79,7 +79,7 @@ class Task(Strict):
 class Export(Strict):
     version: UUID
     comparison_base: UUID | None = None
-    format: Literal["docx", "pdf"]
+    format: Literal["docx", "pdf", "xlsx"]
     mode: Literal["review", "clean", "annotated", "evidence", "comparison", "tracked"]
 
 

@@ -11,7 +11,8 @@ from .domain import Block, Run
 
 FONTS = Path(__file__).resolve().parents[1] / "frontend/app/fonts"
 BIDI_TOKEN = re.compile(r"(?:[A-Z]{2,5}\s+)?[0-9]+(?:[.,/:-][0-9]+)+")
-FORMATS = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+FORMATS = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+           "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
 DRAFT = {"ar": "مسودّة داخلية للمراجعة البشرية", "en": "INTERNAL REVIEW DRAFT"}
 
 
@@ -60,6 +61,8 @@ def render(draft, title, language, mode, format, findings=(), before=None):
     diff = comparison(before.blocks, draft.blocks) if before else None
     text = [*draft.blocks, *appendix(draft, findings, mode, diff)] if mode not in ("clean", "tracked") else draft.blocks
     banner = "" if mode == "clean" else (DRAFT[language] if language in DRAFT else " / ".join(DRAFT.values()))
+    if format == "xlsx":
+        return make_xlsx(draft.blocks, title, language, banner)
     if format == "docx":
         file = make_docx(text, title, language, banner, diff if mode == "tracked" else None)
     else:
@@ -286,3 +289,104 @@ def original_page(content, mime, number):
         page = doc[number-1]
         scale = min(1.2, 1450/max(page.rect.height,page.rect.width))
         return page.get_pixmap(matrix=pymupdf.Matrix(scale,scale),alpha=False,annots=False).tobytes("png")
+
+
+#: قيمة الخلية: رقمٌ إن كان رقماً، ونصٌّ إن لم يكن.
+#:
+#: ⚠️ والتحويل إلى رقم مقصود: بلا أرقامٍ حقيقية لا معنى لصيغة `SUM`، والورقة
+#:    تصير جدولاً ملوّناً لا ورقة عمل. والفاصلات والأرقام العربية-الهندية
+#:    تُطبَّع أولاً، وإلا صار «١٠٠٬٠٠٠» نصّاً.
+def _cell_value(raw):
+    text = str(raw if raw is not None else "").strip()
+    if not text:
+        return None
+    digits = text.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
+    cleaned = digits.replace("٬", "").replace(",", "").replace(" ", "")
+    cleaned = cleaned.replace("٪", "%")
+    try:
+        if cleaned.endswith("%"):
+            return float(cleaned[:-1]) / 100
+        return float(cleaned)
+    except ValueError:
+        return text
+
+
+def _numeric_columns(rows):
+    """أعمدة الجدول التي تحمل أرقاماً في صفوفها كلها — هي وحدها ما يُجمع."""
+    width = max((len(row) for row in rows), default=0)
+    columns = []
+    for index in range(width):
+        values = [row[index] if index < len(row) else "" for row in rows[1:]]
+        numbers = [_cell_value(value) for value in values]
+        if values and all(isinstance(value, float) for value in numbers):
+            columns.append(index)
+    return columns
+
+
+def make_xlsx(blocks, title, language, banner):
+    """مصنّف Excel من المسودّة: النصّ في ورقة، وكل جدول في ورقةٍ بصيغٍ حقيقية.
+
+    ⚠️ **والصيغ لا القيم**: صفّ الإجمالي يُكتب `=SUM(...)` لا مجموعاً محسوباً هنا،
+    وورقة الملخص تشير إلى أوراق الجداول بصيغٍ أيضاً. السبب أنّ المحامي يفتح
+    الملف ليعمل فيه: القيمة المحسوبة سلفاً تصير حجراً لا يُحدَّث إذا عدّل صفاً.
+    """
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font
+    from openpyxl.utils import get_column_letter
+
+    arabic = language != "en"
+    book = Workbook()
+    text_sheet = book.active
+    text_sheet.title = "المستند" if arabic else "Document"
+    text_sheet.sheet_view.rightToLeft = arabic
+    text_sheet.cell(row=1, column=1, value=title).font = Font(bold=True, size=14)
+    line = 2
+    if banner:
+        text_sheet.cell(row=line, column=1, value=banner)
+        line += 1
+    tables = []
+    for block in blocks:
+        if block.kind == "table" and block.rows:
+            tables.append(block)
+            text_sheet.cell(row=line, column=1,
+                            value=f"[{(block.label or '')} — {'ورقة' if arabic else 'sheet'} {len(tables)}]")
+            line += 1
+        elif (block.text or "").strip():
+            cell = text_sheet.cell(row=line, column=1, value=block.text)
+            cell.alignment = Alignment(wrap_text=True, vertical="top", horizontal="right" if arabic else "left")
+            line += 1
+    text_sheet.column_dimensions["A"].width = 90
+
+    summary = book.create_sheet("الملخص" if arabic else "Summary")
+    summary.sheet_view.rightToLeft = arabic
+    summary.append(["الجدول" if arabic else "Table", "الصفوف" if arabic else "Rows",
+                    "الأعمدة المجموعة" if arabic else "Summed columns"])
+    for index, block in enumerate(tables, start=1):
+        name = ("جدول %d" % index) if arabic else ("Table %d" % index)
+        sheet = book.create_sheet(name)
+        sheet.sheet_view.rightToLeft = arabic
+        for row in block.rows:
+            sheet.append([_cell_value(value) for value in row])
+        summed = _numeric_columns(block.rows)
+        if block.rows and summed:
+            last = len(block.rows)
+            total_row = len(block.rows) + 1
+            sheet.cell(row=total_row, column=1,
+                       value="الإجمالي" if arabic else "Total").font = Font(bold=True)
+            for column in summed:
+                letter = get_column_letter(column + 1)
+                cell = sheet.cell(row=total_row, column=column + 1, value=f"=SUM({letter}2:{letter}{last})")
+                cell.font = Font(bold=True)
+        for column in range(1, max((len(row) for row in block.rows), default=1) + 1):
+            sheet.column_dimensions[get_column_letter(column)].width = 22
+        summary.append([name, f"=COUNTA('{name}'!A2:A{max(len(block.rows), 2)})",
+                        ", ".join(get_column_letter(column + 1) for column in summed) or "—"])
+    summary.column_dimensions["A"].width = 24
+    summary.column_dimensions["B"].width = 12
+    summary.column_dimensions["C"].width = 20
+
+    import io
+
+    buffer = io.BytesIO()
+    book.save(buffer)
+    return buffer.getvalue()
