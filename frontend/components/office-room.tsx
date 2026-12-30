@@ -160,7 +160,7 @@ export function OfficeRoom() {
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 0.88;
       host.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
@@ -169,8 +169,8 @@ export function OfficeRoom() {
 
       const camera = new THREE.PerspectiveCamera(48, host.clientWidth / host.clientHeight, 0.1, 140);
 
-      scene.add(new THREE.HemisphereLight("#ffffff", "#b9b1a2", 0.6));
-      const sun = new THREE.DirectionalLight("#fff3df", 2.1);
+      scene.add(new THREE.HemisphereLight("#ffffff", "#a89a86", 0.34));
+      const sun = new THREE.DirectionalLight("#ffe9c8", 2.0);
       sun.position.set(6, 12, 8);
       sun.castShadow = true;
       sun.shadow.mapSize.set(2048, 2048);
@@ -183,7 +183,7 @@ export function OfficeRoom() {
       sun.shadow.bias = -0.0004;
       sun.shadow.normalBias = 0.02;
       scene.add(sun);
-      const fill = new THREE.DirectionalLight("#eaf0ff", 0.35);
+      const fill = new THREE.DirectionalLight("#e6eefc", 0.22);
       fill.position.set(-7, 6, -6);
       scene.add(fill);
       // انعكاس محيطي حقيقي (غرفة استوديو مبنية داخل three نفسه): يعطي الخامات لمعاناً وحياة.
@@ -192,7 +192,7 @@ export function OfficeRoom() {
           const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
           const pmrem = new THREE.PMREMGenerator(renderer);
           scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-          scene.environmentIntensity = 0.5;
+          scene.environmentIntensity = 0.32;
         } catch {
           // البيئة تحسين لا شرط: الغرفة تُرسم بدونها.
         }
@@ -211,7 +211,7 @@ export function OfficeRoom() {
       carpetTexture.repeat.set(7, 5);
       carpetTexture.colorSpace = THREE.SRGBColorSpace;
       const carpet = new THREE.MeshStandardMaterial({ map: carpetTexture, roughness: 1 });
-      const wall = plain("#f4f1ea", 0.98);
+      const wall = plain("#e7e0d3", 0.95);
       const dark = plain("#4b3a2c");
       const metal = new THREE.MeshStandardMaterial({ color: "#8d9096", roughness: 0.45, metalness: 0.35 });
       const glass = new THREE.MeshStandardMaterial({
