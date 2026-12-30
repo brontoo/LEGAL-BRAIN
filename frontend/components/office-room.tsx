@@ -224,8 +224,8 @@ export function OfficeRoom() {
 
       const staff: Figure[] = [];
       DESKS.forEach((desk, index) => {
-        const person = figure(["#43536b", "#6b4f7a", "#8a6a3f"][index % 3], desk.x, desk.z + 0.9, true);
-        staff.push({ group: person, base: desk.z + 0.9, phase: index * 1.7 });
+        const person = figure(["#43536b", "#6b4f7a", "#8a6a3f"][index % 3], desk.x, desk.z - 0.85, true);
+        staff.push({ group: person, base: desk.z - 0.85, phase: index * 1.7 });
       });
       const secretary = figure("#7a5a86", 7.6, 7.3, true);
       const waiter = figure("#8a5a3f", -7.4, 4.6, false);
@@ -237,8 +237,8 @@ export function OfficeRoom() {
       const pointer = new THREE.Vector2();
       let dragStart: { x: number; y: number } | null = null;
       let yaw = 0.06;
-      let pitch = 0.1;
-      const radius = 11.5;
+      let pitch = 0.16;
+      const radius = 13.5;
 
       const place = () => {
         camera.position.set(
