@@ -267,3 +267,4 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
 @keyframes lb-fade { from { opacity:0 } to { opacity:1 } }
 @keyframes lb-slide { from { transform:translateX(-14px); opacity:0 } to { transform:none; opacity:1 } }
 @media (prefers-reduced-motion:reduce) { .lb-drawer, .lb-drawer-scrim { animation:none } }
+.lb-employee .lb-arrow { width:17px; height:17px; flex:none; }

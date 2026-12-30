@@ -71,7 +71,7 @@ const stepWords: Record<string, readonly [string, string]> = {
 const shorten = (text: string, size = 58) => (text.length > size ? text.slice(0, size) + "…" : text);
 
 /** حالة العمل الحقيقية لكل اختصاصي — تأتي من قاعدة البيانات، ولا تُختلق. */
-function useWorkStatus() {
+function useWorkStatus(detailed: boolean) {
   const [work, setWork] = useState<Record<string, AgentStatus>>({});
   useEffect(() => {
     if (DEMO_MODE) return;
@@ -80,11 +80,14 @@ function useWorkStatus() {
       .then(response => (response.ok ? response.json() : null))
       .then((payload: { agents?: AgentStatus[] } | null) => {
         if (!payload?.agents) return;
-        setWork(Object.fromEntries(payload.agents.map(item => [item.agent, item])));
+        // The shared anonymous identity gets state and counts only: titles and
+        // samples are the owner's work, so they are dropped before they render.
+        setWork(Object.fromEntries(payload.agents.map(item => [item.agent, detailed ? item
+          : { ...item, task: null, samples: [] }])));
       })
       .catch(() => { /* no session: the directory stands on its own */ });
     return () => controller.abort();
-  }, []);
+  }, [detailed]);
   return work;
 }
 
@@ -92,7 +95,7 @@ export function OfficeDirectory({ employee, scoped }: { employee?: Employee; sco
   const t = useWords();
   const locale = useWorkspaceLocale();
   const keys = Object.keys(registry) as Employee[];
-  const work = useWorkStatus();
+  const work = useWorkStatus(scoped);
   const [selected, setSelected] = useState<Employee | null>(null);
   const [focus, setFocus] = useState(false);
   const open = Object.values(work).reduce((total, item) => total + item.active, 0);
