@@ -65,7 +65,7 @@ function carpetDraw(ctx: CanvasRenderingContext2D, size: number) {
   ctx.fillStyle = "#d6cec0";
   ctx.fillRect(0, 0, size, size);
   for (let dot = 0; dot < 900; dot += 1) {
-    ctx.fillStyle = dot % 3 ? "rgba(255,255,255,.22)" : "rgba(120,110,96,.16)";
+    ctx.fillStyle = dot % 3 ? "rgba(255,255,255,.09)" : "rgba(120,110,96,.08)";
     ctx.fillRect((dot * 37) % size, (dot * 61) % size, 2, 2);
   }
 }
@@ -251,6 +251,31 @@ export function OfficeRoom() {
         const hair = new THREE.Mesh(new THREE.SphereGeometry(0.195, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2.1), plain("#2c2622", 0.9));
         hair.position.y = seated ? 1.25 : 1.53;
         group.add(hair);
+        // وجه كامل: عينان وحاجبان وأنف وفم، لا كرة صمّاء
+        const headY = seated ? 1.24 : 1.52;
+        const eyeWhite = plain("#fbfaf7", 0.5);
+        const pupil = plain("#2b2622", 0.4);
+        [-1, 1].forEach(side => {
+          const white = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), eyeWhite);
+          white.position.set(side * 0.07, headY + 0.03, 0.165);
+          group.add(white);
+          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.019, 8, 6), pupil);
+          dot.position.set(side * 0.07, headY + 0.03, 0.19);
+          group.add(dot);
+          const brow = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.014, 0.02), plain("#3a2f28", 0.9));
+          brow.position.set(side * 0.072, headY + 0.085, 0.175);
+          group.add(brow);
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 6), skin);
+          ear.position.set(side * 0.185, headY + 0.01, 0);
+          group.add(ear);
+        });
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.07, 8), skin);
+        nose.rotation.x = Math.PI / 2;
+        nose.position.set(0, headY - 0.01, 0.19);
+        group.add(nose);
+        const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.016, 0.02), plain("#8a4b45", 0.85));
+        mouth.position.set(0, headY - 0.085, 0.175);
+        group.add(mouth);
         group.position.set(x, 0, z);
         scene.add(group);
         return group;
@@ -306,9 +331,15 @@ export function OfficeRoom() {
       // ── مكاتب الاختصاصيين ────────────────────────────────────────────────
       const staff: Figure[] = [];
       DESKS.forEach((desk, index) => {
-        box(2.5, 0.08, 1.25, wood, desk.x, 1.0, desk.z);
+        box(2.5, 0.09, 1.25, wood, desk.x, 1.0, desk.z);
+        box(2.56, 0.05, 1.31, dark, desk.x, 1.05, desk.z);
         box(0.1, 0.95, 1.15, wood, desk.x - 1.15, 0.5, desk.z);
         box(0.1, 0.95, 1.15, wood, desk.x + 1.15, 0.5, desk.z);
+        box(2.3, 0.62, 0.1, wood, desk.x, 0.68, desk.z + 0.55);
+        box(0.9, 0.2, 0.04, plain("#a87c4e", 0.7), desk.x + 0.4, 0.78, desk.z + 0.61);
+        box(0.28, 0.035, 0.05, metal, desk.x + 0.4, 0.78, desk.z + 0.64);
+        box(0.9, 0.2, 0.04, plain("#a87c4e", 0.7), desk.x + 0.4, 0.52, desk.z + 0.61);
+        box(0.28, 0.035, 0.05, metal, desk.x + 0.4, 0.52, desk.z + 0.64);
         box(0.62, 0.4, 0.05, plain("#2f3a44", 0.5), desk.x - 0.2, 1.24, desk.z - 0.3);
         box(0.44, 0.03, 0.16, plain("#d9d5cc", 0.9), desk.x + 0.55, 1.05, desk.z + 0.18);
         const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.3), plain("#fbfaf6", 1));
@@ -316,8 +347,8 @@ export function OfficeRoom() {
         const entry = registry[desk.key as keyof typeof registry];
         const map = new THREE.CanvasTexture(signTexture(entry?.name?.[locale] ?? desk.key, 64));
         map.colorSpace = THREE.SRGBColorSpace;
-        const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.28), new THREE.MeshBasicMaterial({ map }));
-        add(plate, desk.x, 1.07, desk.z + 0.5).rotation.x = -Math.PI / 2;
+        const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.31), new THREE.MeshBasicMaterial({ map }));
+        add(plate, desk.x - 0.35, 0.7, desk.z + 0.665);
         chair(desk.x, desk.z - 0.95);
         const worker = person(["#39465c", "#4a3a5c", "#5c4a32"][index % 3], desk.x, desk.z - 0.95, true);
         staff.push({ group: worker, phase: index * 1.7, home: { x: desk.x, z: desk.z - 0.95 } });
@@ -337,18 +368,27 @@ export function OfficeRoom() {
       box(0.7, 0.44, 0.06, plain("#2f3a44", 0.5), 9.0, 1.3, -7.1);
       box(0.5, 0.06, 0.5, plain("#7d6a52", 0.9), 10.4, 1.1, -6.6);
       chair(9.4, -7.9);
+      const director = person("#2f3a44", 9.4, -7.8, true);
+      director.rotation.y = Math.PI;
+      const directorPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.37),
+        new THREE.MeshBasicMaterial({ map: (() => {
+          const map = new THREE.CanvasTexture(signTexture("أحمد عيد", 66));
+          map.colorSpace = THREE.SRGBColorSpace;
+          return map;
+        })() }));
+      add(directorPlate, 9.4, 0.7, -6.0);
       plant(11.3, -5.2, 1.3);
       add(new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3), plain("#6f5f4a", 1)), 9.4, 0.02, -6.6).rotation.x = -Math.PI / 2;
 
       // ── الكاميرا: من المدخل، ونظرة تدور بالسحب ────────────────────────────
-      let yaw = 0.05;
-      let pitch = 0.1;
-      const radius = 11.6;
-      const target = new THREE.Vector3(0.6, 1.35, -3.2);
+      let yaw = 0.04;
+      let pitch = 0.3;
+      const radius = 15.5;
+      const target = new THREE.Vector3(0.4, 1.15, -2.4);
       const place = () => {
         camera.position.set(
           target.x + Math.sin(yaw) * radius * Math.cos(pitch),
-          1.55 + Math.sin(pitch) * radius,
+          1.1 + Math.sin(pitch) * radius,
           target.z + Math.cos(yaw) * radius * Math.cos(pitch),
         );
         camera.lookAt(target);
