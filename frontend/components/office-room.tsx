@@ -388,11 +388,11 @@ export function OfficeRoom() {
       label("مكتب المدير / أحمد عيد", 8.6, 3.62, -3.98, 4.4, 0, 54);
       box(3.6, 0.1, 1.6, wood, 9.4, 1.02, -6.5);
       box(3.6, 0.95, 0.16, wood, 9.4, 0.5, -7.2);
-      box(0.7, 0.44, 0.06, plain("#2f3a44", 0.5), 9.0, 1.3, -6.8);
+      box(0.7, 0.44, 0.06, plain("#2f3a44", 0.5), 8.1, 1.3, -6.7);
       box(0.5, 0.06, 0.5, plain("#7d6a52", 0.9), 10.4, 1.1, -6.6);
-      chair(9.4, -7.6);
-      const director = person("#2f3a44", 9.4, -7.5, true);
-      director.rotation.y = 0.12;
+      chair(9.9, -7.6);
+      const director = person("#2f3a44", 9.9, -7.45, true);
+      director.rotation.y = 0.18;
       const directorPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.37),
         new THREE.MeshBasicMaterial({ map: (() => {
           const map = new THREE.CanvasTexture(signTexture("أحمد عيد", 66));
