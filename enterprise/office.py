@@ -97,15 +97,17 @@ def status(access):
             "samples": [],
             "link": LINKS["inspector"],
         }
-    if overdue or upcoming:
+    overdue_count = int(overdue["overdue"]) if overdue else 0
+    upcoming_count = int(upcoming["soon"]) if upcoming else 0
+    if overdue_count or upcoming_count:
         agents["deadline_controller"] = {
             "agent": "deadline_controller",
-            "active": int((overdue["overdue"] if overdue else 0) + (upcoming["soon"] if upcoming else 0)),
+            "active": overdue_count + upcoming_count,
             "next_due": None,
             "last_update": None,
-            "blocked": int(overdue["overdue"]) if overdue else 0,
+            "blocked": overdue_count,
             "samples": [],
-            "overdue": int(overdue["overdue"]) if overdue else 0,
+            "overdue": overdue_count,
             "link": LINKS["deadline_controller"],
         }
     # Staleness is stated, never simulated: a state older than two days is
