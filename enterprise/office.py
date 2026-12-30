@@ -1,0 +1,101 @@
+"""حالة العمل الحقيقية لكل اختصاصي في المكتب.
+
+============================================================================
+لماذا هذا الملف: صفحة المكتب كانت دليل اختصاصيين — صور وأدوار وروابط. وحالة
+العمل الحقيقية (اعتمادات معلقة، مواعيد، متأخرات) كانت في صفحات أخرى، فيسأل
+المحامي «مين شغال على إيه؟» ولا يجد جواباً في المكان الذي يسمّي الموظفين.
+
+⚠️ **ولا تُختلق حالة**: كل رقم هنا من صفٍّ قائم في قاعدة البيانات، وكل قراءة
+    تمرّ بسياسة الصفوف الخاصة بالوحدة المصدر (العرض `ops_source_feed` يعمل
+    بصلاحيات القارئ `security_invoker`)، فلا يظهر للمستخدم عملٌ لا يملك رؤيته.
+    والاختصاصي الذي لا مصدر له لا يُذكر أصلاً — الصمت أصدق من صفرٍ مصطنع.
+"""
+
+#: الوحدة المصدر ← الاختصاصي المسؤول عنها.
+MODULE_OWNERS = {
+    "litigation": "litigation_strategist",
+    "contracts": "contract_counsel",
+    "clm": "contract_counsel",
+    "mail": "mail_courier",
+    "corporate": "corporate_records_officer",
+    "knowledge": "library",
+    "studio": "drafter",
+}
+
+#: روابط الفتح لكل اختصاصي — نفس مسارات صفحة المكتب.
+LINKS = {
+    "library": "/library",
+    "drafter": "/workspace",
+    "inspector": "/operations?view=requests",
+    "contract_counsel": "/contracts?view=office",
+    "litigation_strategist": "/litigation?view=office",
+    "mail_courier": "/mail?view=office",
+    "corporate_records_officer": "/corporate?view=office",
+    "deadline_controller": "/operations",
+}
+
+
+def status(access):
+    """لكل اختصاصي: كم عملاً مفتوحاً، وأقرب استحقاق، وثلاثة عناوين."""
+    scope = access.scope
+    tenant = (scope.organization, scope.entity)
+    with access.transaction() as conn:
+        modules = conn.execute("""
+            select module, count(*) as open_items, min(due) as next_due
+            from legal_brain.ops_source_feed
+            where (org_id, entity_id) = (%s, %s)
+            group by module""", tenant).fetchall()
+        titles = conn.execute("""
+            select module, title from (
+              select module, title, row_number() over (partition by module order by due nulls last, created_at desc) as rank
+              from legal_brain.ops_source_feed
+              where (org_id, entity_id) = (%s, %s)) ranked
+            where rank <= 3""", tenant).fetchall()
+        approvals = conn.execute("""
+            select count(*) as pending from legal_brain.approvals
+            where (org_id, entity_id) = (%s, %s) and status = 'pending'""", tenant).fetchone()
+        overdue = conn.execute("""
+            select count(*) as overdue from legal_brain.ops_items
+            where (org_id, entity_id) = (%s, %s) and due_at < now()
+              and state not in ('done','closed','rejected')""", tenant).fetchone()
+        upcoming = conn.execute("""
+            select count(*) as soon from legal_brain.ops_items
+            where (org_id, entity_id) = (%s, %s) and due_at >= now()
+              and due_at < now() + interval '14 days' and state not in ('done','closed','rejected')""",
+            tenant).fetchone()
+
+    by_module = {row["module"]: row for row in modules}
+    samples = {}
+    for row in titles:
+        samples.setdefault(row["module"], []).append(row["title"])
+
+    agents = {}
+    for module, owner in MODULE_OWNERS.items():
+        row = by_module.get(module)
+        if not row or not row["open_items"]:
+            continue
+        agents[owner] = {
+            "agent": owner,
+            "active": int(row["open_items"]),
+            "next_due": row["next_due"].isoformat() if row["next_due"] else None,
+            "samples": samples.get(module, [])[:3],
+            "link": LINKS.get(owner, "/operations"),
+        }
+    if approvals and approvals["pending"]:
+        agents["inspector"] = {
+            "agent": "inspector",
+            "active": int(approvals["pending"]),
+            "next_due": None,
+            "samples": [],
+            "link": LINKS["inspector"],
+        }
+    if overdue or upcoming:
+        agents["deadline_controller"] = {
+            "agent": "deadline_controller",
+            "active": int((overdue["overdue"] if overdue else 0) + (upcoming["soon"] if upcoming else 0)),
+            "next_due": None,
+            "samples": [],
+            "overdue": int(overdue["overdue"]) if overdue else 0,
+            "link": LINKS["deadline_controller"],
+        }
+    return {"agents": sorted(agents.values(), key=lambda item: -item["active"])}

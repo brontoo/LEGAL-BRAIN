@@ -370,6 +370,13 @@ class MemoryWrite(Payload):
     sources: list[int] = Field(default_factory=list)
 
 
+@router.get("/office/status")
+def office_status():
+    from . import office
+
+    return office.status(current_access.get())
+
+
 @router.get("/memory")
 def memory_entries(limit: int = 50, q: str = ""):
     from . import memory as agent_memory

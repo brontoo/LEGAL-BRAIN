@@ -185,6 +185,7 @@ PLATFORM_ROUTES = (
     ("GET", "/enterprise/audit", "audit.read"),
     ("GET", f"/enterprise/jobs/{ID}", "job.run"),
     ("POST", f"/enterprise/jobs/{ID}/cancel", "job.run"),
+    ("GET", "/enterprise/office/status", "operations.read"),
     ("GET", "/enterprise/memory", "memory.read"),
     ("POST", "/enterprise/memory", "memory.write"),
     ("DELETE", f"/enterprise/memory/{ID}", "memory.write"),

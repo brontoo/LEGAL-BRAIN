@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, ChevronRight, FileCheck2 } from "lucide-react";
 import { DEMO_MODE } from "@/lib/preview";
 import registry from "@/lib/intelligent-office.json";
@@ -40,10 +41,34 @@ function Portrait({ employee, size }: { employee: Employee; size: number }) {
   return <LawyerAvatar id={employee} size={size} className="lb-staff-portrait" />;
 }
 
+type AgentStatus = {
+  agent: string; active: number; next_due: string | null; samples: string[]; link: string;
+};
+
+/** حالة العمل الحقيقية لكل اختصاصي — تأتي من قاعدة البيانات، ولا تُختلق. */
+function useWorkStatus() {
+  const [work, setWork] = useState<Record<string, AgentStatus>>({});
+  useEffect(() => {
+    if (DEMO_MODE) return;
+    const controller = new AbortController();
+    fetch("/api/enterprise/office/status", { cache: "no-store", signal: controller.signal })
+      .then(response => (response.ok ? response.json() : null))
+      .then((payload: { agents?: AgentStatus[] } | null) => {
+        if (!payload?.agents) return;
+        setWork(Object.fromEntries(payload.agents.map(item => [item.agent, item])));
+      })
+      .catch(() => { /* no session: the directory stands on its own */ });
+    return () => controller.abort();
+  }, []);
+  return work;
+}
+
 export function OfficeDirectory({ employee, scoped }: { employee?: Employee; scoped: boolean }) {
   const t = useWords();
   const locale = useWorkspaceLocale();
   const keys = Object.keys(registry) as Employee[];
+  const work = useWorkStatus();
+  const open = Object.values(work).reduce((total, item) => total + item.active, 0);
   if (employee) {
     const member = registry[employee];
     return <div className="lb-page lb-office">
@@ -72,9 +97,17 @@ export function OfficeDirectory({ employee, scoped }: { employee?: Employee; sco
   return <div className="lb-page lb-office">
     <header className="lb-page-head"><div><h1>{t(["Intelligent Law Office","مكتب المحاماة الذكي"])}</h1>
       <p>{t(["Find a specialist and open their authorized legal workflow.","اختر اختصاصيًا وافتح مسار عمله القانوني المصرح به."])}</p></div></header>
+    {open > 0 && <p className="lb-office-load">
+      {t([`${open} open work items across the office.`, `${open} عملاً مفتوحاً في المكتب.`])}
+    </p>}
     <div className="lb-employee-grid">
       {keys.map(key => <Link href={"/office/"+key} className="lb-employee" key={key}>
-        <Portrait employee={key} size={120}/><div><h2>{registry[key].name[locale]}</h2><p>{registry[key].role[locale]}</p></div><ChevronRight size={17} className="lb-arrow" aria-hidden/>
+        <Portrait employee={key} size={120}/><div><h2>{registry[key].name[locale]}</h2><p>{registry[key].role[locale]}</p>
+          {work[key] && <div className="lb-employee-work">
+            <span>{t([`${work[key].active} open`, `${work[key].active} عمل مفتوح`])}</span>
+            {work[key].samples.slice(0, 2).map(title => <small key={title} dir="auto">{title}</small>)}
+          </div>}
+        </div><ChevronRight size={17} className="lb-arrow" aria-hidden/>
       </Link>)}
     </div>
   </div>;

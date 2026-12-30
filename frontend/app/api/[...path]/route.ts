@@ -36,7 +36,7 @@ const fixedRoutes = new Set([
   "GET enterprise/studio/catalog", "GET enterprise/studio/documents", "POST enterprise/studio/documents",
   "POST enterprise/studio/style/promote", "POST enterprise/studio/office", "GET enterprise/studio/style", "POST enterprise/studio/style",
   "GET enterprise/approvals", "GET enterprise/audit", "POST enterprise/selection",
-  "GET enterprise/memory", "POST enterprise/memory",
+  "GET enterprise/memory", "POST enterprise/memory", "GET enterprise/office/status",
 ]);
 
 function allowed(method: string, path: string[]) {
