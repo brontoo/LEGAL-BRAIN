@@ -44,6 +44,16 @@ const SPOTS: Array<{ key: string; x: number; y: number }> = [
   { key: "mail_courier", x: 73, y: 62 },
 ];
 
+// لوحات الأسماء على واجهة كل مكتب في اللوحة: نص حقيقي، لا صورة.
+const PLATES: Array<{ key: string; x: number; y: number }> = [
+  { key: "library", x: 18, y: 74 },
+  { key: "drafter", x: 29, y: 57 },
+  { key: "inspector", x: 37, y: 48 },
+  { key: "contract_counsel", x: 60, y: 56 },
+  { key: "litigation_strategist", x: 63, y: 45 },
+  { key: "mail_courier", x: 76, y: 72 },
+];
+
 export function OfficeIllustrated() {
   const t = useWords();
   const locale = useWorkspaceLocale();
@@ -95,6 +105,11 @@ export function OfficeIllustrated() {
           priority
           sizes="(max-width: 900px) 100vw, 900px"
         />
+        {PLATES.map(plate => (
+          <span key={plate.key} className="lb-plate" style={{ left: `${plate.x}%`, top: `${plate.y}%` }}>
+            {nameOf(plate.key)}
+          </span>
+        ))}
         {SPOTS.map(spot => {
           const person = people[spot.key];
           const lampState = person?.state ?? "idle";
@@ -132,6 +147,9 @@ export function OfficeIllustrated() {
           fill
           sizes="(max-width: 900px) 100vw, 900px"
         />
+        <span className="lb-plate lb-plate-director" style={{ left: "40%", top: "77%" }}>
+          {t(["Ahmed Eid · Director", "أحمد عيد · المدير"])}
+        </span>
         <figcaption className="lb-art-caption">
           {t(["Your office, and the work that reaches it.", "مكتبك، والعمل اللي بيوصل له."])}
         </figcaption>
