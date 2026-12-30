@@ -59,7 +59,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // These public pages and the independently guarded API never use the page-session redirect.
-  if (["", "api", "office", "explore", "files"].includes(moduleId)) {
+  if (["", "api", "office", "office-3d", "explore", "files"].includes(moduleId)) {
     return pass();
   }
   const cached = sessionToken.test(token) ? readSession(token) : null;
