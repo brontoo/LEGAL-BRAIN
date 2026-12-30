@@ -289,8 +289,8 @@ export function OfficeRoom() {
       box(0.5, 0.06, 0.5, plain("#7d6a52", 0.9), 9.3, 1.06, 2.3);
       chair(8.4, 1.35);
       const secretary = person("#5c4a6b", 8.4, 1.3, true);
-      label("الاستقبال", 8.4, 2.35, 2.1, 3.6, 0, 70);
-      box(3.8, 0.1, 0.1, dark, 8.4, 2.62, 2.1);
+      label("الاستقبال", 7.3, 2.3, 2.1, 3.4, 0, 68);
+      box(3.6, 0.1, 0.1, dark, 7.3, 2.55, 2.1);
       plant(11.2, 4.6, 1.15);
       box(0.5, 1.3, 0.5, plain("#dfe3e6", 0.6), 11.2, 0.65, 0.4);
       box(0.34, 0.5, 0.34, plain("#8fa9bd", 0.4), 11.2, 1.4, 0.4);
@@ -353,7 +353,8 @@ export function OfficeRoom() {
         box(0.28, 0.035, 0.05, metal, desk.x + 0.4, 0.78, desk.z + 0.64);
         box(0.9, 0.2, 0.04, plain("#a87c4e", 0.7), desk.x + 0.4, 0.52, desk.z + 0.61);
         box(0.28, 0.035, 0.05, metal, desk.x + 0.4, 0.52, desk.z + 0.64);
-        box(0.62, 0.4, 0.05, plain("#2f3a44", 0.5), desk.x - 0.2, 1.24, desk.z - 0.3);
+        box(0.62, 0.4, 0.05, plain("#2f3a44", 0.5), desk.x - 0.85, 1.24, desk.z - 0.28);
+        box(0.06, 0.2, 0.06, metal, desk.x - 0.85, 1.12, desk.z - 0.28);
         box(0.44, 0.03, 0.16, plain("#d9d5cc", 0.9), desk.x + 0.55, 1.05, desk.z + 0.18);
         const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.3), plain("#fbfaf6", 1));
         add(paper, desk.x - 0.62, 1.05, desk.z + 0.24).rotation.x = -Math.PI / 2;
@@ -363,7 +364,8 @@ export function OfficeRoom() {
         const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.31), new THREE.MeshBasicMaterial({ map }));
         add(plate, desk.x - 0.35, 0.7, desk.z + 0.665);
         chair(desk.x, desk.z - 0.95);
-        const worker = person(["#39465c", "#4a3a5c", "#5c4a32"][index % 3], desk.x, desk.z - 0.95, true);
+        const worker = person(["#39465c", "#4a3a5c", "#5c4a32"][index % 3], desk.x + 0.35, desk.z - 0.95, true);
+        worker.rotation.y = 0.42;
         staff.push({ group: worker, phase: index * 1.7, home: { x: desk.x, z: desk.z - 0.95 } });
       });
 
