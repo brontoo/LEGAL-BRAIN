@@ -330,7 +330,8 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
   transform: translateX(-50%); border-radius: 50%; pointer-events: none;
   background: radial-gradient(ellipse at center, rgba(22, 13, 4, .62), rgba(22, 13, 4, .3) 42%, rgba(22, 13, 4, 0) 74%); }
 .lb-step { position: absolute; inset-block-end: 0; inset-inline-start: 50%; height: 100%; width: 100%;
-  transform: translateX(-50%); opacity: 0; }
+  transform: translateX(-50%); opacity: 0;
+  filter: drop-shadow(-5px 9px 11px rgba(38, 20, 6, .38)); }
 .lb-step-1 { animation: lb-frame-1 .72s steps(1, end) infinite; }
 .lb-step-2 { animation: lb-frame-2 .72s steps(1, end) infinite; }
 .lb-step-3 { animation: lb-frame-3 .72s steps(1, end) infinite; }
