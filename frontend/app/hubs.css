@@ -346,3 +346,13 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
 @media (prefers-reduced-motion: reduce) {
   .lb-walker { animation: none; opacity: 0; }
 }
+
+/* الرجال القاعدون: قصّة من اللوحة تتحرك حركة خفيفة في مكانها */
+.lb-seated { position: absolute; pointer-events: none; animation: lb-seated-breathe 5.4s ease-in-out infinite; }
+.lb-seated img { display: block; width: 100%; height: auto; }
+@keyframes lb-seated-breathe {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-0.35%) rotate(-0.22deg); }
+  70% { transform: translateY(0.18%) rotate(0.16deg); }
+}
+@media (prefers-reduced-motion: reduce) { .lb-seated { animation: none; } }

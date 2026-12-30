@@ -49,6 +49,14 @@ const WALKERS: Array<{ id: string; from: [number, number]; to: [number, number];
   { id: "runner", from: [64, 99], to: [58, 60], scale: [0.96, 0.34], seconds: 17, delay: 11 },
 ];
 
+// الرجال القاعدون: قصّة من اللوحة نفسها تتحرك حركة تنفّس/كتابة خفيفة داخل مكانها.
+const SEATED: Array<{ key: string; x: number; y: number; w: number; delay: number }> = [
+  { key: "seat-1", x: 13.5, y: 29, w: 18, delay: 0 },
+  { key: "seat-2", x: 28.5, y: 25, w: 12, delay: 1.1 },
+  { key: "seat-3", x: 77.2, y: 24, w: 11.5, delay: 0.6 },
+  { key: "seat-4", x: 89.7, y: 27, w: 13.5, delay: 1.7 },
+];
+
 export function OfficeIllustrated() {
   const t = useWords();
   const locale = useWorkspaceLocale();
@@ -101,6 +109,18 @@ export function OfficeIllustrated() {
           priority
           sizes="(max-width: 900px) 100vw, 900px"
         />
+
+        {SEATED.map(seat => (
+          <span
+            key={seat.key}
+            className="lb-seated"
+            aria-hidden="true"
+            style={{ left: `${seat.x}%`, top: `${seat.y}%`, width: `${seat.w}%`, animationDelay: `${seat.delay}s` }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/office-art/${seat.key}.png`} alt="" />
+          </span>
+        ))}
 
         {SPOTS.map(spot => {
           const person = people[spot.key];
