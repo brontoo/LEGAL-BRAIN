@@ -73,6 +73,7 @@ const shorten = (text: string, size = 58) => (text.length > size ? text.slice(0,
 /** حالة العمل الحقيقية لكل اختصاصي — تأتي من قاعدة البيانات، ولا تُختلق. */
 function useWorkStatus(detailed: boolean) {
   const [work, setWork] = useState<Record<string, AgentStatus>>({});
+  const [loaded, setLoaded] = useState(DEMO_MODE);
   useEffect(() => {
     if (DEMO_MODE) return;
     const controller = new AbortController();
@@ -85,17 +86,18 @@ function useWorkStatus(detailed: boolean) {
         setWork(Object.fromEntries(payload.agents.map(item => [item.agent, detailed ? item
           : { ...item, task: null, samples: [] }])));
       })
-      .catch(() => { /* no session: the directory stands on its own */ });
+      .catch(() => { /* no session: the directory stands on its own */ })
+      .finally(() => setLoaded(true));
     return () => controller.abort();
   }, [detailed]);
-  return work;
+  return { work, loaded };
 }
 
 export function OfficeDirectory({ employee, scoped }: { employee?: Employee; scoped: boolean }) {
   const t = useWords();
   const locale = useWorkspaceLocale();
   const keys = Object.keys(registry) as Employee[];
-  const work = useWorkStatus(scoped);
+  const { work, loaded } = useWorkStatus(scoped);
   const [selected, setSelected] = useState<Employee | null>(null);
   const [focus, setFocus] = useState(false);
   const open = Object.values(work).reduce((total, item) => total + item.active, 0);
@@ -130,6 +132,7 @@ export function OfficeDirectory({ employee, scoped }: { employee?: Employee; sco
   return <div className="lb-page lb-office">
     <header className="lb-page-head"><div><h1>{t(["Intelligent Law Office","مكتب المحاماة الذكي"])}</h1>
       <p>{t(["Find a specialist and open their authorized legal workflow.","اختر اختصاصيًا وافتح مسار عمله القانوني المصرح به."])}</p></div></header>
+    {!loaded && <p className="lb-office-load">{t(["Reading the office state…", "جارٍ قراءة حالة المكتب…"])}</p>}
     {open > 0 && <div className="lb-office-strip">
       <p className="lb-office-load">
         {t([`${open} open work items across the office.`, `${open} عملاً مفتوحاً في المكتب.`])}
