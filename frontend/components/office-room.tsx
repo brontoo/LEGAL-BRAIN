@@ -416,7 +416,7 @@ export function OfficeRoom() {
 
       const onWheel = (event: WheelEvent) => {
         event.preventDefault();
-        radius = Math.min(18, Math.max(7, radius + Math.sign(event.deltaY) * 1.1));
+        radius = Math.min(18, Math.max(4.6, radius + Math.sign(event.deltaY) * 1.1));
         place();
       };
       renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
@@ -455,6 +455,11 @@ export function OfficeRoom() {
         const index = owner ? staff.indexOf(owner) : -1;
         if (index < 0) return;
         const key = DESKS[index].key;
+        // الضغط يقرّب من المكتب صاحبه: تقرأ الوجه واللوحة بلا ما تدوّر.
+        const desk = DESKS[index];
+        target.set(desk.x + 0.2, 1.25, desk.z - 0.5);
+        radius = 6.2;
+        place();
         setSelected(previous => (previous?.key === key ? null : {
           key,
           name: registry[key as keyof typeof registry]?.name?.[locale] ?? key,
