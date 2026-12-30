@@ -43,6 +43,7 @@ function Portrait({ employee, size }: { employee: Employee; size: number }) {
 
 type AgentStatus = {
   agent: string; active: number; next_due: string | null; samples: string[]; link: string;
+  blocked?: number; stale?: boolean; last_update?: string | null;
 };
 
 /** حالة العمل الحقيقية لكل اختصاصي — تأتي من قاعدة البيانات، ولا تُختلق. */
@@ -104,7 +105,10 @@ export function OfficeDirectory({ employee, scoped }: { employee?: Employee; sco
       {keys.map(key => <Link href={"/office/"+key} className="lb-employee" key={key}>
         <Portrait employee={key} size={120}/><div><h2>{registry[key].name[locale]}</h2><p>{registry[key].role[locale]}</p>
           {work[key] && <div className="lb-employee-work">
-            <span>{t([`${work[key].active} open`, `${work[key].active} عمل مفتوح`])}</span>
+            <span>{t([`${work[key].active} open`, `${work[key].active} عمل مفتوح`])}
+              {!!work[key].blocked && t([` · ${work[key].blocked} overdue`, ` · ${work[key].blocked} متأخر`])}
+              {work[key].stale && t([" · stale", " · بيانات قديمة"])}
+            </span>
             {work[key].samples.slice(0, 2).map(title => <small key={title} dir="auto">{title}</small>)}
           </div>}
         </div><ChevronRight size={17} className="lb-arrow" aria-hidden/>

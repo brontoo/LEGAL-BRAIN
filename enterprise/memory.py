@@ -54,7 +54,7 @@ def _anonymous(conn, access):
         issuer = conn.execute("select legal_brain.session_issuer() as issuer").fetchone()
     except Exception:  # noqa: BLE001 - unknown identity: fail closed
         return True
-    return not issuer or issuer["issuer"] != OPEN_ISSUER
+    return not issuer or issuer["issuer"] == OPEN_ISSUER
 
 
 def list_entries(access, query="", limit=50):

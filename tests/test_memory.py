@@ -27,8 +27,9 @@ class Result:
 
 
 class FakeConn:
-    def __init__(self, *, open_profile=False, rows=None):
+    def __init__(self, *, open_profile=False, rows=None, issuer=None):
         self.open_profile = open_profile
+        self.issuer = issuer
         self.rows = rows or []
         self.statements = []
 
@@ -36,10 +37,10 @@ class FakeConn:
         text = " ".join(sql.split())
         self.statements.append((text.lower(), params))
         if "to_regprocedure" in text.lower():
-            # The app role cannot read profiles or auth_sessions, so the issuer is
-            # only visible when the database exposes session_issuer(). Until it
-            # does, memory is pinned to the session (fail closed).
-            return Result({"present": False})
+            # The issuer is only visible when the database exposes session_issuer().
+            return Result({"present": self.issuer is not None})
+        if "legal_brain.session_issuer()" in text.lower():
+            return Result({"issuer": self.issuer})
         if text.lower().startswith("select id, agent, kind"):
             return Result(rows=self.rows)
         if "insert into legal_brain.memory_entries" in text.lower():
@@ -145,3 +146,20 @@ def test_delete_refuses_when_nothing_was_removed():
 
     with pytest.raises(ResourceDenied):
         memory.delete(FakeAccess(Empty()), "33333333-3333-3333-3333-333333333333")
+
+
+def test_signed_in_profile_gets_durable_memory(monkeypatch):
+    """With session_issuer() present, a non-open identity is not session-pinned."""
+    monkeypatch.setattr(memory, "OPEN_ISSUER", "legal-brain-open")
+    conn = FakeConn(issuer="supabase-auth")
+    memory.write(FakeAccess(conn), "drafter", "fact", "ملاحظة دائمة", [])
+    assert conn.inserted()[4] is None, "a signed-in profile keeps memory across sessions"
+    assert conn.memory_session() == ""
+
+
+def test_open_identity_stays_pinned_even_with_the_function(monkeypatch):
+    monkeypatch.setattr(memory, "OPEN_ISSUER", "legal-brain-open")
+    conn = FakeConn(issuer="legal-brain-open")
+    memory.write(FakeAccess(conn), "drafter", "note", "ملاحظة جلسة", [])
+    assert conn.inserted()[4] == DIGEST
+    assert conn.memory_session() == DIGEST

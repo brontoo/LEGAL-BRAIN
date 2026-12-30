@@ -11,6 +11,8 @@
     والاختصاصي الذي لا مصدر له لا يُذكر أصلاً — الصمت أصدق من صفرٍ مصطنع.
 """
 
+from datetime import UTC, datetime, timedelta
+
 #: الوحدة المصدر ← الاختصاصي المسؤول عنها.
 MODULE_OWNERS = {
     "litigation": "litigation_strategist",
@@ -41,7 +43,9 @@ def status(access):
     tenant = (scope.organization, scope.entity)
     with access.transaction() as conn:
         modules = conn.execute("""
-            select module, count(*) as open_items, min(due) as next_due
+            select module, count(*) as open_items, min(due) as next_due,
+                   max(created_at) as last_update,
+                   count(*) filter (where due < current_date) as overdue
             from legal_brain.ops_source_feed
             where (org_id, entity_id) = (%s, %s)
             group by module""", tenant).fetchall()
@@ -78,6 +82,8 @@ def status(access):
             "agent": owner,
             "active": int(row["open_items"]),
             "next_due": row["next_due"].isoformat() if row["next_due"] else None,
+            "last_update": row["last_update"].isoformat() if row["last_update"] else None,
+            "blocked": int(row["overdue"] or 0),
             "samples": samples.get(module, [])[:3],
             "link": LINKS.get(owner, "/operations"),
         }
@@ -86,6 +92,8 @@ def status(access):
             "agent": "inspector",
             "active": int(approvals["pending"]),
             "next_due": None,
+            "last_update": None,
+            "blocked": 0,
             "samples": [],
             "link": LINKS["inspector"],
         }
@@ -94,8 +102,18 @@ def status(access):
             "agent": "deadline_controller",
             "active": int((overdue["overdue"] if overdue else 0) + (upcoming["soon"] if upcoming else 0)),
             "next_due": None,
+            "last_update": None,
+            "blocked": int(overdue["overdue"]) if overdue else 0,
             "samples": [],
             "overdue": int(overdue["overdue"]) if overdue else 0,
             "link": LINKS["deadline_controller"],
         }
-    return {"agents": sorted(agents.values(), key=lambda item: -item["active"])}
+    # Staleness is stated, never simulated: a state older than two days is
+    # marked, and nothing in this endpoint moves on its own.
+    stale_after = timedelta(days=2)
+    now = datetime.now(UTC)
+    for entry in agents.values():
+        stamp = entry.get("last_update")
+        entry["stale"] = bool(stamp) and (now - datetime.fromisoformat(stamp)) > stale_after
+    return {"agents": sorted(agents.values(), key=lambda item: -item["active"]),
+            "as_of": now.isoformat()}
