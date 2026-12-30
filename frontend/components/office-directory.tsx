@@ -44,7 +44,31 @@ function Portrait({ employee, size }: { employee: Employee; size: number }) {
 type AgentStatus = {
   agent: string; active: number; next_due: string | null; samples: string[]; link: string;
   blocked?: number; stale?: boolean; last_update?: string | null;
+  state?: "working" | "waiting" | "blocked" | "stale" | "idle";
+  task?: string | null; since?: string | null; next_step?: string;
 };
+
+const stateWords: Record<string, readonly [string, string]> = {
+  working: ["Working now", "يعمل الآن"],
+  waiting: ["Waiting for you", "ينتظر موافقتك"],
+  blocked: ["Behind", "متأخر"],
+  stale: ["State not updated", "بيانات قديمة"],
+  idle: ["Nothing open", "لا عمل مفتوح"],
+};
+
+const stepWords: Record<string, readonly [string, string]> = {
+  approve: ["Approve or reject", "اعتماد أو رفض"],
+  confirm_dates: ["Confirm the dates", "تأكيد المواعيد"],
+  review_contract: ["Review the contract", "مراجعة العقد"],
+  review_case: ["Review the case", "مراجعة الملف"],
+  review_mail: ["Review the correspondence", "مراجعة المراسلة"],
+  review_records: ["Review the records", "مراجعة السجلات"],
+  open_sources: ["Open the sources", "فتح المصادر"],
+  open_draft: ["Open the draft", "فتح المسودة"],
+  open: ["Open the workflow", "افتح مسار العمل"],
+};
+
+const shorten = (text: string, size = 58) => (text.length > size ? text.slice(0, size) + "…" : text);
 
 /** حالة العمل الحقيقية لكل اختصاصي — تأتي من قاعدة البيانات، ولا تُختلق. */
 function useWorkStatus() {
@@ -69,7 +93,12 @@ export function OfficeDirectory({ employee, scoped }: { employee?: Employee; sco
   const locale = useWorkspaceLocale();
   const keys = Object.keys(registry) as Employee[];
   const work = useWorkStatus();
+  const [selected, setSelected] = useState<Employee | null>(null);
+  const [focus, setFocus] = useState(false);
   const open = Object.values(work).reduce((total, item) => total + item.active, 0);
+  const busy = keys.filter(key => work[key]);
+  const shown = focus ? busy : keys;
+  const waiting = Object.values(work).reduce((total, item) => total + (item.state === "waiting" ? item.active : 0), 0);
   if (employee) {
     const member = registry[employee];
     return <div className="lb-page lb-office">
@@ -98,23 +127,57 @@ export function OfficeDirectory({ employee, scoped }: { employee?: Employee; sco
   return <div className="lb-page lb-office">
     <header className="lb-page-head"><div><h1>{t(["Intelligent Law Office","مكتب المحاماة الذكي"])}</h1>
       <p>{t(["Find a specialist and open their authorized legal workflow.","اختر اختصاصيًا وافتح مسار عمله القانوني المصرح به."])}</p></div></header>
-    {open > 0 && <p className="lb-office-load">
-      {t([`${open} open work items across the office.`, `${open} عملاً مفتوحاً في المكتب.`])}
-    </p>}
+    {open > 0 && <div className="lb-office-strip">
+      <p className="lb-office-load">
+        {t([`${open} open work items across the office.`, `${open} عملاً مفتوحاً في المكتب.`])}
+        {waiting > 0 && <b>{t([` · ${waiting} waiting for you`, ` · ${waiting} بانتظار موافقتك`])}</b>}
+      </p>
+      <button type="button" className="lb-office-focus" aria-pressed={focus} onClick={() => setFocus(!focus)}>
+        {t(["Only working specialists", "الموظفون العاملون فقط"])}
+      </button>
+    </div>}
     <div className="lb-employee-grid">
-      {keys.map(key => <Link href={"/office/"+key} className="lb-employee" key={key}>
-        <Portrait employee={key} size={120}/><div><h2>{registry[key].name[locale]}</h2><p>{registry[key].role[locale]}</p>
+      {shown.map(key => <button type="button" className="lb-employee" key={key}
+        aria-label={registry[key].name[locale]} onClick={() => setSelected(key)}>
+        <Portrait employee={key} size={120}/>
+        <div><h2>{registry[key].name[locale]}</h2><p>{registry[key].role[locale]}</p>
           {work[key] && <div className="lb-employee-work">
-            <span>{t([`${work[key].active} open`, `${work[key].active} عمل مفتوح`])}
-              {!!work[key].blocked && t([` · ${work[key].blocked} overdue`, ` · ${work[key].blocked} متأخر`])}
-              {work[key].stale && t([" · stale", " · بيانات قديمة"])}
+            <span className="lb-state" data-state={work[key].state}>
+              {t(stateWords[work[key].state ?? "idle"])}
+              {!!work[key].active && <em>{t([` · ${work[key].active}`, ` · ${work[key].active}`])}</em>}
             </span>
-            {work[key].samples.slice(0, 2).map(title => <small key={title} dir="auto" title={title}>
-              {title.length > 58 ? title.slice(0, 58) + "…" : title}
-            </small>)}
+            {work[key].task && <small dir="auto" title={work[key].task}>{shorten(work[key].task)}</small>}
           </div>}
         </div><ChevronRight size={17} className="lb-arrow" aria-hidden/>
-      </Link>)}
+      </button>)}
     </div>
+    {selected && <>
+      <button type="button" className="lb-drawer-scrim" aria-label={t(["Close","إغلاق"])} onClick={() => setSelected(null)}/>
+      <aside className="lb-drawer" role="dialog" aria-label={registry[selected].name[locale]}>
+        <button type="button" className="lb-drawer-close" aria-label={t(["Close","إغلاق"])} onClick={() => setSelected(null)}>×</button>
+        <Portrait employee={selected} size={96}/>
+        <h2>{registry[selected].name[locale]}</h2>
+        <p>{registry[selected].role[locale]}</p>
+        {work[selected] ? <>
+          <span className="lb-state" data-state={work[selected].state}>{t(stateWords[work[selected].state ?? "idle"])}</span>
+          <dl className="lb-drawer-facts">
+            <div><dt>{t(["Current task","المهمة الحالية"])}</dt><dd dir="auto">{work[selected].task ?? "—"}</dd></div>
+            <div><dt>{t(["Open items","الأعمال المفتوحة"])}</dt><dd>{work[selected].active}</dd></div>
+            {!!work[selected].blocked && <div><dt>{t(["Overdue","متأخر"])}</dt><dd>{work[selected].blocked}</dd></div>}
+            <div><dt>{t(["Last update","آخر تحديث"])}</dt>
+              <dd>{work[selected].since ? work[selected].since.slice(0, 16).replace("T", " ") : "—"}</dd></div>
+            <div><dt>{t(["Next step","الخطوة التالية"])}</dt>
+              <dd>{t(stepWords[work[selected].next_step ?? "open"])}</dd></div>
+          </dl>
+          {work[selected].samples.length > 1 && <ul className="lb-drawer-list">
+            {work[selected].samples.slice(1).map(title => <li key={title} dir="auto">{title}</li>)}
+          </ul>}
+          <Link className="lb-button lb-button-dark" href={work[selected].link}>
+            {t(stepWords[work[selected].next_step ?? "open"])}<ArrowUpRight size={16} className="lb-arrow" aria-hidden/>
+          </Link>
+        </> : <p>{t(["No open work for this specialist right now.","لا عمل مفتوحاً لهذا الاختصاصي الآن."])}</p>}
+        <Link className="lb-textlink" href={"/office/"+selected}>{t(["Specialist page","صفحة الاختصاصي"])}</Link>
+      </aside>
+    </>}
   </div>;
 }

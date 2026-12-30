@@ -37,6 +37,19 @@ LINKS = {
 }
 
 
+#: الخطوة التالية لكل اختصاصي — كلمةٌ واحدة تُقرأ في الدرج، لا جملة تسويقية.
+NEXT_STEPS = {
+    "inspector": "approve",
+    "deadline_controller": "confirm_dates",
+    "contract_counsel": "review_contract",
+    "litigation_strategist": "review_case",
+    "mail_courier": "review_mail",
+    "corporate_records_officer": "review_records",
+    "library": "open_sources",
+    "drafter": "open_draft",
+}
+
+
 def status(access):
     """لكل اختصاصي: كم عملاً مفتوحاً، وأقرب استحقاق، وثلاثة عناوين."""
     scope = access.scope
@@ -117,5 +130,20 @@ def status(access):
     for entry in agents.values():
         stamp = entry.get("last_update")
         entry["stale"] = bool(stamp) and (now - datetime.fromisoformat(stamp)) > stale_after
+        entry["task"] = (entry.get("samples") or [None])[0]
+        entry["since"] = stamp
+        if entry.get("blocked"):
+            entry["state"] = "blocked"
+        elif entry["agent"] == "inspector":
+            entry["state"] = "waiting"
+        elif entry["stale"]:
+            entry["state"] = "stale"
+        else:
+            entry["state"] = "working"
+        entry["next_step"] = NEXT_STEPS.get(entry["agent"], "open")
     return {"agents": sorted(agents.values(), key=lambda item: -item["active"]),
-            "as_of": now.isoformat()}
+            "as_of": now.isoformat(),
+            "totals": {"open": sum(int(entry["active"]) for entry in agents.values()),
+                       "waiting": sum(int(entry["active"]) for entry in agents.values()
+                                      if entry["state"] == "waiting"),
+                       "blocked": sum(int(entry.get("blocked") or 0) for entry in agents.values())}}
