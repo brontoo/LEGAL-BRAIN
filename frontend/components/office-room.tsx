@@ -127,8 +127,8 @@ export function OfficeRoom() {
       scene.fog = new THREE.Fog("#efece6", 24, 42);
 
       const camera = new THREE.PerspectiveCamera(46, host.clientWidth / host.clientHeight, 0.1, 120);
-      camera.position.set(7, 7.4, 12.4);
-      camera.lookAt(0, 1.1, 0.2);
+      camera.position.set(1.6, 1.85, 8.6);
+      camera.lookAt(0, 1.35, -2);
 
       scene.add(new THREE.HemisphereLight("#ffffff", "#cfc6b8", 1.15));
       const sun = new THREE.DirectionalLight("#fff4e2", 1.35);
@@ -161,6 +161,10 @@ export function OfficeRoom() {
       box(0.3, 4.6, 20, wall, 12.6, 2.3, 0);
       box(26, 0.18, 0.12, mat("#cfc6b8"), 0, 0.12, -9.4);
       // إضاءة سقف هادئة: ألواح مضيئة بلا أي خرائط ظلال
+      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(25, 19), mat("#fbf9f5", 1));
+      ceiling.rotation.x = Math.PI / 2;
+      ceiling.position.y = 4.5;
+      scene.add(ceiling);
       const glow = new THREE.MeshBasicMaterial({ color: "#fff6e6" });
       [-6, 0, 6].forEach(x => box(4.2, 0.06, 1.2, glow, x, 4.3, -2));
 
@@ -232,17 +236,17 @@ export function OfficeRoom() {
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
       let dragStart: { x: number; y: number } | null = null;
-      let yaw = 0.5;
-      let pitch = 0.34;
-      const radius = 17;
+      let yaw = 0.06;
+      let pitch = 0.1;
+      const radius = 11.5;
 
       const place = () => {
         camera.position.set(
           Math.sin(yaw) * radius * Math.cos(pitch),
-          2.2 + Math.sin(pitch) * radius,
-          Math.cos(yaw) * radius * Math.cos(pitch),
+          1.65 + Math.sin(pitch) * radius,
+          Math.cos(yaw) * radius * Math.cos(pitch) - 3,
         );
-        camera.lookAt(0, 1.05, 0.2);
+        camera.lookAt(0, 1.35, -2);
       };
       place();
 
