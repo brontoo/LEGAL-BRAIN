@@ -97,5 +97,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/api/:path*", "/office/:path*", "/explore/:path*", "/login", "/chat/:path*", "/workspace/:path*", "/files/:path*", "/contracts/:path*", "/litigation/:path*", "/mail/:path*", "/workpapers/:path*", "/corporate/:path*", "/operations/:path*", "/library/:path*", "/foundation/:path*"],
+  matcher: ["/", "/api/:path*", "/office/:path*", "/office-3d/:path*", "/explore/:path*", "/login", "/chat/:path*", "/workspace/:path*", "/files/:path*", "/contracts/:path*", "/litigation/:path*", "/mail/:path*", "/workpapers/:path*", "/corporate/:path*", "/operations/:path*", "/library/:path*", "/foundation/:path*"],
 };

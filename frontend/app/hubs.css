@@ -284,3 +284,5 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
   border-radius: var(--lb-radius); }
 .lb-room-fallback p { font-size: .8rem; color: var(--lb-muted); }
 .lb-room .lb-drawer { inset-inline-start: auto; inset-inline-end: 0; }
+.lb-office-enter { display: flex; justify-content: flex-start; margin-block: 2px 0; }
+.lb-office-enter .lb-office-focus { text-decoration: none; display: inline-flex; align-items: center; }

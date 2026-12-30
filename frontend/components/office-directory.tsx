@@ -133,6 +133,9 @@ export function OfficeDirectory({ employee, scoped }: { employee?: Employee; sco
   return <div className="lb-page lb-office">
     <header className="lb-page-head"><div><h1>{t(["Intelligent Law Office","مكتب المحاماة الذكي"])}</h1>
       <p>{t(["Find a specialist and open their authorized legal workflow.","اختر اختصاصيًا وافتح مسار عمله القانوني المصرح به."])}</p></div></header>
+    <p className="lb-office-enter">
+      <Link className="lb-office-focus" href="/office-3d">{t(["Walk the office", "جولة في المكتب"])}</Link>
+    </p>
     {!loaded && <p className="lb-office-load">{t(["Reading the office state…", "جارٍ قراءة حالة المكتب…"])}</p>}
     {open > 0 && <div className="lb-office-strip">
       <p className="lb-office-load">
