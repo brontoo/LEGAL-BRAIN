@@ -83,7 +83,7 @@ function signTexture(text: string, size = 72) {
     ctx.lineWidth = 5;
     ctx.strokeRect(8, 8, 624, 144);
     ctx.fillStyle = "#2a2a2a";
-    ctx.font = `600 ${size}px system-ui, sans-serif`;
+    ctx.font = `600 ${size}px "Noto Kufi Arabic", "Amiri", system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.direction = "rtl";
@@ -135,7 +135,8 @@ export function OfficeRoom() {
     let dispose = () => {};
     let cancelled = false;
 
-    import("three").then(THREE => {
+    const fonts = document.fonts ? document.fonts.ready.catch(() => undefined) : Promise.resolve(undefined);
+    fonts.then(() => import("three")).then(THREE => {
       if (cancelled || !host) return;
       let renderer: import("three").WebGLRenderer;
       try {
@@ -202,9 +203,8 @@ export function OfficeRoom() {
       box(0.3, 4.8, 18, wall, -12, 2.4, 0);
       box(0.3, 4.8, 18, wall, 12, 2.4, 0);
       box(24, 0.14, 0.1, dark, 0, 0.07, -8.82);
-      add(new THREE.Mesh(new THREE.PlaneGeometry(24, 18), plain("#fbf9f5", 1)), 0, 4.8, 0).rotation.x = Math.PI / 2;
       const lamp = new THREE.MeshBasicMaterial({ color: "#fff4e0" });
-      [-7.5, -2.5, 2.5, 7.5].forEach(x => box(3.4, 0.07, 0.9, lamp, x, 4.72, -2));
+      [-7.5, -2.5, 2.5, 7.5].forEach(x => box(3.4, 0.07, 0.9, lamp, x, 4.3, -2));
 
       const label = (text: string, x: number, y: number, z: number, w: number, rotY = 0, size = 72) => {
         const map = new THREE.CanvasTexture(signTexture(text, size));
@@ -282,23 +282,34 @@ export function OfficeRoom() {
       };
 
       // ── الاستقبال: مكتب وكرسي وسكرتيرة ولافتة ────────────────────────────
-      box(3.4, 0.09, 1.0, wood, 8.2, 1.0, 5.4);
-      box(3.4, 0.95, 0.14, wood, 8.2, 0.5, 5.9);
-      box(0.5, 0.62, 0.06, plain("#2f3a44"), 7.4, 1.34, 5.5);
-      chair(8.4, 4.5);
-      const secretary = person("#5c4a6b", 8.4, 4.45, true);
-      label("الاستقبال", 11.82, 2.6, 5.2, 4.2, -Math.PI / 2, 78);
-      plant(11.1, 7.4, 1.1);
+      add(new THREE.Mesh(new THREE.PlaneGeometry(5, 4), plain("#b3a893", 1)), 8.4, 0.015, 2.6).rotation.x = -Math.PI / 2;
+      box(3.4, 0.09, 1.0, wood, 8.4, 1.0, 2.2);
+      box(3.4, 0.95, 0.14, wood, 8.4, 0.5, 2.75);
+      box(0.5, 0.62, 0.06, plain("#2f3a44"), 7.6, 1.34, 2.3);
+      box(0.5, 0.06, 0.5, plain("#7d6a52", 0.9), 9.3, 1.06, 2.3);
+      chair(8.4, 1.35);
+      const secretary = person("#5c4a6b", 8.4, 1.3, true);
+      label("الاستقبال", 11.82, 2.5, 2.2, 4.2, -Math.PI / 2, 78);
+      plant(11.2, 4.6, 1.15);
+      box(0.5, 1.3, 0.5, plain("#dfe3e6", 0.6), 11.2, 0.65, 0.4);
+      box(0.34, 0.5, 0.34, plain("#8fa9bd", 0.4), 11.2, 1.4, 0.4);
 
       // ── الانتظار: كنبتان وطاولة ──────────────────────────────────────────
       const sofa = (x: number, z: number, rotY: number) => {
         box(2.2, 0.42, 0.9, plain("#4c5a70", 0.95), x, 0.34, z, rotY);
         box(2.2, 0.5, 0.18, plain("#43506a", 0.95), x, 0.66, z - 0.36, rotY);
       };
-      sofa(-8.6, 6.6, 0);
-      sofa(-8.6, 4.2, 0);
-      box(1.2, 0.34, 0.6, wood, -6.9, 0.34, 5.4);
-      plant(-11.2, 7.6, 1.2);
+      sofa(-9.4, 4.6, 0);
+      sofa(-9.4, 2.2, 0);
+      box(1.2, 0.34, 0.6, wood, -7.6, 0.34, 3.4);
+      plant(-11.3, 6.4, 1.2);
+      // طاولة اجتماعات صغيرة وكؤوس، حتى لا تبقى الأرض فراغاً
+      box(2.6, 0.09, 1.4, wood, 3.4, 0.78, 2.6);
+      box(0.14, 0.78, 0.14, metal, 2.5, 0.39, 2.2);
+      box(0.14, 0.78, 0.14, metal, 4.3, 0.39, 3.0);
+      [-0.9, 0.9].forEach(offset => chair(3.4 + offset, 1.6));
+      [-0.9, 0.9].forEach(offset => chair(3.4 + offset, 3.6));
+      plant(-3.4, 6.4, 1.1);
 
       // ── ركن الشاي والقهوة ────────────────────────────────────────────────
       box(0.9, 1.0, 3.4, plain("#8a938a", 0.9), -11.4, 0.5, -1.6);
@@ -309,6 +320,7 @@ export function OfficeRoom() {
         add(cup, -11.3, 1.12, z);
       });
       label("الشاي والقهوة", -11.85, 2.5, -1.6, 3.6, Math.PI / 2, 58);
+      const runner = person("#4b5468", -4.0, 0.2, false);
       const waiter = person("#6d5340", -10.2, -0.6, false);
       const tray = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.34), plain("#e9e4d8", 0.8));
       tray.position.set(0, 1.18, 0.26);
@@ -391,6 +403,10 @@ export function OfficeRoom() {
           1.1 + Math.sin(pitch) * radius,
           target.z + Math.cos(yaw) * radius * Math.cos(pitch),
         );
+        // حدود الغرفة: الكاميرا تبقى داخلها، فلا تدخل جداراً ولا تمرّ خارجه
+        camera.position.x = Math.min(10.6, Math.max(-10.6, camera.position.x));
+        camera.position.z = Math.min(11.2, Math.max(-6.6, camera.position.z));
+        camera.position.y = Math.min(4.2, Math.max(1.1, camera.position.y));
         camera.lookAt(target);
       };
       place();
@@ -404,8 +420,8 @@ export function OfficeRoom() {
       };
       const onPointerMove = (event: PointerEvent) => {
         if (!dragStart) return;
-        yaw -= (event.clientX - dragStart.x) * 0.005;
-        pitch = Math.min(0.7, Math.max(0.02, pitch + (event.clientY - dragStart.y) * 0.004));
+        yaw = Math.min(0.95, Math.max(-0.95, yaw - (event.clientX - dragStart.x) * 0.004));
+        pitch = Math.min(0.42, Math.max(0.1, pitch + (event.clientY - dragStart.y) * 0.003));
         dragStart = { x: event.clientX, y: event.clientY };
         place();
       };
@@ -449,10 +465,14 @@ export function OfficeRoom() {
         const time = clock.getElapsedTime();
         // الحركة المحيطة هادئة ولا تدّعي عملاً: تنفّس السكرتيرة ومسار الخدمة.
         secretary.position.y = Math.sin(time * 1.05) * 0.02;
-        const path = time * 0.18;
-        waiter.position.set(-9.6 + Math.cos(path) * 1.2, 0, -0.6 + Math.sin(path) * 1.6);
-        waiter.rotation.y = -path;
-        staff.forEach(item => { item.group.position.y = Math.sin(time * 1.3 + item.phase) * 0.012; });
+        const path = time * 0.28;
+        waiter.position.set(-9.8 + Math.cos(path) * 1.5, 0, -1.2 + Math.sin(path) * 2.2);
+        waiter.rotation.y = -path + Math.PI;
+        waiter.position.y = Math.abs(Math.sin(time * 2.4)) * 0.03;
+        const errand = time * 0.17;
+        runner.position.set(1.2 + Math.cos(errand) * 4.2, Math.abs(Math.sin(time * 2.1)) * 0.03, -6.4 + Math.sin(errand) * 2.2);
+        runner.rotation.y = -errand + Math.PI / 2;
+        staff.forEach(item => { item.group.position.y = Math.sin(time * 1.6 + item.phase) * 0.02; });
         renderer.render(scene, camera);
       };
       animate();
