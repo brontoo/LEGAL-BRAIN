@@ -2518,6 +2518,33 @@ async def _analyze_clauses_request(request: Request):
     return report
 
 
+def _memory_context(access, prompt):
+    """ذاكرة الجلسات السابقة التي تصلح سياقاً لهذا السؤال، أو نصٌّ فارغ.
+
+    ⚠️ **ولا تُفشل المحادثة أبداً**: المخزن قد لا يكون مُهيّأً في بيئةٍ ما، أو قد
+    يسقط استعلامه. غياب الذاكرة يجعل الجلسة تبدأ باردة كما كانت، وهو أفضل من
+    أن يرفض المساعد السؤال لأن ملاحظةً قديمة تعذّر قراءتها.
+
+    والقراءة نفسها تمرّ بصلاحيات السائل: `enterprise.memory.list_entries` يعيد
+    فحص مصادر كل مدخل، فما سُحبت صلاحيته لا يظهر هنا.
+    """
+    try:
+        from enterprise import memory as agent_memory
+
+        payload = agent_memory.list_entries(access, query=prompt, limit=8)
+    except Exception:  # noqa: BLE001 - memory is context, never a precondition
+        return ""
+    entries = payload.get("entries") or []
+    if not entries:
+        return ""
+    lines = ["ذاكرة محفوظة من جلسات سابقة داخل هذا النطاق. استعملها سياقاً، "
+             "ولا تنسب شيئاً منها إلى مصدر إلا إن كان في الأرشيف:"]
+    for entry in entries:
+        body = " ".join(str(entry["body"]).split())
+        lines.append(f"- [{entry['agent']} · {entry['kind']}] {body}")
+    return "\n".join(lines)
+
+
 @app.post("/chat", dependencies=[Depends(require_token)])
 async def chat_endpoint(req: ChatRequest):
     """محادثة بردّ JSON كامل — متوافق مع الاستخدام السابق، مع عزل الجلسات."""
@@ -2525,6 +2552,9 @@ async def chat_endpoint(req: ChatRequest):
     if access is not None:
         record = await asyncio.to_thread(conversations.retrieve, access, req.session_id)
         messages = [SystemMessage(content=SYSTEM_PROMPT_CITED)]
+        memory_note = await asyncio.to_thread(_memory_context, access, req.prompt)
+        if memory_note:
+            messages.append(SystemMessage(content=memory_note))
         for turn in record["history"]:
             messages.extend((HumanMessage(content=turn["prompt"]), AIMessage(content=turn["answer"])))
         messages.append(HumanMessage(content=req.prompt))
