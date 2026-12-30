@@ -235,4 +235,27 @@ def draft_checks(document, findings):
         value = getattr(document.intake, field)
         if value and str(value) not in text:
             issues.append({"code": "stated_value_not_found", "severity": "requires_review", "field": field})
+    issues.extend(_quality_issues(text, document.document_type))
     return issues
+
+
+#: فحوص بوابة الجودة التي تمنع التسليم، مقابل التي تطلبه فقط.
+#:
+#: ⚠️ التمييز مقصود: تسرّب مُعرّف داخلي أو تاريخ لا وجود له أو نطاق معكوس أو
+#:    عقد بلا طرفين — كلها حتمية ولا تحتمل التأويل، فتُمنع. أما توازن الأرقام بين
+#:    العربي والإنجليزي فقد يختلف بحقّ (ملخّص إنجليزي يذكر مراجع لا ترد في العربية)،
+#:    فيُطلب مراجعةً لا يُمنع تسليماً.
+_QUALITY_BLOCKING = {"internal_marker", "invalid_date", "reversed_range", "contract_term"}
+
+
+def _quality_issues(text, document_type=""):
+    from quality_gate import audit_quality
+
+    contract = any(word in str(document_type) for word in ("عقد", "اتفاق", "contract", "agreement"))
+    report = audit_quality(text, profile="contract" if contract else "general")
+    return [
+        {"code": f"quality_{finding.kind}",
+         "severity": "blocking" if finding.kind in _QUALITY_BLOCKING else "requires_review",
+         "sample": finding.sample}
+        for finding in report.findings
+    ]
