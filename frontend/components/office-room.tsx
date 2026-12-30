@@ -52,7 +52,7 @@ function plate(draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => vo
   return canvas;
 }
 
-function label(text: string, size = 46) {
+function label(text: string, size = 64) {
   return plate((ctx, w, h) => {
     ctx.fillStyle = "#2b2b2b";
     ctx.font = `600 ${size}px system-ui, sans-serif`;
@@ -164,7 +164,7 @@ export function OfficeRoom() {
       const glow = new THREE.MeshBasicMaterial({ color: "#fff6e6" });
       [-6, 0, 6].forEach(x => box(4.2, 0.06, 1.2, glow, x, 4.3, -2));
 
-      const sign = (text: string, x: number, y: number, z: number, w: number, size = 46) => {
+      const sign = (text: string, x: number, y: number, z: number, w: number, size = 64) => {
         const texture = new THREE.CanvasTexture(label(text, size));
         texture.colorSpace = THREE.SRGBColorSpace;
         const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map: texture }));
@@ -176,13 +176,13 @@ export function OfficeRoom() {
       // الاستقبال: مكتب وسكرتيرة ولافتة
       box(3.6, 1.05, 0.9, wood, 7.6, 0.52, 6.4);
       box(3.9, 0.08, 1.1, dark, 7.6, 1.09, 6.4);
-      sign("الاستقبال", 7.6, 3.1, -9.4, 3.2);
+      sign("الاستقبال", 7.6, 3.2, -9.35, 4.2, 76);
       // منطقة انتظار
       [-1.4, 1.4].forEach(offset => box(2.2, 0.5, 0.9, fabric, 9.4 + offset * 0.15, 0.32, 2.4 + offset));
       // ركن الشاي والقهوة
       box(3.2, 1.0, 1.1, mat("#8f9b8a"), -9.4, 0.5, 5.2);
       box(3.4, 0.08, 1.2, mat("#f2f0ea"), -9.4, 1.03, 5.2);
-      sign("الشاي والقهوة", -9.4, 2.9, -9.4, 3.4, 40);
+      sign("الشاي والقهوة", -9.4, 3.0, -9.35, 4.4, 58);
       // أرفف الملفات
       [-9.6, -8.4].forEach((x, index) => box(1.0, 2.6, 0.5, dark, x, 1.3, -8.4 + index * 0.1));
 
@@ -192,7 +192,7 @@ export function OfficeRoom() {
         box(2.4, 0.9, 0.1, wood, desk.x, 0.5, desk.z - 0.55);
         const entry = registry[desk.key as keyof typeof registry];
         const name = entry?.name?.[locale] ?? desk.key;
-        const plate3d = sign(name, desk.x, 1.08, desk.z + 0.52, 1.8, 34);
+        const plate3d = sign(name, desk.x, 1.08, desk.z + 0.52, 2.1, 50);
         plate3d.rotation.x = -Math.PI / 2;
       });
 
@@ -201,7 +201,7 @@ export function OfficeRoom() {
       box(4.6, 0.09, 2.0, dark, 9.4, 1.02, -4.2);
       box(4.2, 0.95, 0.12, wood, 9.4, 0.5, -5.0);
       box(1.1, 1.5, 1.1, mat("#3f3a34"), 9.4, 0.75, -2.6);
-      const directorSign = sign("مكتب المدير / أحمد عيد", 12.42, 2.7, -4.2, 5.4, 38);
+      const directorSign = sign("مكتب المدير / أحمد عيد", 12.42, 2.8, -4.2, 6.4, 54);
       directorSign.rotation.y = -Math.PI / 2;
 
       type Figure = { group: import("three").Group; base: number; phase: number };
