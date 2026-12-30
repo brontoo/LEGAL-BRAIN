@@ -363,6 +363,34 @@ def cancel(job_id: UUID):
         return record
 
 
+class MemoryWrite(Payload):
+    agent: str = Field(min_length=1, max_length=64)
+    kind: Literal["note", "fact", "preference", "open_item", "decision"] = "note"
+    body: str = Field(min_length=1, max_length=4000)
+    sources: list[int] = Field(default_factory=list)
+
+
+@router.get("/memory")
+def memory_entries(limit: int = 50, q: str = ""):
+    from . import memory as agent_memory
+
+    return agent_memory.list_entries(current_access.get(), query=q, limit=limit)
+
+
+@router.post("/memory", status_code=201)
+def remember(body: MemoryWrite):
+    from . import memory as agent_memory
+
+    return agent_memory.write(current_access.get(), body.agent, body.kind, body.body, body.sources)
+
+
+@router.delete("/memory/{entry_id}")
+def forget(entry_id: UUID):
+    from . import memory as agent_memory
+
+    return agent_memory.delete(current_access.get(), entry_id)
+
+
 @router.delete("/conversations/{conversation_id}")
 def delete_conversation(conversation_id: UUID):
     access = current_access.get()

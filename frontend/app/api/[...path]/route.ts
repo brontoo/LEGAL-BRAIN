@@ -36,10 +36,15 @@ const fixedRoutes = new Set([
   "GET enterprise/studio/catalog", "GET enterprise/studio/documents", "POST enterprise/studio/documents",
   "POST enterprise/studio/style/promote", "POST enterprise/studio/office", "GET enterprise/studio/style", "POST enterprise/studio/style",
   "GET enterprise/approvals", "GET enterprise/audit", "POST enterprise/selection",
+  "GET enterprise/memory", "POST enterprise/memory",
 ]);
 
 function allowed(method: string, path: string[]) {
   if (fixedRoutes.has(`${method} ${path.join("/")}`)) return true;
+  // Shared memory: forgetting one entry is the only dynamic verb.
+  if (path[0] === "enterprise" && path[1] === "memory" && uuid.test(path[2] ?? "")) {
+    return path.length === 3 && method === "DELETE";
+  }
   if (path[0] === "enterprise" && path[1] === "operations") {
     if (path.length === 3) {
       return (method === "GET" && ["people","agenda","briefing","policies","notifications"].includes(path[2])) ||
