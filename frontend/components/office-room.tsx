@@ -156,7 +156,11 @@ export function OfficeRoom() {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(host.clientWidth, host.clientHeight);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.shadowMap.enabled = false;
+      // الظل ونطاق الألوان السينمائي: أكبر فرق بصري بأقل تكلفة.
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
       host.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
@@ -165,13 +169,34 @@ export function OfficeRoom() {
 
       const camera = new THREE.PerspectiveCamera(48, host.clientWidth / host.clientHeight, 0.1, 140);
 
-      scene.add(new THREE.HemisphereLight("#ffffff", "#b9b1a2", 1.25));
-      const sun = new THREE.DirectionalLight("#fff3df", 1.5);
-      sun.position.set(5, 11, 7);
+      scene.add(new THREE.HemisphereLight("#ffffff", "#b9b1a2", 0.6));
+      const sun = new THREE.DirectionalLight("#fff3df", 2.1);
+      sun.position.set(6, 12, 8);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      sun.shadow.camera.left = -14;
+      sun.shadow.camera.right = 14;
+      sun.shadow.camera.top = 14;
+      sun.shadow.camera.bottom = -14;
+      sun.shadow.camera.near = 1;
+      sun.shadow.camera.far = 40;
+      sun.shadow.bias = -0.0004;
+      sun.shadow.normalBias = 0.02;
       scene.add(sun);
-      const fill = new THREE.DirectionalLight("#eaf0ff", 0.5);
+      const fill = new THREE.DirectionalLight("#eaf0ff", 0.35);
       fill.position.set(-7, 6, -6);
       scene.add(fill);
+      // انعكاس محيطي حقيقي (غرفة استوديو مبنية داخل three نفسه): يعطي الخامات لمعاناً وحياة.
+      void (async () => {
+        try {
+          const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
+          const pmrem = new THREE.PMREMGenerator(renderer);
+          scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+          scene.environmentIntensity = 0.5;
+        } catch {
+          // البيئة تحسين لا شرط: الغرفة تُرسم بدونها.
+        }
+      })();
 
       const plain = (color: string, roughness = 0.9) =>
         new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.03 });
@@ -417,6 +442,16 @@ export function OfficeRoom() {
       add(directorPlate, 9.4, 0.66, -5.69);
       plant(11.3, -5.2, 1.3);
       add(new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3), plain("#6f5f4a", 1)), 9.4, 0.02, -6.6).rotation.x = -Math.PI / 2;
+
+      // ── الظلال: كل جسم صلب يلقي ظلاً ويستقبله، واللوحات المسطحة لا ──────────
+      scene.traverse(node => {
+        const mesh = node as import("three").Mesh;
+        if (!mesh.isMesh) return;
+        const material = mesh.material as import("three").Material;
+        if ((material as import("three").MeshBasicMaterial).isMeshBasicMaterial) return;
+        mesh.castShadow = !(material as import("three").MeshStandardMaterial).transparent;
+        mesh.receiveShadow = true;
+      });
 
       // ── الكاميرا: من المدخل، ونظرة تدور بالسحب ────────────────────────────
       let yaw = 0.04;
