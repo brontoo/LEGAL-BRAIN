@@ -51,10 +51,10 @@ const WALKERS: Array<{ id: string; from: [number, number]; to: [number, number];
 
 // الرجال القاعدون: قصّة من اللوحة نفسها تتحرك حركة تنفّس/كتابة خفيفة داخل مكانها.
 const SEATED: Array<{ key: string; x: number; y: number; w: number; delay: number }> = [
-  { key: "seat-1", x: 13.5, y: 29, w: 18, delay: 0 },
-  { key: "seat-2", x: 28.5, y: 25, w: 12, delay: 1.1 },
-  { key: "seat-3", x: 77.2, y: 24, w: 11.5, delay: 0.6 },
-  { key: "seat-4", x: 89.7, y: 27, w: 13.5, delay: 1.7 },
+  { key: "seat-1", x: 4.5, y: 29, w: 18, delay: 0 },
+  { key: "seat-2", x: 22.5, y: 25, w: 12, delay: 1.1 },
+  { key: "seat-3", x: 71.5, y: 24, w: 11.5, delay: 0.6 },
+  { key: "seat-4", x: 83.0, y: 27, w: 13.5, delay: 1.7 },
 ];
 
 export function OfficeIllustrated() {
