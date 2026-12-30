@@ -44,8 +44,9 @@ const SPOTS: Array<{ key: string; x: number; y: number }> = [
 
 // مسار الماشي: من قريب الكاميرا إلى قرب مكتب المدير، مع تصغير تدريجي.
 const WALKERS: Array<{ id: string; from: [number, number]; to: [number, number]; scale: [number, number]; seconds: number; delay: number }> = [
-  { id: "courier", from: [52, 101], to: [50, 57], scale: [1, 0.33], seconds: 24, delay: 0 },
-  { id: "clerk", from: [37, 96], to: [41, 61], scale: [0.9, 0.3], seconds: 29, delay: 11 },
+  { id: "courier", from: [53, 102], to: [50, 57], scale: [1, 0.36], seconds: 15, delay: 0 },
+  { id: "clerk", from: [36, 97], to: [41, 61], scale: [0.92, 0.34], seconds: 19, delay: 6 },
+  { id: "runner", from: [64, 99], to: [58, 60], scale: [0.96, 0.34], seconds: 17, delay: 11 },
 ];
 
 export function OfficeIllustrated() {

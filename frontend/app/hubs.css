@@ -319,7 +319,7 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
 
 
 /* ── المشهد الحيّ: ماشي على السجادة، وإطارات مشي متبدّلة ─────────────────── */
-.lb-walker { position: absolute; height: 30%; width: auto; pointer-events: none;
+.lb-walker { position: absolute; height: 36%; width: auto; pointer-events: none;
   left: var(--from-x); top: var(--from-y);
   transform: translate(-50%, -100%) scale(var(--from-s)); transform-origin: 50% 100%;
   animation-name: lb-walk-path, lb-walk-fade;
