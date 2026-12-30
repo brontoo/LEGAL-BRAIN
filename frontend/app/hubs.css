@@ -326,8 +326,11 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
   animation-timing-function: linear, linear;
   animation-iteration-count: infinite, infinite; }
 .lb-walker-body { position: relative; display: block; height: 100%; }
+.lb-walker::after { content: ""; position: absolute; left: 50%; bottom: -1%; width: 78%; height: 7%;
+  transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(28, 16, 6, .5), rgba(28, 16, 6, 0) 72%); }
 .lb-step { position: absolute; inset-block-end: 0; inset-inline-start: 50%; height: 100%; width: 100%;
-  transform: translateX(-50%); opacity: 0; }
+  transform: translateX(-50%); opacity: 0; filter: sepia(.18) saturate(.86) brightness(.94) contrast(1.03); }
 .lb-step-1 { animation: lb-frame-1 .72s steps(1, end) infinite; }
 .lb-step-2 { animation: lb-frame-2 .72s steps(1, end) infinite; }
 .lb-step-3 { animation: lb-frame-3 .72s steps(1, end) infinite; }
