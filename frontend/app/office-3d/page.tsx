@@ -1,5 +1,5 @@
-import { OfficeRoom } from "@/components/office-room";
+import { OfficeIllustrated } from "@/components/office-illustrated";
 
 export default function Room() {
-  return <OfficeRoom />;
+  return <OfficeIllustrated />;
 }
