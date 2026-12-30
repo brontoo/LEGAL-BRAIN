@@ -127,8 +127,8 @@ export function OfficeRoom() {
       scene.fog = new THREE.Fog("#efece6", 24, 42);
 
       const camera = new THREE.PerspectiveCamera(46, host.clientWidth / host.clientHeight, 0.1, 120);
-      camera.position.set(9.5, 9, 13.5);
-      camera.lookAt(0, 1.2, 1.5);
+      camera.position.set(7, 7.4, 12.4);
+      camera.lookAt(0, 1.1, 0.2);
 
       scene.add(new THREE.HemisphereLight("#ffffff", "#cfc6b8", 1.15));
       const sun = new THREE.DirectionalLight("#fff4e2", 1.35);
@@ -158,6 +158,11 @@ export function OfficeRoom() {
       box(20, 0.06, 9, mat("#d9cfc0", 1), -1, 0.02, 0.4);
       box(26, 4.6, 0.3, wall, 0, 2.3, -9.6);
       box(0.3, 4.6, 20, wall, -12.6, 2.3, 0);
+      box(0.3, 4.6, 20, wall, 12.6, 2.3, 0);
+      box(26, 0.18, 0.12, mat("#cfc6b8"), 0, 0.12, -9.4);
+      // إضاءة سقف هادئة: ألواح مضيئة بلا أي خرائط ظلال
+      const glow = new THREE.MeshBasicMaterial({ color: "#fff6e6" });
+      [-6, 0, 6].forEach(x => box(4.2, 0.06, 1.2, glow, x, 4.3, -2));
 
       const sign = (text: string, x: number, y: number, z: number, w: number, size = 46) => {
         const texture = new THREE.CanvasTexture(label(text, size));
@@ -187,8 +192,8 @@ export function OfficeRoom() {
         box(2.4, 0.9, 0.1, wood, desk.x, 0.5, desk.z - 0.55);
         const entry = registry[desk.key as keyof typeof registry];
         const name = entry?.name?.[locale] ?? desk.key;
-        const plate3d = sign(name, desk.x, 1.14, desk.z + 0.62, 1.9, 34);
-        plate3d.rotation.x = -Math.PI / 2.6;
+        const plate3d = sign(name, desk.x, 1.08, desk.z + 0.52, 1.8, 34);
+        plate3d.rotation.x = -Math.PI / 2;
       });
 
       // مكتب المدير: حجرة مستقلة بلافتة واضحة
@@ -196,7 +201,8 @@ export function OfficeRoom() {
       box(4.6, 0.09, 2.0, dark, 9.4, 1.02, -4.2);
       box(4.2, 0.95, 0.12, wood, 9.4, 0.5, -5.0);
       box(1.1, 1.5, 1.1, mat("#3f3a34"), 9.4, 0.75, -2.6);
-      sign("مكتب المدير / أحمد عيد", 9.4, 3.0, -9.4, 6.2, 40);
+      const directorSign = sign("مكتب المدير / أحمد عيد", 12.42, 2.7, -4.2, 5.4, 38);
+      directorSign.rotation.y = -Math.PI / 2;
 
       type Figure = { group: import("three").Group; base: number; phase: number };
       const figure = (color: string, x: number, z: number, sitting: boolean) => {
@@ -226,9 +232,9 @@ export function OfficeRoom() {
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
       let dragStart: { x: number; y: number } | null = null;
-      let yaw = 0.62;
-      let pitch = 0.42;
-      const radius = 19;
+      let yaw = 0.5;
+      let pitch = 0.34;
+      const radius = 17;
 
       const place = () => {
         camera.position.set(
@@ -236,7 +242,7 @@ export function OfficeRoom() {
           2.2 + Math.sin(pitch) * radius,
           Math.cos(yaw) * radius * Math.cos(pitch),
         );
-        camera.lookAt(0, 1.1, 0.5);
+        camera.lookAt(0, 1.05, 0.2);
       };
       place();
 
