@@ -147,7 +147,7 @@ export function OfficeIllustrated() {
           fill
           sizes="(max-width: 900px) 100vw, 900px"
         />
-        <span className="lb-plate lb-plate-director" style={{ left: "40%", top: "77%" }}>
+        <span className="lb-plate lb-plate-director" style={{ left: "34%", top: "79%" }}>
           {t(["Ahmed Eid · Director", "أحمد عيد · المدير"])}
         </span>
         <figcaption className="lb-art-caption">
