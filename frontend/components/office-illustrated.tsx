@@ -54,9 +54,9 @@ const WALKERS: Array<{
   seconds: number;
   delay: number;
 }> = [
-  { id: "courier", person: "mail_courier", variant: "b", from: [37, 97], to: [42, 60], scale: [1, 0.55], seconds: 19, delay: 0 },
-  { id: "inspector", person: "inspector", variant: "c", from: [65, 99], to: [59, 59], scale: [0.98, 0.54], seconds: 17, delay: 6 },
-  { id: "clerk", variant: "a", from: [52, 102], to: [49, 56], scale: [1, 0.55], seconds: 15, delay: 11 },
+  { id: "courier", person: "mail_courier", variant: "b", from: [47.5, 101], to: [50, 58], scale: [1, 0.55], seconds: 19, delay: 0 },
+  { id: "inspector", person: "inspector", variant: "c", from: [57.5, 99], to: [53.5, 60], scale: [0.96, 0.53], seconds: 17, delay: 6 },
+  { id: "clerk", variant: "a", from: [51, 103], to: [46.5, 61], scale: [1.02, 0.56], seconds: 15, delay: 11 },
 ];
 
 // الرجال القاعدون: قصّة من اللوحة نفسها تتحرك حركة تنفّس/كتابة خفيفة داخل مكانها.
