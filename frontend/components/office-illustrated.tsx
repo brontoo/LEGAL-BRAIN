@@ -34,24 +34,18 @@ const assignment: Record<string, string> = {
   mail_courier: "/mail?view=office",
 };
 
-// مواضع الاختصاصيين على اللوحة المرسومة: نسبة من عرض اللوحة وارتفاعها.
+// مواضع الاختصاصيين على اللوحة الواحدة: نسبة من عرض المشهد وارتفاعه.
 const SPOTS: Array<{ key: string; x: number; y: number }> = [
-  { key: "library", x: 10.5, y: 64 },
-  { key: "drafter", x: 27, y: 52 },
-  { key: "inspector", x: 38.5, y: 47 },
-  { key: "contract_counsel", x: 58.5, y: 52 },
-  { key: "litigation_strategist", x: 64.5, y: 46 },
-  { key: "mail_courier", x: 73, y: 62 },
+  { key: "library", x: 13, y: 41 },
+  { key: "drafter", x: 29, y: 36 },
+  { key: "contract_counsel", x: 77, y: 35 },
+  { key: "litigation_strategist", x: 89, y: 40 },
 ];
 
-// لوحات الأسماء على واجهة كل مكتب في اللوحة: نص حقيقي، لا صورة.
-const PLATES: Array<{ key: string; x: number; y: number }> = [
-  { key: "library", x: 18, y: 74 },
-  { key: "drafter", x: 29, y: 57 },
-  { key: "inspector", x: 37, y: 48 },
-  { key: "contract_counsel", x: 60, y: 56 },
-  { key: "litigation_strategist", x: 63, y: 45 },
-  { key: "mail_courier", x: 76, y: 72 },
+// مسار الماشي: من قريب الكاميرا إلى قرب مكتب المدير، مع تصغير تدريجي.
+const WALKERS: Array<{ id: string; from: [number, number]; to: [number, number]; scale: [number, number]; seconds: number; delay: number }> = [
+  { id: "courier", from: [52, 101], to: [50, 57], scale: [1, 0.33], seconds: 24, delay: 0 },
+  { id: "clerk", from: [37, 96], to: [41, 61], scale: [0.9, 0.3], seconds: 29, delay: 11 },
 ];
 
 export function OfficeIllustrated() {
@@ -72,10 +66,8 @@ export function OfficeIllustrated() {
     return () => controller.abort();
   }, []);
 
-  const nameOf = (key: string) =>
-    registry[key as keyof typeof registry]?.name?.[locale] ?? key;
-  const roleOf = (key: string) =>
-    registry[key as keyof typeof registry]?.role?.[locale] ?? "";
+  const nameOf = (key: string) => registry[key as keyof typeof registry]?.name?.[locale] ?? key;
+  const roleOf = (key: string) => registry[key as keyof typeof registry]?.role?.[locale] ?? "";
   const selected = open ? people[open] : undefined;
   const state = (selected?.state ?? "idle") as State;
 
@@ -86,8 +78,8 @@ export function OfficeIllustrated() {
           <h1>{t(["The office", "المكتب"])}</h1>
           <p>
             {t([
-              "The reception, the specialists' desks and your own office. Tap anyone to see what they are working on.",
-              "الاستقبال ومكاتب الاختصاصيين ومكتبك. اضغط على أي اختصاصي لترى ما يعمل عليه.",
+              "Your desk at the far end by the window, the team at their desks. Tap anyone to see what they are working on.",
+              "مكتبك في آخر المكتب جنب الشباك، والفريق على مكاتبهم. اضغط على أي اختصاصي لترى ما يعمل عليه.",
             ])}
           </p>
         </div>
@@ -99,25 +91,23 @@ export function OfficeIllustrated() {
 
       <figure className="lb-art-stage">
         <Image
-          src="/office-art/plate-03-floor.webp"
-          alt={t(["Painted view of the office floor", "منظر مرسوم لأرضية المكتب"])}
+          src="/office-art/office-scene-wide.webp"
+          alt={t([
+            "The office: your desk by the window, the team at their desks",
+            "المكتب: مكتبك جنب الشباك والفريق على مكاتبهم",
+          ])}
           fill
           priority
           sizes="(max-width: 900px) 100vw, 900px"
         />
-        {PLATES.map(plate => (
-          <span key={plate.key} className="lb-plate" style={{ left: `${plate.x}%`, top: `${plate.y}%` }}>
-            {nameOf(plate.key)}
-          </span>
-        ))}
+
         {SPOTS.map(spot => {
           const person = people[spot.key];
-          const lampState = person?.state ?? "idle";
           return (
             <span key={spot.key}>
               <span
                 className="lb-lamp"
-                data-state={lampState}
+                data-state={person?.state ?? "idle"}
                 style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
               />
               <button
@@ -132,28 +122,52 @@ export function OfficeIllustrated() {
             </span>
           );
         })}
+
+        {WALKERS.map(walker => (
+          <span
+            key={walker.id}
+            className="lb-walker"
+            aria-hidden="true"
+            style={{
+              ["--from-x" as string]: `${walker.from[0]}%`,
+              ["--from-y" as string]: `${walker.from[1]}%`,
+              ["--to-x" as string]: `${walker.to[0]}%`,
+              ["--to-y" as string]: `${walker.to[1]}%`,
+              ["--from-s" as string]: walker.scale[0],
+              ["--to-s" as string]: walker.scale[1],
+              animationDuration: `${walker.seconds}s`,
+              animationDelay: `${walker.delay}s`,
+            }}
+          >
+            <span className="lb-walker-body">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/office-art/walk-1.webp" alt="" className="lb-step lb-step-1" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/office-art/walk-2.webp" alt="" className="lb-step lb-step-2" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/office-art/walk-3.webp" alt="" className="lb-step lb-step-3" />
+            </span>
+          </span>
+        ))}
+
         <figcaption className="lb-art-caption">
           {t([
-            "Golden hour over the office. Each lamp follows that specialist's real state.",
-            "وقت الغروب على المكتب. كل لمبة تتبع حالة الاختصاصي الحقيقية.",
+            "Golden hour. The team moves through the office; each lamp follows that specialist's real state.",
+            "وقت الغروب. الفريق بيتحرك في المكتب، وكل لمبة تتبع حالة الاختصاصي الحقيقية.",
           ])}
         </figcaption>
       </figure>
 
-      <figure className="lb-art-stage lb-art-stage-wide">
-        <Image
-          src="/office-art/plate-02-director.webp"
-          alt={t(["You at your desk", "أنت على مكتبك"])}
-          fill
-          sizes="(max-width: 900px) 100vw, 900px"
-        />
-        <span className="lb-plate lb-plate-director" style={{ left: "34%", top: "79%" }}>
-          {t(["Ahmed Eid · Director", "أحمد عيد · المدير"])}
-        </span>
-        <figcaption className="lb-art-caption">
-          {t(["Your office, and the work that reaches it.", "مكتبك، والعمل اللي بيوصل له."])}
-        </figcaption>
-      </figure>
+      <p className="lb-art-note">
+        {t([
+          "The other specialists are in the team list.",
+          "باقي الاختصاصيين في قائمة الفريق.",
+        ])}{" "}
+        <Link href="/office" className="lb-textlink">
+          {t(["See all", "اعرض الكل"])}
+          <ArrowUpRight className="lb-arrow" size={13} />
+        </Link>
+      </p>
 
       {open ? (
         <>

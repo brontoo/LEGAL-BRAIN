@@ -317,9 +317,29 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
   .lb-art-stage img, .lb-art-stage::after { animation: none; }
 }
 
-.lb-plate { position: absolute; transform: translate(-50%, -50%); padding: 2px 8px; border-radius: 2px;
-  background: linear-gradient(#f7eed9, #e5d5b2); color: #3a2a17; font-size: clamp(7px, .58vw, 11px);
-  font-weight: 650; letter-spacing: .01em; white-space: nowrap; pointer-events: none;
-  box-shadow: 0 1px 3px rgba(20, 12, 4, .5), inset 0 0 0 1px rgba(122, 92, 52, .38); }
-.lb-plate-director { font-size: clamp(8px, .72vw, 13px); padding: 3px 11px; }
-@media (max-width: 620px) { .lb-plate { display: none; } }
+
+/* ── المشهد الحيّ: ماشي على السجادة، وإطارات مشي متبدّلة ─────────────────── */
+.lb-walker { position: absolute; height: 30%; width: auto; pointer-events: none;
+  left: var(--from-x); top: var(--from-y);
+  transform: translate(-50%, -100%) scale(var(--from-s)); transform-origin: 50% 100%;
+  animation-name: lb-walk-path, lb-walk-fade;
+  animation-timing-function: linear, linear;
+  animation-iteration-count: infinite, infinite; }
+.lb-walker-body { position: relative; display: block; height: 100%; }
+.lb-step { position: absolute; inset-block-end: 0; inset-inline-start: 50%; height: 100%; width: auto;
+  transform: translateX(-50%); opacity: 0; }
+.lb-step-1 { animation: lb-frame-1 .72s steps(1, end) infinite; }
+.lb-step-2 { animation: lb-frame-2 .72s steps(1, end) infinite; }
+.lb-step-3 { animation: lb-frame-3 .72s steps(1, end) infinite; }
+.lb-art-note { margin: 2px 0 0; font-size: .74rem; color: var(--lb-muted); }
+@keyframes lb-walk-path {
+  from { left: var(--from-x); top: var(--from-y); transform: translate(-50%, -100%) scale(var(--from-s)); }
+  to { left: var(--to-x); top: var(--to-y); transform: translate(-50%, -100%) scale(var(--to-s)); } }
+@keyframes lb-walk-fade {
+  0% { opacity: 0; } 5% { opacity: 1; } 93% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes lb-frame-1 { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes lb-frame-2 { 0%, 50% { opacity: 1; } 25%, 75%, 100% { opacity: 0; } }
+@keyframes lb-frame-3 { 0%, 50%, 100% { opacity: 0; } 25%, 75% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .lb-walker { animation: none; opacity: 0; }
+}
