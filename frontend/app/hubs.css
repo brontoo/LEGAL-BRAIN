@@ -268,3 +268,19 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
 @keyframes lb-slide { from { transform:translateX(-14px); opacity:0 } to { transform:none; opacity:1 } }
 @media (prefers-reduced-motion:reduce) { .lb-drawer, .lb-drawer-scrim { animation:none } }
 .lb-employee .lb-arrow { width:17px; height:17px; flex:none; }
+
+/* ── 3D office room ─────────────────────────────────────────────────────── */
+.lb-room { display: grid; gap: 12px; }
+.lb-room-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 18px; }
+.lb-room-head h1 { font-size: 1.15rem; font-weight: 700; }
+.lb-room-head p { max-width: 62ch; margin-block-start: 4px; font-size: .78rem; line-height: 1.7; color: var(--lb-muted); }
+.lb-room-canvas { position: relative; height: min(66vh, 560px); min-height: 340px; overflow: hidden;
+  border: 1px solid var(--lb-line); border-radius: var(--lb-radius); background: #efece6; cursor: grab;
+  touch-action: none; }
+.lb-room-canvas:active { cursor: grabbing; }
+.lb-room-canvas canvas { display: block; width: 100% !important; height: 100% !important; }
+.lb-room-loading { font-size: .76rem; color: var(--lb-muted); }
+.lb-room-fallback { display: grid; gap: 10px; padding: 18px; border: 1px dashed var(--lb-line);
+  border-radius: var(--lb-radius); }
+.lb-room-fallback p { font-size: .8rem; color: var(--lb-muted); }
+.lb-room .lb-drawer { inset-inline-start: auto; inset-inline-end: 0; }
