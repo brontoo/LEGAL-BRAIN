@@ -319,14 +319,14 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
 
 
 /* ── المشهد الحيّ: ماشي على السجادة، وإطارات مشي متبدّلة ─────────────────── */
-.lb-walker { position: absolute; height: 36%; width: auto; pointer-events: none;
+.lb-walker { position: absolute; width: 7.44%; height: auto; aspect-ratio: 530 / 1443; pointer-events: none;
   left: var(--from-x); top: var(--from-y);
   transform: translate(-50%, -100%) scale(var(--from-s)); transform-origin: 50% 100%;
   animation-name: lb-walk-path, lb-walk-fade;
   animation-timing-function: linear, linear;
   animation-iteration-count: infinite, infinite; }
 .lb-walker-body { position: relative; display: block; height: 100%; }
-.lb-step { position: absolute; inset-block-end: 0; inset-inline-start: 50%; height: 100%; aspect-ratio: 530 / 1443;
+.lb-step { position: absolute; inset-block-end: 0; inset-inline-start: 50%; height: 100%; width: 100%;
   transform: translateX(-50%); opacity: 0; }
 .lb-step-1 { animation: lb-frame-1 .72s steps(1, end) infinite; }
 .lb-step-2 { animation: lb-frame-2 .72s steps(1, end) infinite; }
