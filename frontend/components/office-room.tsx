@@ -22,45 +22,74 @@ type Person = {
   role: string;
   state: State;
   active: number;
-  x: number;
-  z: number;
 };
 
-const DESKS: Array<{ key: string; x: number; z: number; rotation: number }> = [
-  { key: "library", x: -6.2, z: -1.4, rotation: Math.PI },
-  { key: "drafter", x: -2.2, z: -1.4, rotation: Math.PI },
-  { key: "inspector", x: 2.2, z: -1.4, rotation: Math.PI },
-  { key: "contract_counsel", x: -6.2, z: 2.6, rotation: Math.PI },
-  { key: "litigation_strategist", x: -2.2, z: 2.6, rotation: Math.PI },
-  { key: "mail_courier", x: 2.2, z: 2.6, rotation: Math.PI },
+const DESKS: Array<{ key: string; x: number; z: number }> = [
+  { key: "library", x: -6.4, z: -4.6 },
+  { key: "drafter", x: -2.4, z: -4.6 },
+  { key: "inspector", x: 1.6, z: -4.6 },
+  { key: "contract_counsel", x: -6.4, z: -1.1 },
+  { key: "litigation_strategist", x: -2.4, z: -1.1 },
+  { key: "mail_courier", x: 1.6, z: -1.1 },
 ];
 
-/** لافتة نصية على لوحة: خامة رسم على قماش، بلا أي ملف صورة أو خدمة خارجية. */
-function plate(draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void, w = 512, h = 128) {
+/** خامة مرسومة على قماش: بلا ملفات ولا خدمات، وتُعاد بلا حدود. */
+function texture(
+  draw: (ctx: CanvasRenderingContext2D, size: number) => void,
+  repeat: [number, number] = [1, 1],
+  size = 128,
+) {
   const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
+  canvas.width = size;
+  canvas.height = size;
   const ctx = canvas.getContext("2d");
-  if (ctx) {
-    ctx.fillStyle = "#faf7f1";
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#c9bfae";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(6, 6, w - 12, h - 12);
-    draw(ctx, w, h);
-  }
-  return canvas;
+  if (ctx) draw(ctx, size);
+  return { canvas, repeat };
 }
 
-function label(text: string, size = 64) {
-  return plate((ctx, w, h) => {
-    ctx.fillStyle = "#2b2b2b";
+function woodDraw(ctx: CanvasRenderingContext2D, size: number) {
+  ctx.fillStyle = "#b98a5a";
+  ctx.fillRect(0, 0, size, size);
+  for (let line = 0; line < 26; line += 1) {
+    ctx.strokeStyle = line % 3 === 0 ? "rgba(96,63,36,.35)" : "rgba(139,98,60,.22)";
+    ctx.lineWidth = 1 + (line % 2);
+    ctx.beginPath();
+    const y = (line / 26) * size + Math.sin(line) * 1.6;
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(size * 0.3, y + 2.4, size * 0.6, y - 2.4, size, y + 0.8);
+    ctx.stroke();
+  }
+}
+
+function carpetDraw(ctx: CanvasRenderingContext2D, size: number) {
+  ctx.fillStyle = "#d6cec0";
+  ctx.fillRect(0, 0, size, size);
+  for (let dot = 0; dot < 900; dot += 1) {
+    ctx.fillStyle = dot % 3 ? "rgba(255,255,255,.22)" : "rgba(120,110,96,.16)";
+    ctx.fillRect((dot * 37) % size, (dot * 61) % size, 2, 2);
+  }
+}
+
+/** لافتة نصية على لوحة، بخط النظام — لا ملفات صور ولا خطوط تُرخَّص. */
+function signTexture(text: string, size = 72) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = 160;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#fbf8f2";
+    ctx.fillRect(0, 0, 640, 160);
+    ctx.strokeStyle = "#c2b6a2";
+    ctx.lineWidth = 5;
+    ctx.strokeRect(8, 8, 624, 144);
+    ctx.fillStyle = "#2a2a2a";
     ctx.font = `600 ${size}px system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.direction = "rtl";
-    ctx.fillText(text, w / 2, h / 2 + 4);
-  });
+    ctx.fillText(text, 320, 84);
+  }
+  return canvas;
 }
 
 export function OfficeRoom() {
@@ -88,8 +117,6 @@ export function OfficeRoom() {
             role: entry?.role?.[locale] ?? "",
             state: agent?.state ?? "idle",
             active: agent?.active ?? 0,
-            x: desk.x,
-            z: desk.z,
           };
         }));
       })
@@ -112,7 +139,7 @@ export function OfficeRoom() {
       if (cancelled || !host) return;
       let renderer: import("three").WebGLRenderer;
       try {
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer = new THREE.WebGLRenderer({ antialias: true });
       } catch {
         setFailed(true);
         return;
@@ -120,135 +147,217 @@ export function OfficeRoom() {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(host.clientWidth, host.clientHeight);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = false;
       host.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color("#efece6");
-      scene.fog = new THREE.Fog("#efece6", 24, 42);
+      scene.background = new THREE.Color("#e9e5dd");
+      scene.fog = new THREE.Fog("#e9e5dd", 26, 44);
 
-      const camera = new THREE.PerspectiveCamera(46, host.clientWidth / host.clientHeight, 0.1, 120);
-      camera.position.set(1.6, 1.85, 8.6);
-      camera.lookAt(0, 1.35, -2);
+      const camera = new THREE.PerspectiveCamera(48, host.clientWidth / host.clientHeight, 0.1, 140);
 
-      scene.add(new THREE.HemisphereLight("#ffffff", "#cfc6b8", 1.15));
-      const sun = new THREE.DirectionalLight("#fff4e2", 1.35);
-      sun.position.set(6, 12, 8);
+      scene.add(new THREE.HemisphereLight("#ffffff", "#b9b1a2", 1.25));
+      const sun = new THREE.DirectionalLight("#fff3df", 1.5);
+      sun.position.set(5, 11, 7);
       scene.add(sun);
-      const warm = new THREE.PointLight("#ffd9a8", 18, 18, 2);
-      warm.position.set(-8, 3.4, -6);
-      scene.add(warm);
+      const fill = new THREE.DirectionalLight("#eaf0ff", 0.5);
+      fill.position.set(-7, 6, -6);
+      scene.add(fill);
 
-      const mat = (color: string, roughness = 0.85) =>
-        new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.04 });
-      const wood = mat("#b78b5e");
-      const dark = mat("#5d4633");
-      const wall = mat("#f6f3ee", 0.95);
-      const fabric = mat("#43536b");
+      const plain = (color: string, roughness = 0.9) =>
+        new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.03 });
+      const grain = texture(woodDraw, [1, 1]);
+      const woodTexture = new THREE.CanvasTexture(grain.canvas);
+      woodTexture.wrapS = woodTexture.wrapT = THREE.RepeatWrapping;
+      woodTexture.colorSpace = THREE.SRGBColorSpace;
+      const wood = new THREE.MeshStandardMaterial({ map: woodTexture, roughness: 0.62, metalness: 0.04 });
+      const carpetMap = texture(carpetDraw, [1, 1]);
+      const carpetTexture = new THREE.CanvasTexture(carpetMap.canvas);
+      carpetTexture.wrapS = carpetTexture.wrapT = THREE.RepeatWrapping;
+      carpetTexture.repeat.set(7, 5);
+      carpetTexture.colorSpace = THREE.SRGBColorSpace;
+      const carpet = new THREE.MeshStandardMaterial({ map: carpetTexture, roughness: 1 });
+      const wall = plain("#f4f1ea", 0.98);
+      const dark = plain("#4b3a2c");
+      const metal = new THREE.MeshStandardMaterial({ color: "#8d9096", roughness: 0.45, metalness: 0.35 });
+      const glass = new THREE.MeshStandardMaterial({
+        color: "#cfdcd8", roughness: 0.12, metalness: 0.05, transparent: true, opacity: 0.28,
+      });
+      const leaf = plain("#4f7350", 0.95);
+      const skin = plain("#e6c3a0", 0.8);
 
-      type Material = import("three").Material;
-      const box = (w: number, h: number, d: number, material: Material, x: number, y: number, z: number) => {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+      const add = (mesh: import("three").Mesh, x: number, y: number, z: number, rotY = 0) => {
         mesh.position.set(x, y, z);
+        mesh.rotation.y = rotY;
         scene.add(mesh);
         return mesh;
       };
+      const box = (w: number, h: number, d: number, material: import("three").Material, x: number, y: number, z: number, rotY = 0) =>
+        add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material), x, y, z, rotY);
 
-      // الأرضية والسجاد والجدران
-      box(26, 0.2, 20, mat("#e6e0d5", 0.95), 0, -0.1, 0);
-      box(20, 0.06, 9, mat("#d9cfc0", 1), -1, 0.02, 0.4);
-      box(26, 4.6, 0.3, wall, 0, 2.3, -9.6);
-      box(0.3, 4.6, 20, wall, -12.6, 2.3, 0);
-      box(0.3, 4.6, 20, wall, 12.6, 2.3, 0);
-      box(26, 0.18, 0.12, mat("#cfc6b8"), 0, 0.12, -9.4);
-      // إضاءة سقف هادئة: ألواح مضيئة بلا أي خرائط ظلال
-      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(25, 19), mat("#fbf9f5", 1));
-      ceiling.rotation.x = Math.PI / 2;
-      ceiling.position.y = 4.5;
-      scene.add(ceiling);
-      const glow = new THREE.MeshBasicMaterial({ color: "#fff6e6" });
-      [-6, 0, 6].forEach(x => box(4.2, 0.06, 1.2, glow, x, 4.3, -2));
+      // ── الغرفة: أرضية وسجاد وجدران وسقف ──────────────────────────────────
+      add(new THREE.Mesh(new THREE.PlaneGeometry(24, 18), carpet), 0, 0, 0).rotation.x = -Math.PI / 2;
+      add(new THREE.Mesh(new THREE.PlaneGeometry(13, 8.6), plain("#bdb2a1", 1)), -2.4, 0.02, -2.9).rotation.x = -Math.PI / 2;
+      box(24, 4.8, 0.3, wall, 0, 2.4, -9);
+      box(0.3, 4.8, 18, wall, -12, 2.4, 0);
+      box(0.3, 4.8, 18, wall, 12, 2.4, 0);
+      box(24, 0.14, 0.1, dark, 0, 0.07, -8.82);
+      add(new THREE.Mesh(new THREE.PlaneGeometry(24, 18), plain("#fbf9f5", 1)), 0, 4.8, 0).rotation.x = Math.PI / 2;
+      const lamp = new THREE.MeshBasicMaterial({ color: "#fff4e0" });
+      [-7.5, -2.5, 2.5, 7.5].forEach(x => box(3.4, 0.07, 0.9, lamp, x, 4.72, -2));
 
-      const sign = (text: string, x: number, y: number, z: number, w: number, size = 64) => {
-        const texture = new THREE.CanvasTexture(label(text, size));
-        texture.colorSpace = THREE.SRGBColorSpace;
-        const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map: texture }));
-        panel.position.set(x, y, z);
-        scene.add(panel);
-        return panel;
+      const label = (text: string, x: number, y: number, z: number, w: number, rotY = 0, size = 72) => {
+        const map = new THREE.CanvasTexture(signTexture(text, size));
+        map.colorSpace = THREE.SRGBColorSpace;
+        const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map }));
+        return add(panel, x, y, z, rotY);
       };
 
-      // الاستقبال: مكتب وسكرتيرة ولافتة
-      box(3.6, 1.05, 0.9, wood, 7.6, 0.52, 6.4);
-      box(3.9, 0.08, 1.1, dark, 7.6, 1.09, 6.4);
-      sign("الاستقبال", 7.6, 3.2, -9.35, 4.2, 76);
-      // منطقة انتظار
-      [-1.4, 1.4].forEach(offset => box(2.2, 0.5, 0.9, fabric, 9.4 + offset * 0.15, 0.32, 2.4 + offset));
-      // ركن الشاي والقهوة
-      box(3.2, 1.0, 1.1, mat("#8f9b8a"), -9.4, 0.5, 5.2);
-      box(3.4, 0.08, 1.2, mat("#f2f0ea"), -9.4, 1.03, 5.2);
-      sign("الشاي والقهوة", -9.4, 3.0, -9.35, 4.4, 58);
-      // أرفف الملفات
-      [-9.6, -8.4].forEach((x, index) => box(1.0, 2.6, 0.5, dark, x, 1.3, -8.4 + index * 0.1));
+      const plant = (x: number, z: number, scale = 1) => {
+        box(0.5 * scale, 0.42 * scale, 0.5 * scale, plain("#8d8577", 0.95), x, 0.21 * scale, z);
+        for (let leafIndex = 0; leafIndex < 5; leafIndex += 1) {
+          const blob = new THREE.Mesh(new THREE.SphereGeometry(0.3 * scale, 12, 10), leaf);
+          add(blob, x + Math.cos(leafIndex * 1.3) * 0.16 * scale, (0.6 + (leafIndex % 3) * 0.18) * scale,
+            z + Math.sin(leafIndex * 1.3) * 0.16 * scale);
+        }
+      };
 
-      // مكاتب الاختصاصيين
-      DESKS.forEach(desk => {
-        box(2.6, 0.08, 1.3, dark, desk.x, 1.02, desk.z);
-        box(2.4, 0.9, 0.1, wood, desk.x, 0.5, desk.z - 0.55);
-        const entry = registry[desk.key as keyof typeof registry];
-        const name = entry?.name?.[locale] ?? desk.key;
-        const plate3d = sign(name, desk.x, 1.08, desk.z + 0.52, 2.1, 50);
-        plate3d.rotation.x = -Math.PI / 2;
-      });
+      const chair = (x: number, z: number, rotY = 0) => {
+        box(0.62, 0.09, 0.62, dark, x, 0.46, z, rotY);
+        box(0.62, 0.62, 0.09, dark, x, 0.78, z - 0.26, rotY);
+        box(0.08, 0.46, 0.08, metal, x - 0.24, 0.23, z, rotY);
+        box(0.08, 0.46, 0.08, metal, x + 0.24, 0.23, z, rotY);
+      };
 
-      // مكتب المدير: حجرة مستقلة بلافتة واضحة
-      box(0.2, 3.2, 7.2, mat("#dfe6e2", 0.6), 6.4, 1.6, -3.6);
-      box(4.6, 0.09, 2.0, dark, 9.4, 1.02, -4.2);
-      box(4.2, 0.95, 0.12, wood, 9.4, 0.5, -5.0);
-      box(1.1, 1.5, 1.1, mat("#3f3a34"), 9.4, 0.75, -2.6);
-      const directorSign = sign("مكتب المدير / أحمد عيد", 12.42, 2.8, -4.2, 6.4, 54);
-      directorSign.rotation.y = -Math.PI / 2;
-
-      type Figure = { group: import("three").Group; base: number; phase: number };
-      const figure = (color: string, x: number, z: number, sitting: boolean) => {
+      type Figure = { group: import("three").Group; phase: number; home: { x: number; z: number } };
+      const person = (suit: string, x: number, z: number, seated: boolean) => {
         const group = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, sitting ? 0.5 : 0.72, 6, 12), mat(color, 0.7));
-        body.position.y = sitting ? 0.78 : 0.95;
-        group.add(body);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 14), mat("#e8c9a8", 0.75));
-        head.position.y = sitting ? 1.36 : 1.66;
+        const cloth = plain(suit, 0.85);
+        const legs = new THREE.Mesh(new THREE.BoxGeometry(0.42, seated ? 0.34 : 0.78, 0.34), plain("#3a3630", 0.9));
+        legs.position.y = seated ? 0.34 : 0.39;
+        group.add(legs);
+        const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.23, seated ? 0.34 : 0.5, 4, 12), cloth);
+        torso.position.y = seated ? 0.82 : 1.06;
+        group.add(torso);
+        const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.16, seated ? 0.34 : 0.46, 0.06), plain("#f4f2ee", 0.85));
+        shirt.position.set(0, seated ? 0.86 : 1.1, 0.19);
+        group.add(shirt);
+        const tie = new THREE.Mesh(new THREE.BoxGeometry(0.06, seated ? 0.26 : 0.34, 0.03), plain("#7b2c2c", 0.8));
+        tie.position.set(0, seated ? 0.84 : 1.08, 0.23);
+        group.add(tie);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 18, 14), skin);
+        head.position.y = seated ? 1.24 : 1.52;
         group.add(head);
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.195, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2.1), plain("#2c2622", 0.9));
+        hair.position.y = seated ? 1.25 : 1.53;
+        group.add(hair);
         group.position.set(x, 0, z);
         scene.add(group);
         return group;
       };
 
+      // ── الاستقبال: مكتب وكرسي وسكرتيرة ولافتة ────────────────────────────
+      box(3.4, 0.09, 1.0, wood, 8.2, 1.0, 5.4);
+      box(3.4, 0.95, 0.14, wood, 8.2, 0.5, 5.9);
+      box(0.5, 0.62, 0.06, plain("#2f3a44"), 7.4, 1.34, 5.5);
+      chair(8.4, 4.5);
+      const secretary = person("#5c4a6b", 8.4, 4.45, true);
+      label("الاستقبال", 11.82, 2.6, 5.2, 4.2, -Math.PI / 2, 78);
+      plant(11.1, 7.4, 1.1);
+
+      // ── الانتظار: كنبتان وطاولة ──────────────────────────────────────────
+      const sofa = (x: number, z: number, rotY: number) => {
+        box(2.2, 0.42, 0.9, plain("#4c5a70", 0.95), x, 0.34, z, rotY);
+        box(2.2, 0.5, 0.18, plain("#43506a", 0.95), x, 0.66, z - 0.36, rotY);
+      };
+      sofa(-8.6, 6.6, 0);
+      sofa(-8.6, 4.2, 0);
+      box(1.2, 0.34, 0.6, wood, -6.9, 0.34, 5.4);
+      plant(-11.2, 7.6, 1.2);
+
+      // ── ركن الشاي والقهوة ────────────────────────────────────────────────
+      box(0.9, 1.0, 3.4, plain("#8a938a", 0.9), -11.4, 0.5, -1.6);
+      box(1.0, 0.08, 3.6, plain("#f1efe8", 0.85), -11.4, 1.04, -1.6);
+      box(0.5, 0.5, 0.4, plain("#33383a", 0.6), -11.4, 1.3, -2.4);
+      [-0.8, -1.1, -1.4].forEach(z => {
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.09, 10), plain("#f7f5f0", 0.7));
+        add(cup, -11.3, 1.12, z);
+      });
+      label("الشاي والقهوة", -11.85, 2.5, -1.6, 3.6, Math.PI / 2, 58);
+      const waiter = person("#6d5340", -10.2, -0.6, false);
+      const tray = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.34), plain("#e9e4d8", 0.8));
+      tray.position.set(0, 1.18, 0.26);
+      waiter.add(tray);
+
+      // ── أرفف الملفات على الجدار الخلفي ───────────────────────────────────
+      const fileColors = ["#8c3f3f", "#3f5c8c", "#4d7a52", "#8a6b34", "#5b4a7a"];
+      [-8.6, -5.6, -2.6].forEach((x, unit) => {
+        box(2.6, 2.7, 0.42, dark, x, 1.35, -8.6);
+        for (let row = 0; row < 4; row += 1) {
+          box(2.4, 0.05, 0.4, wood, x, 0.45 + row * 0.62, -8.6);
+          for (let file = 0; file < 9; file += 1) {
+            box(0.2, 0.4, 0.28, plain(fileColors[(row + file + unit) % 5], 0.95),
+              x - 1.05 + file * 0.26, 0.72 + row * 0.62, -8.6);
+          }
+        }
+      });
+      label("الأرشيف", -5.6, 3.1, -8.75, 3.2, 0, 60);
+
+      // ── مكاتب الاختصاصيين ────────────────────────────────────────────────
       const staff: Figure[] = [];
       DESKS.forEach((desk, index) => {
-        const person = figure(["#43536b", "#6b4f7a", "#8a6a3f"][index % 3], desk.x, desk.z - 0.85, true);
-        staff.push({ group: person, base: desk.z - 0.85, phase: index * 1.7 });
+        box(2.5, 0.08, 1.25, wood, desk.x, 1.0, desk.z);
+        box(0.1, 0.95, 1.15, wood, desk.x - 1.15, 0.5, desk.z);
+        box(0.1, 0.95, 1.15, wood, desk.x + 1.15, 0.5, desk.z);
+        box(0.62, 0.4, 0.05, plain("#2f3a44", 0.5), desk.x - 0.2, 1.24, desk.z - 0.3);
+        box(0.44, 0.03, 0.16, plain("#d9d5cc", 0.9), desk.x + 0.55, 1.05, desk.z + 0.18);
+        const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.3), plain("#fbfaf6", 1));
+        add(paper, desk.x - 0.62, 1.05, desk.z + 0.24).rotation.x = -Math.PI / 2;
+        const entry = registry[desk.key as keyof typeof registry];
+        const map = new THREE.CanvasTexture(signTexture(entry?.name?.[locale] ?? desk.key, 64));
+        map.colorSpace = THREE.SRGBColorSpace;
+        const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.28), new THREE.MeshBasicMaterial({ map }));
+        add(plate, desk.x, 1.07, desk.z + 0.5).rotation.x = -Math.PI / 2;
+        chair(desk.x, desk.z - 0.95);
+        const worker = person(["#39465c", "#4a3a5c", "#5c4a32"][index % 3], desk.x, desk.z - 0.95, true);
+        staff.push({ group: worker, phase: index * 1.7, home: { x: desk.x, z: desk.z - 0.95 } });
       });
-      const secretary = figure("#7a5a86", 7.6, 7.3, true);
-      const waiter = figure("#8a5a3f", -7.4, 4.6, false);
-      waiter.add(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.05, 0.4), mat("#e7e2d8")));
-      const waiterTray = waiter.children[2];
-      if (waiterTray) waiterTray.position.set(0, 1.18, 0.24);
+
+      // ── مكتب المدير: حجرة مستقلة بزجاج ولافتة فوق الباب ──────────────────
+      box(0.12, 3.4, 4.8, glass, 5.2, 1.7, -6.4);
+      box(0.14, 3.4, 0.5, dark, 5.2, 1.7, -3.85);
+      box(0.14, 3.4, 1.4, dark, 5.2, 1.7, -8.7);
+      box(6.6, 0.16, 0.16, dark, 8.6, 3.4, -4.05);
+      box(6.6, 0.16, 0.16, dark, 8.6, 0.16, -4.05);
+      box(0.14, 3.2, 0.14, dark, 5.3, 1.6, -4.05);
+      box(0.14, 3.2, 0.14, dark, 11.9, 1.6, -4.05);
+      label("مكتب المدير / أحمد عيد", 8.6, 2.55, -3.98, 5.6, 0, 60);
+      box(3.6, 0.1, 1.6, wood, 9.4, 1.02, -6.8);
+      box(3.6, 0.95, 0.16, wood, 9.4, 0.5, -7.5);
+      box(0.7, 0.44, 0.06, plain("#2f3a44", 0.5), 9.0, 1.3, -7.1);
+      box(0.5, 0.06, 0.5, plain("#7d6a52", 0.9), 10.4, 1.1, -6.6);
+      chair(9.4, -7.9);
+      plant(11.3, -5.2, 1.3);
+      add(new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3), plain("#6f5f4a", 1)), 9.4, 0.02, -6.6).rotation.x = -Math.PI / 2;
+
+      // ── الكاميرا: من المدخل، ونظرة تدور بالسحب ────────────────────────────
+      let yaw = 0.05;
+      let pitch = 0.1;
+      const radius = 11.6;
+      const target = new THREE.Vector3(0.6, 1.35, -3.2);
+      const place = () => {
+        camera.position.set(
+          target.x + Math.sin(yaw) * radius * Math.cos(pitch),
+          1.55 + Math.sin(pitch) * radius,
+          target.z + Math.cos(yaw) * radius * Math.cos(pitch),
+        );
+        camera.lookAt(target);
+      };
+      place();
 
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
       let dragStart: { x: number; y: number } | null = null;
-      let yaw = 0.06;
-      let pitch = 0.16;
-      const radius = 13.5;
-
-      const place = () => {
-        camera.position.set(
-          Math.sin(yaw) * radius * Math.cos(pitch),
-          1.65 + Math.sin(pitch) * radius,
-          Math.cos(yaw) * radius * Math.cos(pitch) - 3,
-        );
-        camera.lookAt(0, 1.35, -2);
-      };
-      place();
 
       const onPointerDown = (event: PointerEvent) => {
         dragStart = { x: event.clientX, y: event.clientY };
@@ -256,7 +365,7 @@ export function OfficeRoom() {
       const onPointerMove = (event: PointerEvent) => {
         if (!dragStart) return;
         yaw -= (event.clientX - dragStart.x) * 0.005;
-        pitch = Math.min(0.85, Math.max(0.12, pitch + (event.clientY - dragStart.y) * 0.004));
+        pitch = Math.min(0.7, Math.max(0.02, pitch + (event.clientY - dragStart.y) * 0.004));
         dragStart = { x: event.clientX, y: event.clientY };
         place();
       };
@@ -269,7 +378,7 @@ export function OfficeRoom() {
         raycaster.setFromCamera(pointer, camera);
         const hit = raycaster.intersectObjects(staff.map(item => item.group), true)[0];
         if (!hit) return;
-        const group = staff.find(item => {
+        const owner = staff.find(item => {
           let node: import("three").Object3D | null = hit.object;
           while (node) {
             if (node === item.group) return true;
@@ -277,16 +386,16 @@ export function OfficeRoom() {
           }
           return false;
         });
-        const index = group ? staff.indexOf(group) : -1;
-        if (index >= 0) setSelected(prev => prev?.key === DESKS[index].key ? null : {
-          key: DESKS[index].key,
-          name: registry[DESKS[index].key as keyof typeof registry]?.name?.[locale] ?? DESKS[index].key,
-          role: registry[DESKS[index].key as keyof typeof registry]?.role?.[locale] ?? "",
+        const index = owner ? staff.indexOf(owner) : -1;
+        if (index < 0) return;
+        const key = DESKS[index].key;
+        setSelected(previous => (previous?.key === key ? null : {
+          key,
+          name: registry[key as keyof typeof registry]?.name?.[locale] ?? key,
+          role: registry[key as keyof typeof registry]?.role?.[locale] ?? "",
           state: "idle",
           active: 0,
-          x: DESKS[index].x,
-          z: DESKS[index].z,
-        });
+        }));
       };
 
       renderer.domElement.addEventListener("pointerdown", onPointerDown);
@@ -298,12 +407,12 @@ export function OfficeRoom() {
       const animate = () => {
         frame = requestAnimationFrame(animate);
         const time = clock.getElapsedTime();
-        // حركة محيطة هادئة: السكرتيرة تتنفّس، والقاتل يمشي بمسار ثابت.
-        secretary.position.y = Math.sin(time * 1.1) * 0.02;
-        const path = time * 0.22;
-        waiter.position.set(-7.4 + Math.cos(path) * 1.6, 0, 4.6 + Math.sin(path) * 1.4);
-        waiter.rotation.y = -path + Math.PI / 2;
-        staff.forEach(item => { item.group.position.y = Math.sin(time * 1.4 + item.phase) * 0.012; });
+        // الحركة المحيطة هادئة ولا تدّعي عملاً: تنفّس السكرتيرة ومسار الخدمة.
+        secretary.position.y = Math.sin(time * 1.05) * 0.02;
+        const path = time * 0.18;
+        waiter.position.set(-9.6 + Math.cos(path) * 1.2, 0, -0.6 + Math.sin(path) * 1.6);
+        waiter.rotation.y = -path;
+        staff.forEach(item => { item.group.position.y = Math.sin(time * 1.3 + item.phase) * 0.012; });
         renderer.render(scene, camera);
       };
       animate();
@@ -345,8 +454,8 @@ export function OfficeRoom() {
       <div>
         <h1>{t(["The office", "المكتب"])}</h1>
         <p>{t([
-          "Reception, the specialists' desks, the tea corner and the director's office. Drag to look around, click a specialist to see their work.",
-          "الاستقبال ومكاتب الاختصاصيين وركن الشاي والقهوة ومكتب المدير. اسحب للنظر حولك، واضغط على أي اختصاصي لترى عمله.",
+          "Reception, the specialists' desks, the archive, the tea corner and the director's office. Drag to look around, click a specialist to see their work.",
+          "الاستقبال ومكاتب الاختصاصيين والأرشيف وركن الشاي والقهوة ومكتب المدير. اسحب للنظر حولك، واضغط على أي اختصاصي لترى عمله.",
         ])}</p>
       </div>
       <Link href="/office" className="lb-textlink">{t(["Specialist list", "قائمة الاختصاصيين"])}</Link>
