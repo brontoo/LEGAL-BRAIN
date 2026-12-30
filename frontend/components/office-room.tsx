@@ -24,6 +24,14 @@ type Person = {
   active: number;
 };
 
+const stateWord: Record<State, readonly [string, string]> = {
+  working: ["Working now", "يعمل الآن"],
+  waiting: ["Waiting for you", "ينتظر موافقتك"],
+  blocked: ["Behind", "متأخر"],
+  stale: ["State not updated", "بيانات قديمة"],
+  idle: ["No open work", "لا عمل مفتوح"],
+};
+
 const DESKS: Array<{ key: string; x: number; z: number }> = [
   { key: "library", x: -6.4, z: -4.6 },
   { key: "drafter", x: -2.4, z: -4.6 },
@@ -377,21 +385,21 @@ export function OfficeRoom() {
       box(6.6, 0.16, 0.16, dark, 8.6, 0.16, -4.05);
       box(0.14, 3.2, 0.14, dark, 5.3, 1.6, -4.05);
       box(0.14, 3.2, 0.14, dark, 11.9, 1.6, -4.05);
-      label("مكتب المدير / أحمد عيد", 8.6, 2.55, -3.98, 5.6, 0, 60);
-      box(3.6, 0.1, 1.6, wood, 9.4, 1.02, -6.8);
-      box(3.6, 0.95, 0.16, wood, 9.4, 0.5, -7.5);
-      box(0.7, 0.44, 0.06, plain("#2f3a44", 0.5), 9.0, 1.3, -7.1);
+      label("مكتب المدير / أحمد عيد", 8.6, 3.62, -3.98, 4.4, 0, 54);
+      box(3.6, 0.1, 1.6, wood, 9.4, 1.02, -6.5);
+      box(3.6, 0.95, 0.16, wood, 9.4, 0.5, -7.2);
+      box(0.7, 0.44, 0.06, plain("#2f3a44", 0.5), 9.0, 1.3, -6.8);
       box(0.5, 0.06, 0.5, plain("#7d6a52", 0.9), 10.4, 1.1, -6.6);
-      chair(9.4, -7.9);
-      const director = person("#2f3a44", 9.4, -7.8, true);
-      director.rotation.y = Math.PI;
+      chair(9.4, -7.6);
+      const director = person("#2f3a44", 9.4, -7.5, true);
+      director.rotation.y = 0.12;
       const directorPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.37),
         new THREE.MeshBasicMaterial({ map: (() => {
           const map = new THREE.CanvasTexture(signTexture("أحمد عيد", 66));
           map.colorSpace = THREE.SRGBColorSpace;
           return map;
         })() }));
-      add(directorPlate, 9.4, 0.7, -6.0);
+      add(directorPlate, 9.4, 0.7, -5.68);
       plant(11.3, -5.2, 1.3);
       add(new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3), plain("#6f5f4a", 1)), 9.4, 0.02, -6.6).rotation.x = -Math.PI / 2;
 
@@ -554,7 +562,7 @@ export function OfficeRoom() {
       <p>{member.role}</p>
       <dl className="lb-drawer-facts">
         <div><dt>{t(["Open work", "الأعمال المفتوحة"])}</dt><dd>{member.active}</dd></div>
-        <div><dt>{t(["State", "الحالة"])}</dt><dd>{member.state}</dd></div>
+        <div><dt>{t(["State", "الحالة"])}</dt><dd>{t(stateWord[member.state])}</dd></div>
       </dl>
       <Link className="lb-button lb-button-dark" href={"/office/" + member.key}>
         {t(["Open the workflow", "افتح مسار العمل"])}
