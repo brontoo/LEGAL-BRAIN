@@ -390,13 +390,23 @@ export function OfficeRoom() {
       scene.add(directorZone);
       const dbox = (w: number, h: number, d: number, material: import("three").Material, x: number, y: number, z: number) =>
         directorZone.add(box(w, h, d, material, x, y, z));
-      dbox(3.6, 0.1, 1.6, wood, 9.4, 1.02, -6.5);
-      dbox(3.6, 0.95, 0.16, wood, 9.4, 0.5, -7.2);
-      dbox(0.7, 0.44, 0.06, plain("#2f3a44", 0.5), 8.1, 1.3, -6.7);
-      dbox(0.5, 0.06, 0.5, plain("#7d6a52", 0.9), 10.4, 1.1, -6.6);
+      // مكتب حقيقي: سطح وسمك وجانبان ودرج أمامي، لا بلاطة معلّقة.
+      dbox(3.6, 0.1, 1.6, wood, 9.4, 1.0, -6.5);
+      dbox(3.66, 0.05, 1.66, dark, 9.4, 1.06, -6.5);
+      dbox(0.12, 0.92, 1.5, wood, 7.66, 0.46, -6.5);
+      dbox(0.12, 0.92, 1.5, wood, 11.14, 0.46, -6.5);
+      dbox(3.3, 0.72, 0.1, wood, 9.4, 0.62, -5.75);
+      dbox(0.9, 0.2, 0.04, plain("#a87c4e", 0.7), 10.2, 0.72, -5.69);
+      dbox(0.28, 0.035, 0.05, metal, 10.2, 0.72, -5.66);
+      dbox(0.9, 0.2, 0.04, plain("#a87c4e", 0.7), 10.2, 0.46, -5.69);
+      dbox(0.28, 0.035, 0.05, metal, 10.2, 0.46, -5.66);
+      dbox(0.7, 0.44, 0.06, plain("#2f3a44", 0.5), 8.05, 1.3, -6.8);
+      dbox(0.06, 0.22, 0.06, metal, 8.05, 1.1, -6.8);
+      dbox(0.44, 0.03, 0.18, plain("#d9d5cc", 0.9), 10.4, 1.07, -6.6);
       chair(9.9, -7.6);
-      const director = person("#2f3a44", 9.9, -7.45, true);
+      const director = person("#2f3a44", 9.9, -7.4, true);
       director.rotation.y = 0.18;
+      director.position.y = 0.14;
       directorZone.add(director);
       const directorPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.37),
         new THREE.MeshBasicMaterial({ map: (() => {
@@ -404,7 +414,7 @@ export function OfficeRoom() {
           map.colorSpace = THREE.SRGBColorSpace;
           return map;
         })() }));
-      add(directorPlate, 9.4, 0.7, -5.68);
+      add(directorPlate, 9.4, 0.66, -5.69);
       plant(11.3, -5.2, 1.3);
       add(new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3), plain("#6f5f4a", 1)), 9.4, 0.02, -6.6).rotation.x = -Math.PI / 2;
 
@@ -415,9 +425,9 @@ export function OfficeRoom() {
       const target = new THREE.Vector3(0.4, 1.15, -2.4);
       // رابط مباشر لحجرة المدير: /office-3d?focus=director
       if (new URLSearchParams(window.location.search).get("focus") === "director") {
-        target.set(9.4, 1.25, -6.2);
-        radius = 6.2;
-        pitch = 0.2;
+        target.set(9.4, 1.3, -6.1);
+        radius = 5.6;
+        pitch = 0.12;
         yaw = 0.02;
       }
       const place = () => {
@@ -467,9 +477,9 @@ export function OfficeRoom() {
           // الضغط على مكتب المدير يقرّب من الحجرة، بلا لوحة: هو ليس اختصاصياً.
           const deskHit = raycaster.intersectObjects([directorZone], true)[0];
           if (!deskHit) return;
-          target.set(9.4, 1.25, -6.2);
-          radius = 6.2;
-          pitch = Math.min(pitch, 0.22);
+          target.set(9.4, 1.3, -6.1);
+          radius = 5.6;
+          pitch = Math.min(pitch, 0.18);
           place();
           return;
         }
