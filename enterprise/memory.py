@@ -36,12 +36,25 @@ MAX_AGENT = 64
 
 
 def _anonymous(conn, access):
-    """True when the caller is the shared open-access identity."""
+    """هل يُثبَّت هذا الكاتب على جلسته؟ (الهوية المفتوحة المشتركة: نعم دائماً)
+
+    ⚠️ **ولا تُقرأ `profiles`**: دور التطبيق لا يملك صلاحية عليها (permission
+    denied)، والمحاولة تُسقط الكتابة كلها. فالسؤال يُوجَّه إلى دالة قاعدة البيانات
+    إن وُجدت (`session_issuer`)، وإن لم توجد فالجواب «نعم»: التثبيت على الجلسة
+    أسوأ حالة، وهو الآمن — أما الافتراض بأن الكاتب مسجَّل فمعناه صفٌّ يقرأه كل
+    زائر مجهول، وهو ما لا يجوز.
+    """
     if not OPEN_ISSUER:
-        return False
-    row = conn.execute("select issuer = %s as open from legal_brain.profiles where id=%s",
-                       (OPEN_ISSUER, access.subject)).fetchone()
-    return bool(row and row["open"])
+        return False          # لا هوية مفتوحة في هذا النشر، فلا داعي للتثبيت
+    try:
+        present = conn.execute(
+            "select to_regprocedure('legal_brain.session_issuer()') is not null as present").fetchone()
+        if not present or not present["present"]:
+            return True
+        issuer = conn.execute("select legal_brain.session_issuer() as issuer").fetchone()
+    except Exception:  # noqa: BLE001 - unknown identity: fail closed
+        return True
+    return not issuer or issuer["issuer"] != OPEN_ISSUER
 
 
 def list_entries(access, query="", limit=50):

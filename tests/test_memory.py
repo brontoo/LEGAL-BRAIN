@@ -35,8 +35,11 @@ class FakeConn:
     def execute(self, sql, params=None):
         text = " ".join(sql.split())
         self.statements.append((text.lower(), params))
-        if "from legal_brain.profiles" in text.lower():
-            return Result({"open": self.open_profile})
+        if "to_regprocedure" in text.lower():
+            # The app role cannot read profiles or auth_sessions, so the issuer is
+            # only visible when the database exposes session_issuer(). Until it
+            # does, memory is pinned to the session (fail closed).
+            return Result({"present": False})
         if text.lower().startswith("select id, agent, kind"):
             return Result(rows=self.rows)
         if "insert into legal_brain.memory_entries" in text.lower():
