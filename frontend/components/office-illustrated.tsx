@@ -44,9 +44,9 @@ const SPOTS: Array<{ key: string; x: number; y: number }> = [
 
 // مسار الماشي: من قريب الكاميرا إلى قرب مكتب المدير، مع تصغير تدريجي.
 const WALKERS: Array<{ id: string; from: [number, number]; to: [number, number]; scale: [number, number]; seconds: number; delay: number }> = [
-  { id: "courier", from: [53, 102], to: [50, 57], scale: [1, 0.36], seconds: 15, delay: 0 },
-  { id: "clerk", from: [36, 97], to: [41, 61], scale: [0.92, 0.34], seconds: 19, delay: 6 },
-  { id: "runner", from: [64, 99], to: [58, 60], scale: [0.96, 0.34], seconds: 17, delay: 11 },
+  { id: "courier", from: [53, 102], to: [50, 57], scale: [1, 0.55], seconds: 15, delay: 0 },
+  { id: "clerk", from: [36, 97], to: [41, 61], scale: [0.95, 0.52], seconds: 19, delay: 6 },
+  { id: "runner", from: [64, 99], to: [58, 60], scale: [0.98, 0.54], seconds: 17, delay: 11 },
 ];
 
 // الرجال القاعدون: قصّة من اللوحة نفسها تتحرك حركة تنفّس/كتابة خفيفة داخل مكانها.
