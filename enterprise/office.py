@@ -80,6 +80,10 @@ def status(access):
             where (org_id, entity_id) = (%s, %s) and due_at >= now()
               and due_at < now() + interval '14 days' and state not in ('done','closed','rejected')""",
             tenant).fetchone()
+        # الهوية المفتوحة المشتركة ترى الحالات والأعداد فقط. العناوين تُحجب في
+        # الخادم لا في الواجهة، فلا تصل إلى المتصفح أصلاً.
+        from . import memory
+        detailed = not memory._anonymous(conn, access)
 
     by_module = {row["module"]: row for row in modules}
     samples = {}
@@ -141,7 +145,12 @@ def status(access):
         else:
             entry["state"] = "working"
         entry["next_step"] = NEXT_STEPS.get(entry["agent"], "open")
+    if not detailed:
+        for entry in agents.values():
+            entry["task"] = None
+            entry["samples"] = []
     return {"agents": sorted(agents.values(), key=lambda item: -item["active"]),
+            "detailed": detailed,
             "as_of": now.isoformat(),
             "totals": {"open": sum(int(entry["active"]) for entry in agents.values()),
                        "waiting": sum(int(entry["active"]) for entry in agents.values()

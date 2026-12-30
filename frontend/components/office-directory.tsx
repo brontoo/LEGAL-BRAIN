@@ -79,11 +79,12 @@ function useWorkStatus(detailed: boolean) {
     const controller = new AbortController();
     fetch("/api/enterprise/office/status", { cache: "no-store", signal: controller.signal })
       .then(response => (response.ok ? response.json() : null))
-      .then((payload: { agents?: AgentStatus[] } | null) => {
+      .then((payload: { agents?: AgentStatus[]; detailed?: boolean } | null) => {
         if (!payload?.agents) return;
+        const canSee = detailed && Boolean(payload.detailed);
         // The shared anonymous identity gets state and counts only: titles and
         // samples are the owner's work, so they are dropped before they render.
-        setWork(Object.fromEntries(payload.agents.map(item => [item.agent, detailed ? item
+        setWork(Object.fromEntries(payload.agents.map(item => [item.agent, canSee ? item
           : { ...item, task: null, samples: [] }])));
       })
       .catch(() => { /* no session: the directory stands on its own */ })
