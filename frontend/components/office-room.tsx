@@ -457,8 +457,9 @@ export function OfficeRoom() {
         const key = DESKS[index].key;
         // الضغط يقرّب من المكتب صاحبه: تقرأ الوجه واللوحة بلا ما تدوّر.
         const desk = DESKS[index];
-        target.set(desk.x + 0.2, 1.25, desk.z - 0.5);
-        radius = 6.2;
+        target.set(desk.x + 0.2, 1.3, desk.z - 0.35);
+        radius = 8.6;
+        pitch = Math.min(pitch, 0.24);
         place();
         setSelected(previous => (previous?.key === key ? null : {
           key,
