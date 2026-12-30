@@ -43,10 +43,20 @@ const SPOTS: Array<{ key: string; x: number; y: number }> = [
 ];
 
 // مسار الماشي: من قريب الكاميرا إلى قرب مكتب المدير، مع تصغير تدريجي.
-const WALKERS: Array<{ id: string; from: [number, number]; to: [number, number]; scale: [number, number]; seconds: number; delay: number }> = [
-  { id: "courier", from: [53, 102], to: [50, 57], scale: [1, 0.55], seconds: 15, delay: 0 },
-  { id: "clerk", from: [36, 97], to: [41, 61], scale: [0.95, 0.52], seconds: 19, delay: 6 },
-  { id: "runner", from: [64, 99], to: [58, 60], scale: [0.98, 0.54], seconds: 17, delay: 11 },
+// كل ماشي له شكله الخاص، واثنان منهم هما الاختصاصيان بلا مكتب (البريد والمفتش).
+const WALKERS: Array<{
+  id: string;
+  person?: string;
+  variant: "a" | "b" | "c";
+  from: [number, number];
+  to: [number, number];
+  scale: [number, number];
+  seconds: number;
+  delay: number;
+}> = [
+  { id: "courier", person: "mail_courier", variant: "b", from: [37, 97], to: [42, 60], scale: [1, 0.55], seconds: 19, delay: 0 },
+  { id: "inspector", person: "inspector", variant: "c", from: [65, 99], to: [59, 59], scale: [0.98, 0.54], seconds: 17, delay: 6 },
+  { id: "clerk", variant: "a", from: [52, 102], to: [49, 56], scale: [1, 0.55], seconds: 15, delay: 11 },
 ];
 
 // الرجال القاعدون: قصّة من اللوحة نفسها تتحرك حركة تنفّس/كتابة خفيفة داخل مكانها.
@@ -144,32 +154,50 @@ export function OfficeIllustrated() {
           );
         })}
 
-        {WALKERS.map(walker => (
-          <span
-            key={walker.id}
-            className="lb-walker"
-            aria-hidden="true"
-            style={{
-              ["--from-x" as string]: `${walker.from[0]}%`,
-              ["--from-y" as string]: `${walker.from[1]}%`,
-              ["--to-x" as string]: `${walker.to[0]}%`,
-              ["--to-y" as string]: `${walker.to[1]}%`,
-              ["--from-s" as string]: walker.scale[0],
-              ["--to-s" as string]: walker.scale[1],
-              animationDuration: `${walker.seconds}s`,
-              animationDelay: `${walker.delay}s`,
-            }}
-          >
-            <span className="lb-walker-body">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/office-art/walk-1.webp" alt="" className="lb-step lb-step-1" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/office-art/walk-2.webp" alt="" className="lb-step lb-step-2" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/office-art/walk-3.webp" alt="" className="lb-step lb-step-3" />
+        {WALKERS.map(walker => {
+          const personKey = walker.person;
+          const person = personKey ? people[personKey] : undefined;
+          return (
+            <span
+              key={walker.id}
+              className="lb-walker"
+              aria-hidden={walker.person ? undefined : "true"}
+              style={{
+                ["--from-x" as string]: `${walker.from[0]}%`,
+                ["--from-y" as string]: `${walker.from[1]}%`,
+                ["--to-x" as string]: `${walker.to[0]}%`,
+                ["--to-y" as string]: `${walker.to[1]}%`,
+                ["--from-s" as string]: walker.scale[0],
+                ["--to-s" as string]: walker.scale[1],
+                animationDuration: `${walker.seconds}s`,
+                animationDelay: `${walker.delay}s`,
+              }}
+            >
+              <span className="lb-walker-body">
+                {[1, 2, 3].map(frame => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={frame}
+                    src={`/office-art/walk-${walker.variant}-${frame}.webp`}
+                    alt=""
+                    className={`lb-step lb-step-${frame}`}
+                  />
+                ))}
+                {personKey ? (
+                  <button
+                    type="button"
+                    className="lb-walker-hit"
+                    data-state={person?.state ?? "idle"}
+                    aria-label={nameOf(personKey)}
+                    onClick={() => setOpen(previous => (previous === personKey ? null : personKey))}
+                  >
+                    <span>{nameOf(personKey)}</span>
+                  </button>
+                ) : null}
+              </span>
             </span>
-          </span>
-        ))}
+          );
+        })}
 
         <figcaption className="lb-art-caption">
           {t([

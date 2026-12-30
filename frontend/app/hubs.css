@@ -291,17 +291,17 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
 .lb-art-stage { position: relative; margin: 0; overflow: hidden; border-radius: 14px; aspect-ratio: 16 / 9;
   background: #1b1a17; box-shadow: 0 22px 46px -30px rgba(40, 26, 12, .62); }
 .lb-art-stage > img { object-fit: cover; animation: lb-drift 52s ease-in-out infinite alternate; }
-.lb-art-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+.lb-art-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; mix-blend-mode: screen;
   background: radial-gradient(120% 95% at 62% 8%, rgba(255, 214, 150, .16), transparent 62%);
   animation: lb-sun 24s ease-in-out infinite alternate; }
-.lb-art-caption { position: absolute; inset-block-end: 0; inset-inline: 0; margin: 0; padding: 26px 16px 12px;
+.lb-art-caption { position: absolute; inset-block-end: 0; inset-inline: 0; z-index: 4; margin: 0; padding: 26px 16px 12px;
   font-size: .7rem; line-height: 1.5; color: #fff3df; text-align: start;
   background: linear-gradient(to top, rgba(24, 18, 12, .72), transparent); }
-.lb-lamp { position: absolute; width: clamp(64px, 9%, 150px); aspect-ratio: 1; border-radius: 50%;
+.lb-lamp { position: absolute; z-index: 3; width: clamp(64px, 9%, 150px); aspect-ratio: 1; border-radius: 50%;
   transform: translate(-50%, -50%); pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(circle, rgba(255, 206, 130, .5), rgba(255, 190, 110, 0) 68%); }
 .lb-lamp[data-state="idle"], .lb-lamp[data-state="stale"] { opacity: .16; }
-.lb-hotspot { position: absolute; transform: translate(-50%, -50%); width: clamp(40px, 5.4%, 78px); aspect-ratio: 1;
+.lb-hotspot { position: absolute; z-index: 3; transform: translate(-50%, -50%); width: clamp(40px, 5.4%, 78px); aspect-ratio: 1;
   border-radius: 50%; border: 1px solid rgba(255, 240, 214, .22); background: rgba(255, 236, 200, .06);
   cursor: pointer; transition: background .18s, border-color .18s, box-shadow .18s; }
 .lb-hotspot:hover, .lb-hotspot:focus-visible { background: rgba(255, 236, 200, .26); border-color: #fff3dc;
@@ -319,21 +319,32 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
 
 
 /* ── المشهد الحيّ: ماشي على السجادة، وإطارات مشي متبدّلة ─────────────────── */
-.lb-walker { position: absolute; width: 11%; height: auto; aspect-ratio: 530 / 1443; pointer-events: none;
+.lb-walker { position: absolute; z-index: 2; width: 11%; height: auto; aspect-ratio: 530 / 1443; pointer-events: none;
   left: var(--from-x); top: var(--from-y);
   transform: translate(-50%, -100%) scale(var(--from-s)); transform-origin: 50% 100%;
   animation-name: lb-walk-path, lb-walk-fade;
   animation-timing-function: linear, linear;
   animation-iteration-count: infinite, infinite; }
 .lb-walker-body { position: relative; display: block; height: 100%; }
-.lb-walker::after { content: ""; position: absolute; left: 50%; bottom: -1%; width: 78%; height: 7%;
+.lb-walker::after { content: ""; position: absolute; left: 45%; bottom: -1.4%; width: 88%; height: 8%;
   transform: translateX(-50%); border-radius: 50%; pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(28, 16, 6, .5), rgba(28, 16, 6, 0) 72%); }
+  background: radial-gradient(ellipse at center, rgba(22, 13, 4, .62), rgba(22, 13, 4, .3) 42%, rgba(22, 13, 4, 0) 74%); }
 .lb-step { position: absolute; inset-block-end: 0; inset-inline-start: 50%; height: 100%; width: 100%;
-  transform: translateX(-50%); opacity: 0; filter: sepia(.18) saturate(.86) brightness(.94) contrast(1.03); }
+  transform: translateX(-50%); opacity: 0; }
 .lb-step-1 { animation: lb-frame-1 .72s steps(1, end) infinite; }
 .lb-step-2 { animation: lb-frame-2 .72s steps(1, end) infinite; }
 .lb-step-3 { animation: lb-frame-3 .72s steps(1, end) infinite; }
+/* نقطة الضغط على الماشي: هو نفسه الاختصاصي بلا مكتب، فالنقطة تسير معه */
+.lb-walker-hit { position: absolute; left: 50%; top: 24%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  padding: 0; border-radius: 50%; cursor: pointer; pointer-events: auto;
+  border: 1px solid rgba(255, 240, 214, 0); background: rgba(255, 236, 200, 0);
+  transition: background .18s, border-color .18s; }
+.lb-walker-hit:hover, .lb-walker-hit:focus-visible { background: rgba(255, 236, 200, .18);
+  border-color: rgba(255, 243, 220, .8); outline: none; }
+.lb-walker-hit > span { position: absolute; inset-block-start: calc(100% + 2px); inset-inline-start: 50%;
+  transform: translateX(-50%); font-size: .6rem; white-space: nowrap; color: #fff6e6;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .75); opacity: 0; transition: opacity .18s; pointer-events: none; }
+.lb-walker-hit:hover > span, .lb-walker-hit:focus-visible > span { opacity: 1; }
 .lb-art-note { margin: 2px 0 0; font-size: .74rem; color: var(--lb-muted); }
 @keyframes lb-walk-path {
   from { left: var(--from-x); top: var(--from-y); transform: translate(-50%, -100%) scale(var(--from-s)); }
@@ -348,7 +359,7 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
 }
 
 /* الرجال القاعدون: قصّة من اللوحة تتحرك حركة خفيفة في مكانها */
-.lb-seated { position: absolute; pointer-events: none; animation: lb-seated-breathe 5.4s ease-in-out infinite; }
+.lb-seated { position: absolute; z-index: 2; pointer-events: none; animation: lb-seated-breathe 5.4s ease-in-out infinite; }
 .lb-seated img { display: block; width: 100%; height: auto; }
 @keyframes lb-seated-breathe {
   0%, 100% { transform: translateY(0) rotate(0deg); }
