@@ -289,7 +289,8 @@ export function OfficeRoom() {
       box(0.5, 0.06, 0.5, plain("#7d6a52", 0.9), 9.3, 1.06, 2.3);
       chair(8.4, 1.35);
       const secretary = person("#5c4a6b", 8.4, 1.3, true);
-      label("الاستقبال", 11.82, 2.5, 2.2, 4.2, -Math.PI / 2, 78);
+      label("الاستقبال", 8.4, 2.35, 2.1, 3.6, 0, 70);
+      box(3.8, 0.1, 0.1, dark, 8.4, 2.62, 2.1);
       plant(11.2, 4.6, 1.15);
       box(0.5, 1.3, 0.5, plain("#dfe3e6", 0.6), 11.2, 0.65, 0.4);
       box(0.34, 0.5, 0.34, plain("#8fa9bd", 0.4), 11.2, 1.4, 0.4);
@@ -309,7 +310,7 @@ export function OfficeRoom() {
       box(0.14, 0.78, 0.14, metal, 4.3, 0.39, 3.0);
       [-0.9, 0.9].forEach(offset => chair(3.4 + offset, 1.6));
       [-0.9, 0.9].forEach(offset => chair(3.4 + offset, 3.6));
-      plant(-3.4, 6.4, 1.1);
+      plant(5.6, 5.8, 1.0);
 
       // ── ركن الشاي والقهوة ────────────────────────────────────────────────
       box(0.9, 1.0, 3.4, plain("#8a938a", 0.9), -11.4, 0.5, -1.6);
@@ -395,7 +396,7 @@ export function OfficeRoom() {
       // ── الكاميرا: من المدخل، ونظرة تدور بالسحب ────────────────────────────
       let yaw = 0.04;
       let pitch = 0.3;
-      const radius = 15.5;
+      let radius = 15.5;
       const target = new THREE.Vector3(0.4, 1.15, -2.4);
       const place = () => {
         camera.position.set(
@@ -410,6 +411,13 @@ export function OfficeRoom() {
         camera.lookAt(target);
       };
       place();
+
+      const onWheel = (event: WheelEvent) => {
+        event.preventDefault();
+        radius = Math.min(18, Math.max(7, radius + Math.sign(event.deltaY) * 1.1));
+        place();
+      };
+      renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
 
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
@@ -492,6 +500,7 @@ export function OfficeRoom() {
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerup", onPointerUp);
         renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+        renderer.domElement.removeEventListener("wheel", onWheel);
         renderer.dispose();
         scene.traverse(object => {
           const mesh = object as import("three").Mesh;
