@@ -290,7 +290,7 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
 /* ── المكتب المرسوم: لوحة وحركة هادئة ومناطق ضغط ───────────────────────── */
 .lb-art-stage { position: relative; margin: 0; overflow: hidden; border-radius: 14px; aspect-ratio: 16 / 9;
   background: #1b1a17; box-shadow: 0 22px 46px -30px rgba(40, 26, 12, .62); }
-.lb-art-stage img { object-fit: cover; animation: lb-drift 52s ease-in-out infinite alternate; }
+.lb-art-stage > img { object-fit: cover; animation: lb-drift 52s ease-in-out infinite alternate; }
 .lb-art-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(120% 95% at 62% 8%, rgba(255, 214, 150, .16), transparent 62%);
   animation: lb-sun 24s ease-in-out infinite alternate; }
@@ -314,7 +314,7 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
   to { transform: scale(1.06) translate3d(.5%, .4%, 0); } }
 @keyframes lb-sun { from { opacity: .5; } to { opacity: .95; } }
 @media (prefers-reduced-motion: reduce) {
-  .lb-art-stage img, .lb-art-stage::after { animation: none; }
+  .lb-art-stage > img, .lb-art-stage::after { animation: none; }
 }
 
 
