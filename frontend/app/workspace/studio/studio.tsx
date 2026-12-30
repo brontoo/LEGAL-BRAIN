@@ -778,7 +778,7 @@ export function Studio({entry}: {entry?: StudioEntry}) {
               <button onClick={()=>void decide(item.id,"changes_requested")}>{t("Request changes","طلب تعديلات")}</button></div>)}
             <div className="studio-format">
               {["docx","pdf"].map(format=><button key={format} disabled={dirty} onClick={()=>void exportVersion(format,"review")}>{t("Review","مراجعة")} {format.toUpperCase()}</button>)}
-              {["docx","pdf"].map(format=><button key={"clean"+format} disabled={dirty||historical||!ready} onClick={()=>void exportVersion(format,"clean")}>{t("Clean","نهائي")} {format.toUpperCase()}</button>)}
+              {["docx","pdf","xlsx"].map(format=><button key={"clean"+format} disabled={dirty||historical||!ready} onClick={()=>void exportVersion(format,"clean")}>{t("Clean","نهائي")} {format.toUpperCase()}</button>)}
               <button disabled={dirty} onClick={()=>void exportVersion("docx","annotated")}>{t("With notes","مع الملاحظات")}</button>
               <button disabled={dirty} onClick={()=>void exportVersion("pdf","evidence")}>{t("Evidence appendix","ملحق الأدلة")}</button>
               <button disabled={dirty||!beforeVersion} onClick={()=>void exportVersion("pdf","comparison")}>{t("Comparison PDF","مقارنة PDF")}</button>
