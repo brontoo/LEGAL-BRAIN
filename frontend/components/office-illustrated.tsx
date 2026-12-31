@@ -40,16 +40,16 @@ const assignment: Record<string, string> = {
 // مواضع لوحات الأسماء على المشهد: نسبة من عرض المشهد وارتفاعه، وعرض اللوحة، وميلها مع منظور الغرفة.
 // الصف الشمال (من قريب إلى بعيد) ثم الصف اليمين (من قريب إلى بعيد)، كل صف خمسة اختصاصيين.
 const PLATES: Array<{ key: string; x: number; y: number; w: number; rot: number; lamp: number }> = [
-  { key: "library", x: 15.0, y: 90.0, w: 9.2, rot: -7, lamp: 3.4 },
-  { key: "drafter", x: 26.0, y: 70.5, w: 6.6, rot: -7, lamp: 3.0 },
-  { key: "inspector", x: 31.4, y: 60.5, w: 4.6, rot: -6, lamp: 2.6 },
-  { key: "polisher", x: 35.8, y: 53.5, w: 4.2, rot: -5, lamp: 2.4 },
-  { key: "sealer", x: 39.4, y: 47.5, w: 4.0, rot: -4, lamp: 2.2 },
-  { key: "contract_counsel", x: 84.9, y: 85.7, w: 9.2, rot: 7, lamp: 3.4 },
-  { key: "litigation_strategist", x: 71.4, y: 68.2, w: 6.2, rot: 6, lamp: 3.0 },
-  { key: "mail_courier", x: 66.8, y: 59.6, w: 4.6, rot: 5, lamp: 2.6 },
-  { key: "corporate_records_officer", x: 59.5, y: 53.7, w: 4.2, rot: 4, lamp: 2.4 },
-  { key: "deadline_controller", x: 56.2, y: 49.7, w: 4.0, rot: 4, lamp: 2.2 },
+  { key: "library", x: 16.0, y: 91.5, w: 9.2, rot: -7, lamp: 3.4 },
+  { key: "drafter", x: 27.0, y: 72.0, w: 6.6, rot: -7, lamp: 3.0 },
+  { key: "inspector", x: 32.4, y: 62.0, w: 4.6, rot: -6, lamp: 2.6 },
+  { key: "polisher", x: 36.8, y: 55.0, w: 4.2, rot: -5, lamp: 2.4 },
+  { key: "sealer", x: 40.4, y: 49.0, w: 4.0, rot: -4, lamp: 2.2 },
+  { key: "contract_counsel", x: 85.9, y: 87.2, w: 9.2, rot: 7, lamp: 3.4 },
+  { key: "litigation_strategist", x: 72.4, y: 69.7, w: 6.2, rot: 6, lamp: 3.0 },
+  { key: "mail_courier", x: 67.8, y: 61.1, w: 4.6, rot: 5, lamp: 2.6 },
+  { key: "corporate_records_officer", x: 60.5, y: 55.2, w: 4.2, rot: 4, lamp: 2.4 },
+  { key: "deadline_controller", x: 57.2, y: 51.2, w: 4.0, rot: 4, lamp: 2.2 },
 ];
 
 // مكتب المدير في آخر المكتب: اسمه وصفتُه على لوحة المكتب.
