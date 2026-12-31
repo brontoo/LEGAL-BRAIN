@@ -40,20 +40,20 @@ const assignment: Record<string, string> = {
 // مواضع لوحات الأسماء على المشهد: نسبة من عرض المشهد وارتفاعه، وعرض اللوحة، وميلها مع منظور الغرفة.
 // الصف الشمال (من قريب إلى بعيد) ثم الصف اليمين (من قريب إلى بعيد)، كل صف خمسة اختصاصيين.
 const PLATES: Array<{ key: string; x: number; y: number; w: number; rot: number; lamp: number }> = [
-  { key: "library", x: 16.8, y: 93.1, w: 10.2, rot: -9, lamp: 24 },
-  { key: "drafter", x: 28.5, y: 79.9, w: 7.8, rot: -8, lamp: 23 },
-  { key: "inspector", x: 37.5, y: 73.2, w: 6.2, rot: -7, lamp: 22 },
-  { key: "polisher", x: 43.8, y: 66.7, w: 5.0, rot: -6, lamp: 21 },
-  { key: "sealer", x: 48.4, y: 61.1, w: 4.2, rot: -5, lamp: 20 },
-  { key: "contract_counsel", x: 83.2, y: 93.1, w: 10.2, rot: 9, lamp: 24 },
-  { key: "litigation_strategist", x: 71.5, y: 79.9, w: 7.8, rot: 8, lamp: 23 },
-  { key: "mail_courier", x: 62.5, y: 73.2, w: 6.2, rot: 7, lamp: 22 },
-  { key: "corporate_records_officer", x: 56.3, y: 66.7, w: 5.0, rot: 6, lamp: 21 },
-  { key: "deadline_controller", x: 51.6, y: 61.1, w: 4.2, rot: 5, lamp: 20 },
+  { key: "library", x: 16.4, y: 90.0, w: 9.2, rot: -7, lamp: 3.4 },
+  { key: "drafter", x: 27.7, y: 76.7, w: 6.6, rot: -7, lamp: 3.2 },
+  { key: "inspector", x: 33.6, y: 64.2, w: 4.6, rot: -6, lamp: 2.8 },
+  { key: "polisher", x: 38.1, y: 57.6, w: 4.2, rot: -5, lamp: 2.5 },
+  { key: "sealer", x: 41.6, y: 52.4, w: 4.0, rot: -4, lamp: 2.3 },
+  { key: "contract_counsel", x: 83.6, y: 87.9, w: 9.2, rot: 7, lamp: 3.4 },
+  { key: "litigation_strategist", x: 72.3, y: 72.8, w: 6.2, rot: 6, lamp: 3.2 },
+  { key: "mail_courier", x: 66.0, y: 62.8, w: 4.6, rot: 5, lamp: 2.8 },
+  { key: "corporate_records_officer", x: 61.6, y: 57.6, w: 4.2, rot: 4, lamp: 2.5 },
+  { key: "deadline_controller", x: 58.4, y: 53.4, w: 4.0, rot: 4, lamp: 2.3 },
 ];
 
 // مكتب المدير في آخر المكتب: اسمه وصفتُه على لوحة المكتب.
-const DIRECTOR = { x: 50.8, y: 51.3, w: 9.4, rot: 0 };
+const DIRECTOR = { x: 49.9, y: 51.9, w: 6.6, rot: 0 };
 
 export function OfficeIllustrated() {
   const t = useWords();
@@ -153,7 +153,7 @@ export function OfficeIllustrated() {
               <span
                 className="lb-lamp"
                 data-state={person?.state ?? "idle"}
-                style={{ left: `${plate.x}%`, top: `${plate.y - plate.lamp}%`, width: `${plate.w * 1.6}%` }}
+                style={{ left: `${plate.x}%`, top: `${plate.y - plate.lamp}%`, width: `${plate.w * 1.5}%` }}
               />
               <button
                 type="button"
