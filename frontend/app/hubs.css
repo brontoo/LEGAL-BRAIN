@@ -288,16 +288,16 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
 .lb-office-enter .lb-office-focus { text-decoration: none; display: inline-flex; align-items: center; }
 
 /* ── المكتب المرسوم: لوحة وحركة هادئة ومناطق ضغط ───────────────────────── */
-.lb-art-stage { position: relative; margin: 0; overflow: hidden; border-radius: 14px; aspect-ratio: 16 / 9;
+.lb-art-stage { position: relative; margin: 0; overflow: hidden; border-radius: 14px; aspect-ratio: 16 / 9; container-type: inline-size;
   background: #1b1a17; box-shadow: 0 22px 46px -30px rgba(40, 26, 12, .62); }
-.lb-art-stage > img { object-fit: cover; animation: lb-drift 52s ease-in-out infinite alternate; }
+.lb-scene-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .lb-art-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; mix-blend-mode: screen;
   background: radial-gradient(120% 95% at 62% 8%, rgba(255, 214, 150, .16), transparent 62%);
   animation: lb-sun 24s ease-in-out infinite alternate; }
 .lb-art-caption { position: absolute; inset-block-end: 0; inset-inline: 0; z-index: 4; margin: 0; padding: 26px 16px 12px;
   font-size: .7rem; line-height: 1.5; color: #fff3df; text-align: start;
   background: linear-gradient(to top, rgba(24, 18, 12, .72), transparent); }
-.lb-lamp { position: absolute; z-index: 3; width: clamp(64px, 9%, 150px); aspect-ratio: 1; border-radius: 50%;
+.lb-lamp { position: absolute; z-index: 2; width: clamp(30px, 6%, 110px); aspect-ratio: 1; border-radius: 50%;
   transform: translate(-50%, -50%); pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(circle, rgba(255, 206, 130, .5), rgba(255, 190, 110, 0) 68%); }
 .lb-lamp[data-state="idle"], .lb-lamp[data-state="stale"] { opacity: .16; }
@@ -314,57 +314,21 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
   to { transform: scale(1.06) translate3d(.5%, .4%, 0); } }
 @keyframes lb-sun { from { opacity: .5; } to { opacity: .95; } }
 @media (prefers-reduced-motion: reduce) {
-  .lb-art-stage > img, .lb-art-stage::after { animation: none; }
+  .lb-art-stage::after { animation: none; }
 }
 
 
-/* ── المشهد الحيّ: ماشي على السجادة، وإطارات مشي متبدّلة ─────────────────── */
-.lb-walker { position: absolute; z-index: 2; width: 11%; height: auto; aspect-ratio: 530 / 1443; pointer-events: none;
-  left: var(--from-x); top: var(--from-y);
-  transform: translate(-50%, -100%) scale(var(--from-s)); transform-origin: 50% 100%;
-  animation-name: lb-walk-path, lb-walk-fade;
-  animation-timing-function: linear, linear;
-  animation-iteration-count: infinite, infinite; }
-.lb-walker-body { position: relative; display: block; height: 100%; }
-.lb-walker::after { content: ""; position: absolute; left: 45%; bottom: -1.4%; width: 88%; height: 8%;
-  transform: translateX(-50%); border-radius: 50%; pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(22, 13, 4, .62), rgba(22, 13, 4, .3) 42%, rgba(22, 13, 4, 0) 74%); }
-.lb-step { position: absolute; inset-block-end: 0; inset-inline-start: 50%; height: 100%; width: 100%;
-  transform: translateX(-50%); opacity: 0;
-  filter: drop-shadow(-5px 9px 11px rgba(38, 20, 6, .38)); }
-.lb-step-1 { animation: lb-frame-1 .72s steps(1, end) infinite; }
-.lb-step-2 { animation: lb-frame-2 .72s steps(1, end) infinite; }
-.lb-step-3 { animation: lb-frame-3 .72s steps(1, end) infinite; }
-/* نقطة الضغط على الماشي: هو نفسه الاختصاصي بلا مكتب، فالنقطة تسير معه */
-.lb-walker-hit { position: absolute; left: 50%; top: 24%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%);
-  padding: 0; border-radius: 50%; cursor: pointer; pointer-events: auto;
-  border: 1px solid rgba(255, 240, 214, 0); background: rgba(255, 236, 200, 0);
-  transition: background .18s, border-color .18s; }
-.lb-walker-hit:hover, .lb-walker-hit:focus-visible { background: rgba(255, 236, 200, .18);
-  border-color: rgba(255, 243, 220, .8); outline: none; }
-.lb-walker-hit > span { position: absolute; inset-block-start: calc(100% + 2px); inset-inline-start: 50%;
-  transform: translateX(-50%); font-size: .6rem; white-space: nowrap; color: #fff6e6;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .75); opacity: 0; transition: opacity .18s; pointer-events: none; }
-.lb-walker-hit:hover > span, .lb-walker-hit:focus-visible > span { opacity: 1; }
-.lb-art-note { margin: 2px 0 0; font-size: .74rem; color: var(--lb-muted); }
-@keyframes lb-walk-path {
-  from { left: var(--from-x); top: var(--from-y); transform: translate(-50%, -100%) scale(var(--from-s)); }
-  to { left: var(--to-x); top: var(--to-y); transform: translate(-50%, -100%) scale(var(--to-s)); } }
-@keyframes lb-walk-fade {
-  0% { opacity: 0; } 5% { opacity: 1; } 93% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes lb-frame-1 { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
-@keyframes lb-frame-2 { 0%, 50% { opacity: 1; } 25%, 75%, 100% { opacity: 0; } }
-@keyframes lb-frame-3 { 0%, 50%, 100% { opacity: 0; } 25%, 75% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  .lb-walker { animation: none; opacity: 0; }
-}
-
-/* الرجال القاعدون: قصّة من اللوحة تتحرك حركة خفيفة في مكانها */
-.lb-seated { position: absolute; z-index: 2; pointer-events: none; animation: lb-seated-breathe 5.4s ease-in-out infinite; }
-.lb-seated img { display: block; width: 100%; height: auto; }
-@keyframes lb-seated-breathe {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  35% { transform: translateY(-0.35%) rotate(-0.22deg); }
-  70% { transform: translateY(0.18%) rotate(0.16deg); }
-}
-@media (prefers-reduced-motion: reduce) { .lb-seated { animation: none; } }
+/* لوحات الأسماء على المكاتب: كل اختصاصي له لوحته، والمدير لوحة باسمه */
+.lb-plate { position: absolute; z-index: 3; transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  padding: 0; border: 0; background: transparent; cursor: pointer; display: inline-flex; }
+.lb-plate-text, .lb-director { display: block; padding: .16em .42em; white-space: nowrap;
+  font-size: clamp(8px, 1.12cqw, 13px); line-height: 1.2; letter-spacing: .01em;
+  color: #2c1c0b; background: linear-gradient(#f7ead0, #e3cba2);
+  border-radius: 2px; box-shadow: 0 1px 2px rgba(20, 10, 2, .5), inset 0 0 0 1px rgba(126, 84, 32, .5); }
+.lb-director { position: absolute; z-index: 3; transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  font-size: clamp(9px, 1.25cqw, 14px); font-weight: 600;
+  background: linear-gradient(#fbf0d8, #e9d3ab); box-shadow: 0 1px 3px rgba(20, 10, 2, .55), inset 0 0 0 1px rgba(150, 104, 40, .6); }
+.lb-plate::after { content: ""; position: absolute; inset: -7px; border-radius: 6px; }
+.lb-plate:hover .lb-plate-text, .lb-plate:focus-visible .lb-plate-text {
+  background: linear-gradient(#fff8e6, #f0dcb8); box-shadow: 0 0 0 2px rgba(255, 236, 200, .85), 0 2px 6px rgba(20, 10, 2, .55); }
+.lb-plate:focus-visible { outline: none; }

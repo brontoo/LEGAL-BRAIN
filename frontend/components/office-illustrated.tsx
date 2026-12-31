@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import registry from "@/lib/intelligent-office.json";
 import { useWords, useWorkspaceLocale } from "./workspace-locale";
@@ -29,49 +28,39 @@ const assignment: Record<string, string> = {
   library: "/library",
   drafter: "/workspace",
   inspector: "/workspace?office=inspector",
+  polisher: "/workspace?office=polisher",
+  sealer: "/workspace?office=sealer",
   contract_counsel: "/contracts?view=office",
   litigation_strategist: "/litigation?view=office",
   mail_courier: "/mail?view=office",
+  corporate_records_officer: "/corporate?view=office",
+  deadline_controller: "/operations?office=deadline_controller",
 };
 
-// مواضع الاختصاصيين على اللوحة الواحدة: نسبة من عرض المشهد وارتفاعه.
-const SPOTS: Array<{ key: string; x: number; y: number }> = [
-  { key: "library", x: 13, y: 41 },
-  { key: "drafter", x: 29, y: 36 },
-  { key: "contract_counsel", x: 77, y: 35 },
-  { key: "litigation_strategist", x: 89, y: 40 },
+// مواضع لوحات الأسماء على المشهد: نسبة من عرض المشهد وارتفاعه، وعرض اللوحة، وميلها مع منظور الغرفة.
+// الصف الشمال (من قريب إلى بعيد) ثم الصف اليمين (من قريب إلى بعيد)، كل صف خمسة اختصاصيين.
+const PLATES: Array<{ key: string; x: number; y: number; w: number; rot: number; lamp: number }> = [
+  { key: "library", x: 16.8, y: 93.1, w: 10.2, rot: -9, lamp: 24 },
+  { key: "drafter", x: 28.5, y: 79.9, w: 7.8, rot: -8, lamp: 23 },
+  { key: "inspector", x: 37.5, y: 73.2, w: 6.2, rot: -7, lamp: 22 },
+  { key: "polisher", x: 43.8, y: 66.7, w: 5.0, rot: -6, lamp: 21 },
+  { key: "sealer", x: 48.4, y: 61.1, w: 4.2, rot: -5, lamp: 20 },
+  { key: "contract_counsel", x: 83.2, y: 93.1, w: 10.2, rot: 9, lamp: 24 },
+  { key: "litigation_strategist", x: 71.5, y: 79.9, w: 7.8, rot: 8, lamp: 23 },
+  { key: "mail_courier", x: 62.5, y: 73.2, w: 6.2, rot: 7, lamp: 22 },
+  { key: "corporate_records_officer", x: 56.3, y: 66.7, w: 5.0, rot: 6, lamp: 21 },
+  { key: "deadline_controller", x: 51.6, y: 61.1, w: 4.2, rot: 5, lamp: 20 },
 ];
 
-// مسار الماشي: من قريب الكاميرا إلى قرب مكتب المدير، مع تصغير تدريجي.
-// كل ماشي له شكله الخاص، واثنان منهم هما الاختصاصيان بلا مكتب (البريد والمفتش).
-const WALKERS: Array<{
-  id: string;
-  person?: string;
-  variant: "a" | "b" | "c";
-  from: [number, number];
-  to: [number, number];
-  scale: [number, number];
-  seconds: number;
-  delay: number;
-}> = [
-  { id: "courier", person: "mail_courier", variant: "b", from: [47.5, 101], to: [50, 58], scale: [1, 0.55], seconds: 19, delay: 0 },
-  { id: "inspector", person: "inspector", variant: "c", from: [57.5, 99], to: [53.5, 60], scale: [0.96, 0.53], seconds: 17, delay: 6 },
-  { id: "clerk", variant: "a", from: [51, 103], to: [46.5, 61], scale: [1.02, 0.56], seconds: 15, delay: 11 },
-];
-
-// الرجال القاعدون: قصّة من اللوحة نفسها تتحرك حركة تنفّس/كتابة خفيفة داخل مكانها.
-const SEATED: Array<{ key: string; x: number; y: number; w: number; delay: number }> = [
-  { key: "seat-1", x: 4.5, y: 29, w: 18, delay: 0 },
-  { key: "seat-2", x: 22.5, y: 25, w: 12, delay: 1.1 },
-  { key: "seat-3", x: 71.5, y: 24, w: 11.5, delay: 0.6 },
-  { key: "seat-4", x: 83.0, y: 27, w: 13.5, delay: 1.7 },
-];
+// مكتب المدير في آخر المكتب: اسمه وصفتُه على لوحة المكتب.
+const DIRECTOR = { x: 50.8, y: 51.3, w: 9.4, rot: 0 };
 
 export function OfficeIllustrated() {
   const t = useWords();
   const locale = useWorkspaceLocale();
   const [people, setPeople] = useState<Record<string, Agent>>({});
   const [open, setOpen] = useState<string | null>(null);
+  const video = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -83,6 +72,24 @@ export function OfficeIllustrated() {
       })
       .catch(() => { /* بلا جلسة: المشهد يبقى بلا حالات */ });
     return () => controller.abort();
+  }, []);
+
+  // من يفضّل تقليل الحركة: المشهد يبقى صورة ثابتة (الإطار الأول) بلا فيديو.
+  useEffect(() => {
+    const node = video.current;
+    if (!node) return;
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => {
+      if (query.matches) {
+        node.pause();
+        node.currentTime = 0;
+      } else {
+        void node.play().catch(() => { /* التشغيل التلقائي ممنوع؟ نترك الصورة */ });
+      }
+    };
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
   }, []);
 
   const nameOf = (key: string) => registry[key as keyof typeof registry]?.name?.[locale] ?? key;
@@ -97,8 +104,8 @@ export function OfficeIllustrated() {
           <h1>{t(["The office", "المكتب"])}</h1>
           <p>
             {t([
-              "Your desk at the far end by the window, the team at their desks. Tap anyone to see what they are working on.",
-              "مكتبك في آخر المكتب جنب الشباك، والفريق على مكاتبهم. اضغط على أي اختصاصي لترى ما يعمل عليه.",
+              "Your desk at the far end by the window, ten specialists at their desks. Tap any name plate to see what that specialist is working on.",
+              "مكتبك في آخر المكتب جنب الشباك، وعشرة اختصاصيين على مكاتبهم. اضغط على أي لوحة اسم لترى ما يعمل عليه صاحبها.",
             ])}
           </p>
         </div>
@@ -109,111 +116,78 @@ export function OfficeIllustrated() {
       </div>
 
       <figure className="lb-art-stage">
-        <Image
-          src="/office-art/office-scene-wide.webp"
-          alt={t([
-            "The office: your desk by the window, the team at their desks",
-            "المكتب: مكتبك جنب الشباك والفريق على مكاتبهم",
+        <video
+          ref={video}
+          className="lb-scene-video"
+          poster="/office-art/office-loop-poster.webp"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-label={t([
+            "The office: your desk by the window, ten specialists at their desks",
+            "المكتب: مكتبك جنب الشباك وعشرة اختصاصيين على مكاتبهم",
           ])}
-          fill
-          priority
-          sizes="(max-width: 900px) 100vw, 900px"
-        />
+        >
+          <source src="/office-art/office-loop-540.mp4" type="video/mp4" media="(max-width: 720px)" />
+          <source src="/office-art/office-loop-720.mp4" type="video/mp4" />
+        </video>
 
-        {SEATED.map(seat => (
-          <span
-            key={seat.key}
-            className="lb-seated"
-            aria-hidden="true"
-            style={{ left: `${seat.x}%`, top: `${seat.y}%`, width: `${seat.w}%`, animationDelay: `${seat.delay}s` }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/office-art/${seat.key}.png`} alt="" />
-          </span>
-        ))}
+        <span
+          className="lb-director"
+          style={{
+            left: `${DIRECTOR.x}%`,
+            top: `${DIRECTOR.y}%`,
+            width: `${DIRECTOR.w}%`,
+            ["--rot" as string]: `${DIRECTOR.rot}deg`,
+          }}
+        >
+          {t(["Ahmed Eid · Director", "أحمد عيد · المدير"])}
+        </span>
 
-        {SPOTS.map(spot => {
-          const person = people[spot.key];
+        {PLATES.map(plate => {
+          const person = people[plate.key];
           return (
-            <span key={spot.key}>
+            <span key={plate.key}>
               <span
                 className="lb-lamp"
                 data-state={person?.state ?? "idle"}
-                style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+                style={{ left: `${plate.x}%`, top: `${plate.y - plate.lamp}%`, width: `${plate.w * 1.6}%` }}
               />
               <button
                 type="button"
-                className="lb-hotspot"
-                style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-                aria-label={nameOf(spot.key)}
-                onClick={() => setOpen(previous => (previous === spot.key ? null : spot.key))}
+                className="lb-plate"
+                style={{
+                  left: `${plate.x}%`,
+                  top: `${plate.y}%`,
+                  width: `${plate.w}%`,
+                  ["--rot" as string]: `${plate.rot}deg`,
+                }}
+                aria-label={nameOf(plate.key)}
+                onClick={() => setOpen(previous => (previous === plate.key ? null : plate.key))}
               >
-                <span>{nameOf(spot.key)}</span>
+                <span className="lb-plate-text">{nameOf(plate.key)}</span>
               </button>
-            </span>
-          );
-        })}
-
-        {WALKERS.map(walker => {
-          const personKey = walker.person;
-          const person = personKey ? people[personKey] : undefined;
-          return (
-            <span
-              key={walker.id}
-              className="lb-walker"
-              aria-hidden={walker.person ? undefined : "true"}
-              style={{
-                ["--from-x" as string]: `${walker.from[0]}%`,
-                ["--from-y" as string]: `${walker.from[1]}%`,
-                ["--to-x" as string]: `${walker.to[0]}%`,
-                ["--to-y" as string]: `${walker.to[1]}%`,
-                ["--from-s" as string]: walker.scale[0],
-                ["--to-s" as string]: walker.scale[1],
-                animationDuration: `${walker.seconds}s`,
-                animationDelay: `${walker.delay}s`,
-              }}
-            >
-              <span className="lb-walker-body">
-                {[1, 2, 3].map(frame => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={frame}
-                    src={`/office-art/walk-${walker.variant}-${frame}.webp`}
-                    alt=""
-                    className={`lb-step lb-step-${frame}`}
-                  />
-                ))}
-                {personKey ? (
-                  <button
-                    type="button"
-                    className="lb-walker-hit"
-                    data-state={person?.state ?? "idle"}
-                    aria-label={nameOf(personKey)}
-                    onClick={() => setOpen(previous => (previous === personKey ? null : personKey))}
-                  >
-                    <span>{nameOf(personKey)}</span>
-                  </button>
-                ) : null}
-              </span>
             </span>
           );
         })}
 
         <figcaption className="lb-art-caption">
           {t([
-            "Golden hour. The team moves through the office; each lamp follows that specialist's real state.",
-            "وقت الغروب. الفريق بيتحرك في المكتب، وكل لمبة تتبع حالة الاختصاصي الحقيقية.",
+            "The team at work. Each lamp follows that specialist's real state.",
+            "الفريق في شغله. وكل لمبة تتبع حالة الاختصاصي الحقيقية.",
           ])}
         </figcaption>
       </figure>
 
       <p className="lb-art-note">
         {t([
-          "The other specialists are in the team list.",
-          "باقي الاختصاصيين في قائمة الفريق.",
+          "Ten specialists, ten desks, and your desk by the window.",
+          "عشرة اختصاصيين، عشرة مكاتب، ومكتبك جنب الشباك.",
         ])}{" "}
         <Link href="/office" className="lb-textlink">
-          {t(["See all", "اعرض الكل"])}
+          {t(["See the team", "اعرض الفريق"])}
           <ArrowUpRight className="lb-arrow" size={13} />
         </Link>
       </p>
