@@ -11,6 +11,13 @@ import { backend } from "./enterprise-server";
  */
 export const OPEN_ACCESS = process.env.LEGAL_BRAIN_OPEN_ACCESS === "true";
 
+/**
+ * علامة المتصفح الذي يعمل بالهوية المفتوحة المشتركة: تُضبط عند إنشاء الجلسة
+ * وتُمسح عند تسجيل الدخول الحقيقي. البوابة تستخدمها لتحجب أرقام المكتب عن
+ * الزائر المجهول ولو أعاد الخادم حمولة مختصرة.
+ */
+export const OPEN_MARK = "lb_open";
+
 export async function openSession(): Promise<string | null> {
   const key = process.env.LEGAL_BRAIN_INGRESS_KEY ?? "";
   if (!OPEN_ACCESS || key.length < 32) return null;

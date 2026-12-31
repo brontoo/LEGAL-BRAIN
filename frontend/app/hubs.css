@@ -325,10 +325,28 @@ button.lb-employee:focus-visible { outline:2px solid var(--lb-accent); outline-o
   font-size: clamp(8px, 1.12cqw, 13px); line-height: 1.2; letter-spacing: .01em;
   color: #2c1c0b; background: linear-gradient(#f7ead0, #e3cba2);
   border-radius: 2px; box-shadow: 0 1px 2px rgba(20, 10, 2, .5), inset 0 0 0 1px rgba(126, 84, 32, .5); }
-.lb-director { position: absolute; z-index: 3; transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
-  font-size: clamp(9px, 1.25cqw, 14px); font-weight: 600;
+.lb-director-line { display: block; white-space: nowrap; }
+.lb-director { position: absolute; z-index: 4; transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  text-align: center; line-height: 1.15;
+  font-size: clamp(9px, 1.15cqw, 13px); font-weight: 600;
   background: linear-gradient(#fbf0d8, #e9d3ab); box-shadow: 0 1px 3px rgba(20, 10, 2, .55), inset 0 0 0 1px rgba(150, 104, 40, .6); }
 .lb-plate::after { content: ""; position: absolute; inset: -7px; border-radius: 6px; }
 .lb-plate:hover .lb-plate-text, .lb-plate:focus-visible .lb-plate-text {
   background: linear-gradient(#fff8e6, #f0dcb8); box-shadow: 0 0 0 2px rgba(255, 236, 200, .85), 0 2px 6px rgba(20, 10, 2, .55); }
 .lb-plate:focus-visible { outline: none; }
+
+/* شريط الأسماء للشاشات الصغيرة: اللوحات داخل المشهد تصغر عن القراءة هناك. */
+.lb-plate-strip { display: none; }
+@media (max-width: 720px) {
+  .lb-plate-strip { display: flex; gap: 6px; margin: 10px 0 0; padding: 2px 2px 6px;
+    overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .lb-chip { flex: 0 0 auto; scroll-snap-align: start; display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(126, 84, 32, .35);
+    background: linear-gradient(#fbf0d8, #eddcbd); color: #2c1c0b; font-size: .78rem; font-weight: 600;
+    white-space: nowrap; cursor: pointer; }
+  .lb-chip-dot { width: 7px; height: 7px; border-radius: 50%; background: #c9a45f; box-shadow: 0 0 0 1px rgba(90, 60, 20, .3); }
+  .lb-chip[data-state="working"] .lb-chip-dot { background: #2f9e5f; }
+  .lb-chip[data-state="waiting"] .lb-chip-dot { background: #d08b1a; }
+  .lb-chip[data-state="blocked"] .lb-chip-dot { background: #c1452f; }
+  .lb-chip[data-state="stale"] .lb-chip-dot, .lb-chip[data-state="idle"] .lb-chip-dot { background: #9a8a6d; }
+}

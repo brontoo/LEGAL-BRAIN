@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DEMO_MODE } from "@/lib/preview";
-import { OPEN_ACCESS, openSession } from "@/lib/open-access";
+import { OPEN_ACCESS, OPEN_MARK, openSession } from "@/lib/open-access";
 import { cookieOptions, SCOPE_COOKIE, SESSION_COOKIE, sessionToken, upstreamSession, type Profile } from "@/lib/enterprise-server";
 import { resolveScope } from "@/lib/workspace-access";
 import { isModule } from "@/lib/workspace-modules";
@@ -49,7 +49,10 @@ export async function proxy(request: NextRequest) {
   if (minted) upstreamHeaders.set("authorization", `Bearer ${token}`);
   const pass = () => {
     const passed = NextResponse.next({ request: { headers: upstreamHeaders } });
-    if (minted) passed.cookies.set(SESSION_COOKIE, token, { ...cookieOptions, maxAge: 1800 });
+    if (minted) {
+      passed.cookies.set(SESSION_COOKIE, token, { ...cookieOptions, maxAge: 1800 });
+      passed.cookies.set(OPEN_MARK, "1", { ...cookieOptions, maxAge: 1800 });
+    }
     return passed;
   };
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash, randomUUID } from "node:crypto";
 import { gatewayFailure, upstreamTimeout } from "@/lib/legal-timeouts";
 import { DEMO_MODE } from "@/lib/preview";
+import { OPEN_MARK } from "@/lib/open-access";
 import { resolveScope } from "@/lib/workspace-access";
 import { demoResponse } from "@/lib/demo-api";
 import {
@@ -209,6 +210,17 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
   const writes = method !== "GET";
   if (writes && !trustedOrigin(request)) return correlatedProblem(403, "origin_denied");
 
+  // الهوية المفتوحة المشتركة ليست شخصاً: لا ترى أعداد المكتب ولا حالته ولا خطوته
+  // التالية عبر الواجهة العامة، ولو أعاد الخادم حمولة مختصرة. المشهد يبقى بلا
+  // أرقام حتى يسجّل الزائر دخوله.
+  const openMint = !request.cookies.get(SESSION_COOKIE)?.value
+    && !!(request.headers.get("authorization") ?? "").trim();
+  if (route === "enterprise/office/status" && (openMint || request.cookies.get(OPEN_MARK)?.value)) {
+    return NextResponse.json(
+      { agents: [], detailed: false, as_of: new Date().toISOString(), totals: { open: 0, waiting: 0, blocked: 0 } },
+      { status: 200, headers: { "cache-control": "no-store", "x-request-id": requestId } });
+  }
+
   // The middleware may mint an open-access session and forward it as a bearer
   // header on the very first request, before the cookie exists in the browser.
   const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "")
@@ -269,13 +281,14 @@ async function proxy(request: NextRequest, context: Context): Promise<Response> 
       const selected = session?.ok ? resolveScope(await session.json() as Profile, savedScope) : undefined;
       const response = NextResponse.json({ signed_in: true, scope_ready: !!selected?.entity }, { headers: { "cache-control": "no-store" } });
       response.cookies.set(SESSION_COOKIE, result.session, { ...cookieOptions, maxAge: 1800 });
+      response.cookies.set(OPEN_MARK, "", { ...cookieOptions, maxAge: 0 });
       response.cookies.set(SCOPE_COOKIE, selected?.entity ? [selected.organization.id, selected.entity.id, selected.matter].filter(Boolean).join(".") : "",
         { ...cookieOptions, maxAge: selected?.entity ? 1800 : 0 });
       return response;
     }
     if (route === "enterprise/logout" && (upstream.ok || upstream.status === 401)) {
       const response = NextResponse.json({ signed_out: true }, { headers: { "cache-control": "no-store" } });
-      for (const name of [SESSION_COOKIE, SCOPE_COOKIE]) {
+      for (const name of [SESSION_COOKIE, SCOPE_COOKIE, OPEN_MARK]) {
         response.cookies.set(name, "", { ...cookieOptions, maxAge: 0 });
       }
       return response;

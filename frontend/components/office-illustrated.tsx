@@ -24,6 +24,18 @@ const stateWord: Record<State, readonly [string, string]> = {
   idle: ["Nothing open", "لا عمل مفتوح"],
 };
 
+const stepWords: Record<string, readonly [string, string]> = {
+  approve: ["Approve or reject", "اعتماد أو رفض"],
+  confirm_dates: ["Confirm the dates", "تأكيد المواعيد"],
+  review_contract: ["Review the contract", "مراجعة العقد"],
+  review_case: ["Review the case", "مراجعة الملف"],
+  review_mail: ["Review the correspondence", "مراجعة المراسلة"],
+  review_records: ["Review the records", "مراجعة السجلات"],
+  open_sources: ["Open the sources", "فتح المصادر"],
+  open_draft: ["Open the draft", "فتح المسودة"],
+  open: ["Open the workflow", "افتح مسار العمل"],
+};
+
 const assignment: Record<string, string> = {
   library: "/library",
   drafter: "/workspace",
@@ -143,7 +155,8 @@ export function OfficeIllustrated() {
             ["--rot" as string]: `${DIRECTOR.rot}deg`,
           }}
         >
-          {t(["Ahmed Eid · Director", "أحمد عيد · المدير"])}
+          <span className="lb-director-line">{t(["Ahmed Eid", "أحمد عيد"])}</span>
+          <span className="lb-director-line">{t(["Director", "المدير"])}</span>
         </span>
 
         {PLATES.map(plate => {
@@ -180,6 +193,22 @@ export function OfficeIllustrated() {
           ])}
         </figcaption>
       </figure>
+
+      {/* على الشاشات الصغيرة تصغر لوحات المشهد: شريط أسماء تحت الصورة يُقرأ ويُلمس. */}
+      <div className="lb-plate-strip">
+        {PLATES.map(plate => (
+          <button
+            key={plate.key}
+            type="button"
+            className="lb-chip"
+            data-state={people[plate.key]?.state ?? "idle"}
+            onClick={() => setOpen(previous => (previous === plate.key ? null : plate.key))}
+          >
+            <span className="lb-chip-dot" aria-hidden />
+            {nameOf(plate.key)}
+          </button>
+        ))}
+      </div>
 
       <p className="lb-art-note">
         {t([
@@ -223,7 +252,7 @@ export function OfficeIllustrated() {
               </div>
               <div>
                 <dt>{t(["Next step", "الخطوة التالية"])}</dt>
-                <dd>{selected?.next_step ?? "—"}</dd>
+                <dd>{selected?.next_step ? t(stepWords[selected.next_step] ?? stepWords.open) : "—"}</dd>
               </div>
             </dl>
             <Link className="lb-button" href={assignment[open] ?? "/office"}>
