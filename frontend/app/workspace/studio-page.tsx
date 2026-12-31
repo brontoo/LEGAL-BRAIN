@@ -4046,9 +4046,6 @@ function DraftingEntry({
     setActiveStage("");
     setCompletedStages([]);
     lastStageRef.current = "";
-    // وقت البدء يُضبط هنا (معالج حدث على العميل) لا أثناء العرض، تفادياً
-    // لاختلاف قيمة الوقت بين الخادم والعميل.
-    setStartedAt(Date.now());
 
     setSessionId("");
 
