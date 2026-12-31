@@ -1,6 +1,14 @@
 "use client";
 
 /**
+ * ⚠️ RETIRED FROM THE UI — kept only as the stage-map contract the server test
+ * reads (`TestOfficeSceneContract` in tests/test_main.py). Nothing renders this
+ * scene any more: the one office on the site is Muse's loop in `/office-3d`,
+ * and the drafting studio shows `office-status.tsx` instead. Do not bring the
+ * drawn room back as a second office.
+ */
+
+/**
  * مشهد «فريق المكتب» — غرفة واحدة مشتركة يتحرّك فيها الفريق ويعمل بمراحل الصياغة.
  * ============================================================================
  * الفريق **أسماء موجودة في النظام نفسه** لا مخترعة هنا:

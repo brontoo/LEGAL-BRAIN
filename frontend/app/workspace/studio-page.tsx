@@ -35,7 +35,9 @@ import {
   isContractDocType,
   type QuickContractFields,
 } from "./quick-contract";
-import { OfficeScene, TeamStrip } from "@/components/office-scene";
+import { TeamStrip } from "@/components/office-scene";
+// المكتب الواحد على الموقع هو فيديو `/office-3d`؛ وهنا حالته لا رسمه.
+import { OfficeStatus } from "@/components/office-status";
 import { ReviewPanel, type ReviewReport } from "@/components/review-panel";
 // ⚠️ منظّف مخلفات Markdown — وحدة مستقلّة، لأن جواب `/chat` يستعمله أيضاً.
 // انظر التعليق عند موضع الاستدعاء أدناه.
@@ -3942,7 +3944,6 @@ function DraftingEntry({
   // يعكس ما جرى فعلاً: أي أداة استُدعيت، ومن لم يُستدعَ يبقى على قهوته.
   const [activeStage, setActiveStage] = useState("");
   const [completedStages, setCompletedStages] = useState<string[]>([]);
-  const [startedAt, setStartedAt] = useState(0);
 
   // آخر مرحلة عملت — للمقارنة عند وصول مرحلة جديدة.
   // المرجع (ref) لا حالة: القيمة تُقرأ وتُكتب داخل معالج البثّ بلا حاجة لإعادة
@@ -4494,7 +4495,7 @@ function DraftingEntry({
               >
                 {/* الفريق حاضر من البداية: يرى المحامي من سيعمل على مستنده
                     قبل أن يكتب حرفاً. والوضع الافتراضي ليس فراغاً. */}
-                <OfficeScene />
+                <OfficeStatus />
                 <div className="mt-4 flex flex-col items-center justify-center border-2 border-dashed border-slate-800 py-8 text-slate-500">
                   <FileText className="w-8 h-8 mb-2 opacity-50" />
                   <p className="text-sm">المستند النهائي سيظهر هنا</p>
@@ -4510,11 +4511,10 @@ function DraftingEntry({
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.2, ease: "easeOut" }}
               >
-                <OfficeScene
+                <OfficeStatus
                   activeStage={activeStage}
                   completedKeys={completedStages}
                   message={liveMessage}
-                  startedAt={startedAt}
                 />
               </motion.div>
             )}
